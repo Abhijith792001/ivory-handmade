@@ -28,7 +28,7 @@ async function downloadOriginal(path: string, name: string) {
 }
 
 function ItemDetail({ item, orderCode, n }: { item: CartItem; orderCode: string; n: number }) {
-  const preview = item.kind === "product" ? item.image : item.previewUrl;
+  const preview = item.kind === "product" || item.kind === "reference" ? item.image : item.previewUrl;
   return (
     <div className="flex gap-4 rounded-2xl bg-ivory/80 p-4">
       {preview && (

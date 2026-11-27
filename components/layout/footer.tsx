@@ -21,6 +21,7 @@ const cols = [
   {
     title: "Create",
     links: [
+      ["/references", "Design ideas"],
       ["/build-a-gift", "Build your own gift"],
       ["/custom-frame", "Custom photo frame"],
       ["/track", "Track your order"],

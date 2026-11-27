@@ -13,6 +13,7 @@ import { useHydrated } from "@/lib/hooks";
 import { deliveryFee } from "@/lib/pricing";
 import { isRazorpayConfigured, siteConfig } from "@/lib/config";
 import { orderWhatsAppMessage } from "@/lib/whatsapp";
+import { saveOrder } from "@/lib/local-db";
 import { cn, formatINR, isoDateFromToday } from "@/lib/utils";
 import type { CartItem, CheckoutPayload } from "@/types";
 
@@ -85,6 +86,29 @@ export function CheckoutForm() {
   const finish = (last: LastOrder) => {
     try {
       sessionStorage.setItem("ivory-last-order", JSON.stringify(last));
+      saveOrder({
+        id: last.code,
+        order_code: last.code,
+        customer_name: form.customer_name,
+        customer_phone: form.customer_phone,
+        customer_email: form.customer_email || undefined,
+        address_line: form.address_line,
+        city: form.city,
+        pincode: form.pincode,
+        landmark: form.landmark || undefined,
+        delivery_date: form.delivery_date,
+        time_slot: form.time_slot,
+        items,
+        subtotal,
+        delivery_fee: fee,
+        total,
+        payment_method: method === "razorpay" ? "Razorpay" : "WhatsApp",
+        payment_status: last.paid ? "paid" : method === "whatsapp" ? "whatsapp" : "pending",
+        order_status: "new",
+        gift_message: form.gift_message || undefined,
+        source: "Website",
+        created_at: new Date().toISOString(),
+      });
     } catch {}
     clear();
     router.push(`/order/${last.code}`);

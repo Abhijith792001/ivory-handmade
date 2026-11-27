@@ -6,7 +6,7 @@ import { formatDate, formatINR } from "@/lib/utils";
 import type { CartItem } from "@/types";
 
 export function CartThumb({ item }: { item: CartItem }) {
-  const src = item.kind === "product" ? item.image : item.previewUrl;
+  const src = item.kind === "product" || item.kind === "reference" ? item.image : item.previewUrl;
   return (
     <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-cream">
       {src ? (
@@ -30,6 +30,12 @@ export function CartLine({ item, compact = false }: { item: CartItem; compact?: 
     details.push(`${item.sizeLabel} · ${item.orientation} · ${item.styleName}`);
     if (item.mat) details.push("White mat");
     if (item.engraving) details.push(`Engraving: “${item.engraving}”`);
+  } else if (item.kind === "reference") {
+    if (item.customValues) {
+      details.push(...Object.entries(item.customValues).map(([k, v]) => `${k}: ${v}`));
+    }
+    if (item.notes) details.push(`Changes: “${item.notes}”`);
+    if (item.deliveryDate) details.push(`Delivery ${formatDate(item.deliveryDate)}`);
   } else {
     details.push(`${item.boxName} box · ${item.items.length} items`);
     details.push(item.items.map((i) => i.name).join(", "));
@@ -42,6 +48,10 @@ export function CartLine({ item, compact = false }: { item: CartItem; compact?: 
         <div className="flex items-start justify-between gap-3">
           {item.kind === "product" ? (
             <Link href={`/product/${item.slug}`} className="font-serif text-lg leading-snug hover:underline">
+              {item.name}
+            </Link>
+          ) : item.kind === "reference" ? (
+            <Link href={`/references/${item.slug}`} className="font-serif text-lg leading-snug hover:underline">
               {item.name}
             </Link>
           ) : (

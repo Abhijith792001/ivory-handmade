@@ -152,7 +152,21 @@ export interface GiftCartItem {
   previewUrl?: string;
 }
 
-export type CartItem = ProductCartItem | FrameCartItem | GiftCartItem;
+export interface ReferenceCartItem {
+  kind: "reference";
+  key: string;
+  referenceId: string;
+  slug: string;
+  name: string;
+  image?: string;
+  unitPrice: number;
+  quantity: number;
+  customValues?: Record<string, string>;
+  notes?: string;
+  deliveryDate?: string;
+}
+
+export type CartItem = ProductCartItem | FrameCartItem | GiftCartItem | ReferenceCartItem;
 
 // ── Orders ──────────────────────────────────────────────
 
@@ -175,10 +189,12 @@ export interface Order {
   subtotal: number;
   delivery_fee: number;
   total: number;
-  payment_method: "razorpay" | "whatsapp";
+  payment_method: "razorpay" | "whatsapp" | "Cash" | "UPI" | "Razorpay" | "WhatsApp" | string;
   payment_status: PaymentStatus;
   order_status: OrderStatus;
   gift_message?: string | null;
+  source?: "Website" | "Instagram" | "WhatsApp" | "Walk-in" | "Other" | string;
+  is_sample?: boolean;
   razorpay_order_id?: string | null;
   razorpay_payment_id?: string | null;
   created_at: string;

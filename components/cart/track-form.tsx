@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { CategoryIcon } from "@/components/brand/category-icon";
 import { orderStatusFlow, orderStatusLabels } from "@/lib/config";
-import { cn, formatDate, formatINR } from "@/lib/utils";
+import { listOrders } from "@/lib/local-db";
+import { cn, formatDate, formatINR, normalisePhone } from "@/lib/utils";
 
 interface Tracked {
   order_code: string;
@@ -42,10 +43,56 @@ export function TrackForm() {
     try {
       const res = await fetch("/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, phone }) });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      if (!res.ok) {
+        // Fallback to local DB if Supabase isn't configured or server didn't find it
+        const normPhone = normalisePhone(phone);
+        const cleanCode = code.trim().toUpperCase().replace(/^#/, "");
+        const local = listOrders().find(
+          (o) =>
+            o.order_code.toUpperCase().replace(/^#/, "") === cleanCode &&
+            normalisePhone(o.customer_phone) === normPhone
+        );
+        if (local) {
+          setOrder({
+            order_code: local.order_code,
+            first_name: String(local.customer_name).split(" ")[0],
+            delivery_date: local.delivery_date,
+            time_slot: local.time_slot,
+            items: local.items.map((i) => ({ name: i.name, quantity: i.quantity })),
+            total: Number(local.total),
+            payment_status: local.payment_status,
+            order_status: local.order_status,
+            created_at: local.created_at,
+          });
+          return;
+        }
+        throw new Error(data.error);
+      }
       setOrder(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      // Also check local DB on network/fetch error
+      const normPhone = normalisePhone(phone);
+      const cleanCode = code.trim().toUpperCase().replace(/^#/, "");
+      const local = listOrders().find(
+        (o) =>
+          o.order_code.toUpperCase().replace(/^#/, "") === cleanCode &&
+          normalisePhone(o.customer_phone) === normPhone
+      );
+      if (local) {
+        setOrder({
+          order_code: local.order_code,
+          first_name: String(local.customer_name).split(" ")[0],
+          delivery_date: local.delivery_date,
+          time_slot: local.time_slot,
+          items: local.items.map((i) => ({ name: i.name, quantity: i.quantity })),
+          total: Number(local.total),
+          payment_status: local.payment_status,
+          order_status: local.order_status,
+          created_at: local.created_at,
+        });
+      } else {
+        setError(err instanceof Error ? err.message : "Something went wrong");
+      }
     } finally {
       setBusy(false);
     }

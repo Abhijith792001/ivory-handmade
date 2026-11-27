@@ -31,6 +31,7 @@ export const isRazorpayConfigured = Boolean(
 
 export const navLinks = [
   { href: "/shop", label: "Shop" },
+  { href: "/references", label: "Design Ideas" },
   { href: "/build-a-gift", label: "Build a Gift" },
   { href: "/custom-frame", label: "Custom Frame" },
   { href: "/about", label: "Our Story" },
