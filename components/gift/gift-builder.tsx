@@ -1,32 +1,51 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
-import dynamic from "next/dynamic";
+
+import { useState, useMemo, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Candy, Check, Droplet, Flame, Flower2, Frame, Gem, KeyRound, Loader2, Mail, PawPrint, Plus, RotateCcw, ShoppingBag, SprayCan, X } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Candy,
+  Check,
+  Droplet,
+  Flame,
+  Flower2,
+  Frame,
+  Gem,
+  KeyRound,
+  Mail,
+  PawPrint,
+  Plus,
+  RotateCcw,
+  ShoppingBag,
+  Sparkles,
+  SprayCan,
+  Trash2,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
-import { IvoryLoader } from "@/components/brand/loader";
-import { HeartDivider } from "@/components/brand/botanical";
-import { BOX_COLORS, FILLER_COLORS, RIBBON_COLORS, slotsUsed, useBuilder, type BuilderStep } from "@/store/builder";
+import {
+  BOX_COLORS,
+  FILLER_COLORS,
+  RIBBON_COLORS,
+  hexOf,
+  slotsUsed,
+  useBuilder,
+  type BuilderStep,
+} from "@/store/builder";
 import { useCart } from "@/store/cart";
 import { giftPrice } from "@/lib/pricing";
-import { useIsMobile } from "@/lib/hooks";
-import { dataUrlToBlob, thumbnailDataUrl } from "@/lib/image";
-import { uploadToStorage } from "@/lib/upload";
-import { script } from "@/lib/fonts";
-import { cn, formatINR, uid } from "@/lib/utils";
+import { formatINR, uid } from "@/lib/utils";
 import type { BuilderBox, BuilderItem, BuilderItemCategory } from "@/types";
 
-const GiftScene = dynamic(() => import("./gift-scene"), {
-  ssr: false,
-  loading: () => <IvoryLoader className="h-full" label="Loading the 3D gift box" compact />,
-});
+const STEPS = ["Choose box", "Add items", "Personalise", "Summary"] as const;
 
-const STEPS = ["Choose box", "Add items", "Personalise", "Finish"] as const;
-
-export const categoryIcons: Record<BuilderItemCategory, React.ComponentType<{ className?: string }>> = {
+export const categoryIcons: Record<
+  BuilderItemCategory,
+  React.ComponentType<{ className?: string }>
+> = {
   Chocolates: Candy,
   Jewellery: Gem,
   Candles: Flame,
@@ -39,53 +58,64 @@ export const categoryIcons: Record<BuilderItemCategory, React.ComponentType<{ cl
   Skincare: Droplet,
 };
 
-function Swatches({ label, options, value, onChange }: { label: string; options: readonly { name: string; hex: string }[]; value: string; onChange: (v: string) => void }) {
-  return (
-    <fieldset>
-      <legend className="label mb-3">
-        {label}: <span className="normal-case tracking-normal text-brown">{value}</span>
-      </legend>
-      <div className="flex flex-wrap gap-3">
-        {options.map((o) => (
-          <button
-            key={o.name}
-            type="button"
-            onClick={() => onChange(o.name)}
-            aria-pressed={value === o.name}
-            aria-label={o.name}
-            className={cn("h-11 w-11 rounded-full shadow-soft ring-2 ring-offset-2 ring-offset-cream transition", value === o.name ? "ring-sage" : "ring-transparent hover:ring-brown/20")}
-            style={{ background: o.hex, boxShadow: "inset 0 0 0 1px rgba(107,58,30,0.15)" }}
-          />
-        ))}
-      </div>
-    </fieldset>
-  );
-}
+const BOX_PHOTOS: Record<string, string> = {
+  "box-small": "/images/gift-builder/box-small.png",
+  "box-medium": "/images/gift-builder/box-medium.png",
+  "box-large": "/images/gift-builder/box-large.png",
+};
 
-export function GiftBuilder({ boxes, items, noteCardPrice }: { boxes: BuilderBox[]; items: BuilderItem[]; noteCardPrice: number }) {
+export function GiftBuilder({
+  boxes,
+  items,
+  noteCardPrice,
+}: {
+  boxes: BuilderBox[];
+  items: BuilderItem[];
+  noteCardPrice: number;
+}) {
   const b = useBuilder();
   const addToCart = useCart((s) => s.add);
-  const isMobile = useIsMobile();
-  const captureRef = useRef<(() => string) | null>(null);
-  const [ready, setReady] = useState(false);
+
   const [filter, setFilter] = useState<BuilderItemCategory | "All">("All");
   const [shake, setShake] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(false);
 
-  useEffect(() => {
-    if (b.step !== 3) setReady(false);
-  }, [b.step]);
-
   const used = slotsUsed(b.placed);
   const capacity = b.box?.capacity ?? 0;
+  const remaining = capacity - used;
   const hasNote = b.note.trim().length > 0;
-  const total = b.box ? giftPrice(b.box, b.placed.map((p) => p.item), hasNote, noteCardPrice) : 0;
-  const categories = useMemo(() => ["All", ...Array.from(new Set(items.map((i) => i.category)))] as (BuilderItemCategory | "All")[], [items]);
-  const visible = filter === "All" ? items : items.filter((i) => i.category === filter);
+  const total = b.box
+    ? giftPrice(
+        b.box,
+        b.placed.map((p) => p.item),
+        hasNote,
+        noteCardPrice
+      )
+    : 0;
 
-  const canGo = (i: number) => i === 0 || (!!b.box && (i < 3 || b.placed.length > 0));
-  const go = (i: number) => canGo(i) && b.setStep(i as BuilderStep);
+  const categories = useMemo(
+    () =>
+      ["All", ...Array.from(new Set(items.map((i) => i.category)))] as (
+        | BuilderItemCategory
+        | "All"
+      )[],
+    [items]
+  );
+
+  const visibleItems =
+    filter === "All" ? items : items.filter((i) => i.category === filter);
+
+  const canGo = (stepIndex: number) => {
+    if (stepIndex === 0) return true;
+    if (!b.box) return false;
+    if (stepIndex === 1) return true;
+    return b.placed.length > 0;
+  };
+
+  const go = (stepIndex: number) => {
+    if (canGo(stepIndex)) b.setStep(stepIndex as BuilderStep);
+  };
 
   const tryAdd = (item: BuilderItem) => {
     if (!b.addItem(item)) {
@@ -94,293 +124,681 @@ export function GiftBuilder({ boxes, items, noteCardPrice }: { boxes: BuilderBox
     }
   };
 
+  // Generate 2D Offscreen Canvas Preview Image (< 150 KB)
+  const generateCanvasPreview = async (): Promise<string | undefined> => {
+    if (typeof window === "undefined" || !b.box) return undefined;
+
+    return new Promise((resolve) => {
+      try {
+        const canvas = document.createElement("canvas");
+        const S = 600;
+        canvas.width = S;
+        canvas.height = S;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return resolve(undefined);
+
+        // Draw Box Background
+        const boxImg = new window.Image();
+        boxImg.crossOrigin = "anonymous";
+        boxImg.src = "/images/gift-builder/box-open-top.png";
+
+        boxImg.onload = () => {
+          ctx.drawImage(boxImg, 0, 0, S, S);
+
+          // Filler Color Tint Overlay
+          const fillerHex = hexOf(FILLER_COLORS, b.fillerColor);
+          ctx.fillStyle = fillerHex;
+          ctx.globalAlpha = 0.18;
+          ctx.beginPath();
+          ctx.roundRect(50, 50, S - 100, S - 100, 20);
+          ctx.fill();
+          ctx.globalAlpha = 1.0;
+
+          // Draw ribbon diagonal stripe across corner
+          const ribbonHex = hexOf(RIBBON_COLORS, b.ribbonColor);
+          ctx.save();
+          ctx.fillStyle = ribbonHex;
+          ctx.globalAlpha = 0.85;
+          ctx.translate(S - 90, 90);
+          ctx.rotate((45 * Math.PI) / 180);
+          ctx.fillRect(-160, -22, 320, 44);
+          ctx.restore();
+
+          // Draw Note Card if exists
+          if (b.note.trim()) {
+            ctx.save();
+            ctx.fillStyle = "#FDFBF7";
+            ctx.shadowColor = "rgba(74, 46, 27, 0.25)";
+            ctx.shadowBlur = 12;
+            ctx.shadowOffsetY = 6;
+            ctx.roundRect(140, S - 180, S - 280, 100, 10);
+            ctx.fill();
+            ctx.shadowColor = "transparent";
+
+            ctx.fillStyle = "#6B3A1E";
+            ctx.font = "italic 20px Georgia, serif";
+            ctx.textAlign = "center";
+            ctx.fillText(
+              `"${b.note.length > 36 ? b.note.slice(0, 36) + "..." : b.note}"`,
+              S / 2,
+              S - 125
+            );
+            ctx.restore();
+          }
+
+          const dataUrl = canvas.toDataURL("image/webp", 0.82);
+          resolve(dataUrl);
+        };
+
+        boxImg.onerror = () => resolve(undefined);
+      } catch {
+        resolve(undefined);
+      }
+    });
+  };
+
   const handleAddToCart = async () => {
-    if (!b.box || !captureRef.current) return;
+    if (!b.box) return;
     setAdding(true);
     try {
-      const shot = captureRef.current();
-      let previewUrl = await thumbnailDataUrl(shot, 420);
-      try {
-        const up = await uploadToStorage("previews", dataUrlToBlob(shot), "jpg");
-        if (up?.publicUrl) previewUrl = up.publicUrl;
-      } catch {
-        /* keep local thumbnail */
-      }
+      const previewUrl = await generateCanvasPreview();
+
       addToCart({
         kind: "gift",
-        key: uid("gift-"),
+        key: `gift-${uid()}`,
         name: `Build-your-own Gift · ${b.box.name}`,
         quantity: 1,
         unitPrice: total,
         boxId: b.box.id,
         boxName: b.box.name,
-        items: b.placed.map((p) => ({ id: p.item.id, name: p.item.name, price: p.item.price })),
+        items: b.placed.map((p) => ({
+          id: p.item.id,
+          name: p.item.name,
+          price: p.item.price,
+        })),
         boxColor: b.boxColor,
         ribbonColor: b.ribbonColor,
         fillerColor: b.fillerColor,
         note: b.note.trim() || undefined,
         previewUrl,
       });
+
       setAdded(true);
+      setTimeout(() => setAdded(false), 3000);
     } finally {
       setAdding(false);
     }
   };
 
-  const startOver = () => {
-    b.reset();
-    setAdded(false);
-    setReady(false);
-  };
-
   return (
-    <div className="container pb-16">
-      {/* Stepper */}
-      <nav aria-label="Gift builder steps" className="mx-auto mb-6 max-w-2xl sm:mb-8">
-        <ol className="flex items-center">
-          {STEPS.map((label, i) => (
-            <li key={label} className="flex flex-1 items-center last:flex-none">
-              <button onClick={() => go(i)} disabled={!canGo(i)} aria-current={b.step === i ? "step" : undefined} className="flex flex-col items-center gap-1.5 disabled:cursor-not-allowed disabled:opacity-40">
-                <span
-                  className={cn(
-                    "grid h-9 w-9 place-items-center rounded-full border text-[13px] transition duration-500",
-                    b.step === i ? "border-sage bg-sage-dark text-ivory shadow-soft" : i < b.step ? "border-sage bg-sage-50 text-sage-dark" : "border-brown/20 bg-ivory text-muted"
-                  )}
+    <div className="py-8 sm:py-12">
+      <div className="container max-w-7xl">
+        {/* Step Navigation Bar */}
+        <nav
+          className="mb-8 flex items-center justify-between border-b border-brown/15 pb-4"
+          aria-label="Gift Builder Steps"
+        >
+          <div className="flex items-center gap-2 sm:gap-4 overflow-x-auto scrollbar-none">
+            {STEPS.map((label, idx) => {
+              const active = b.step === idx;
+              const completed = b.step > idx;
+              const reachable = canGo(idx);
+
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  disabled={!reachable}
+                  onClick={() => go(idx)}
+                  className={`flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium transition ${
+                    active
+                      ? "bg-sage-dark text-ivory shadow-soft"
+                      : completed
+                      ? "bg-cream text-brown hover:bg-beige/60"
+                      : "text-muted opacity-60"
+                  }`}
+                  aria-current={active ? "step" : undefined}
                 >
-                  {i < b.step ? <Check className="h-4 w-4" /> : i + 1}
-                </span>
-                <span className="label whitespace-nowrap text-[13px] sm:text-[13px]">{label}</span>
-              </button>
-              {i < STEPS.length - 1 && <span className={cn("mx-2 mb-5 h-px flex-1 transition-colors duration-500", i < b.step ? "bg-sage-dark" : "bg-brown/15")} />}
-            </li>
-          ))}
-        </ol>
-      </nav>
-
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:gap-10">
-        {/* ── 3D stage ── */}
-        <div className="sticky top-16 z-10 -mx-4 min-w-0 sm:mx-0 lg:top-28 lg:self-start">
-          <div className="relative h-[42vh] min-h-[280px] overflow-hidden bg-[#F6ECE0] shadow-soft sm:rounded-[2rem] lg:h-[620px]">
-            <GiftScene captureRef={captureRef} onRibbonTied={() => setReady(true)} noteFont={script.style.fontFamily} lowQuality={isMobile} />
-
-            {/* capacity bar overlay */}
-            {b.box && b.step < 3 && (
-              <div className="pointer-events-none absolute left-4 right-4 top-4 rounded-2xl bg-ivory/85 px-4 py-3 shadow-soft backdrop-blur sm:left-6 sm:right-auto sm:w-64">
-                <div className="flex items-baseline justify-between text-[13px]">
-                  <span className="label text-[13px]">{b.box.name} box</span>
-                  <span aria-live="polite">
-                    {used}/{capacity} slots
+                  <span
+                    className={`grid h-5 w-5 place-items-center rounded-full text-[11px] ${
+                      active
+                        ? "bg-ivory text-sage-dark"
+                        : completed
+                        ? "bg-sage-dark text-ivory"
+                        : "bg-brown/10 text-muted"
+                    }`}
+                  >
+                    {completed ? <Check className="h-3 w-3" /> : idx + 1}
                   </span>
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Running Subtotal */}
+          <div className="text-right shrink-0">
+            <span className="text-[11px] uppercase tracking-wider text-muted hidden sm:inline">
+              Gift Total:{" "}
+            </span>
+            <span className="font-serif text-xl font-medium text-brown">
+              {formatINR(total)}
+            </span>
+          </div>
+        </nav>
+
+        {/* Builder Workspace: Left Controls / Right Live 2D Box Preview */}
+        <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-start">
+          {/* ── Left Column: Active Step Controls ──────────────────── */}
+          <div className="space-y-6">
+            {/* STEP 0: Choose Box */}
+            {b.step === 0 && (
+              <section aria-labelledby="choose-box-heading" className="space-y-5">
+                <div>
+                  <h1 id="choose-box-heading" className="font-serif text-3xl text-brown">
+                    Step 1: Choose Your Box Size
+                  </h1>
+                  <p className="mt-1 text-sm text-muted">
+                    Pick a box size based on how many handmade gifts and treats you want inside.
+                  </p>
                 </div>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-beige/50" role="progressbar" aria-valuemin={0} aria-valuemax={capacity} aria-valuenow={used} aria-label="Box capacity">
-                  <motion.div className={cn("h-full rounded-full", used >= capacity ? "bg-brown" : "bg-sage-dark")} animate={{ width: `${capacity ? (used / capacity) * 100 : 0}%` }} transition={{ type: "spring", stiffness: 120, damping: 20 }} />
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  {boxes.map((box) => {
+                    const isSelected = b.box?.id === box.id;
+                    const photo =
+                      BOX_PHOTOS[box.id] || "/images/gift-builder/box-medium.png";
+
+                    return (
+                      <button
+                        key={box.id}
+                        type="button"
+                        onClick={() => b.chooseBox(box)}
+                        className={`card-soft group flex flex-col items-center p-5 text-center transition-all ${
+                          isSelected
+                            ? "ring-2 ring-sage-dark shadow-soft scale-[1.02]"
+                            : "hover:border-sage-dark/40"
+                        }`}
+                        aria-pressed={isSelected}
+                      >
+                        <div className="relative aspect-square w-full max-w-[180px] overflow-hidden rounded-2xl bg-cream">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={photo}
+                            alt={`${box.name} box`}
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
+                          {isSelected && (
+                            <span className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-sage-dark text-ivory">
+                              <Check className="h-3.5 w-3.5" />
+                            </span>
+                          )}
+                        </div>
+
+                        <h3 className="mt-4 font-serif text-xl font-medium text-brown">
+                          {box.name} Box
+                        </h3>
+                        <p className="mt-1 text-xs text-muted">Holds up to {box.capacity} slots</p>
+                        <p className="mt-3 font-serif text-lg font-medium text-sage-dark">
+                          {formatINR(box.price)}
+                        </p>
+                      </button>
+                    );
+                  })}
                 </div>
-              </div>
+
+                <div className="flex justify-end pt-4">
+                  <Button
+                    size="lg"
+                    disabled={!b.box}
+                    onClick={() => b.setStep(1)}
+                    className="gap-2"
+                  >
+                    <span>Next: Add Items</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              </section>
             )}
 
-            <AnimatePresence>
-              {b.step === 3 && ready && (
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.9 }}
-                  className="pointer-events-none absolute inset-x-0 top-6 text-center"
-                >
-                  <p className="font-script text-5xl text-brown drop-shadow-[0_2px_8px_rgba(251,243,234,0.9)] sm:text-6xl">Your gift is ready ♡</p>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            <p className="pointer-events-none absolute bottom-3 left-0 right-0 text-center text-[13px] text-muted">Drag to turn · pinch or scroll to zoom</p>
-          </div>
-        </div>
-
-        {/* ── Options ── */}
-        <div className="card-soft flex min-w-0 flex-col p-6 sm:p-8">
-          <AnimatePresence mode="wait">
-            <motion.div key={b.step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.35 }} className="flex-1">
-              {b.step === 0 && (
+            {/* STEP 1: Add Items */}
+            {b.step === 1 && (
+              <section aria-labelledby="add-items-heading" className="space-y-6">
                 <div>
-                  <h2 className="font-serif text-3xl">Choose your box</h2>
-                  <p className="mt-1 text-[16px] text-muted">Each box is handmade from thick textured board and lined with paper shred.</p>
-                  <div className="mt-6 grid gap-3" role="radiogroup" aria-label="Box size">
-                    {boxes.map((box) => {
-                      const on = b.box?.id === box.id;
-                      return (
-                        <button
-                          key={box.id}
-                          role="radio"
-                          aria-checked={on}
-                          onClick={() => b.chooseBox(box)}
-                          className={cn("flex items-center gap-4 rounded-2xl border p-4 text-left transition", on ? "border-sage bg-ivory shadow-soft" : "border-brown/10 bg-ivory/50 hover:border-brown/30")}
-                        >
-                          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-cream">
-                            <span className="block rounded-[3px] border-2 border-brown/60 bg-beige/50" style={{ width: 14 + box.capacity * 2.2, height: 10 + box.capacity * 1.4 }} />
-                          </span>
-                          <span className="flex-1">
-                            <span className="block font-serif text-2xl leading-none">{box.name}</span>
-                            <span className="mt-1 block text-[13px] text-muted">Holds up to {box.capacity} items</span>
-                          </span>
-                          <span className="text-[17px] font-medium">{formatINR(box.price)}</span>
-                          {on && <Check className="h-5 w-5 text-sage-dark" />}
-                        </button>
-                      );
-                    })}
+                  <h1 id="add-items-heading" className="font-serif text-3xl text-brown">
+                    Step 2: Fill Your {b.box?.name} Box
+                  </h1>
+                  <p className="mt-1 text-sm text-muted">
+                    Tap any item to drop it into the box. Items require 1 to 3 slots.
+                  </p>
+                </div>
+
+                {/* Capacity Progress Bar */}
+                <div className="card-soft p-4 space-y-2">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="font-medium text-brown">
+                      Box Space: {used} of {capacity} slots used
+                    </span>
+                    <span
+                      className={`text-xs font-medium ${
+                        remaining === 0
+                          ? "text-emerald-700"
+                          : remaining <= 2
+                          ? "text-amber-700"
+                          : "text-muted"
+                      }`}
+                    >
+                      {remaining === 0 ? "Box is full!" : `${remaining} slot(s) remaining`}
+                    </span>
+                  </div>
+
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-cream">
+                    <div
+                      className={`h-full transition-all duration-300 rounded-full ${
+                        used >= capacity ? "bg-sage-dark" : "bg-sage"
+                      }`}
+                      style={{
+                        width: `${Math.min(100, (used / (capacity || 1)) * 100)}%`,
+                      }}
+                    />
                   </div>
                 </div>
-              )}
 
-              {b.step === 1 && (
-                <div>
-                  <h2 className="font-serif text-3xl">Fill your box</h2>
-                  <p className="mt-1 text-[16px] text-muted">Tap add and watch it drop in. Bigger pieces use more than one slot.</p>
-                  <div className="-mx-1 mt-5 flex gap-2 overflow-x-auto px-1 pb-2 scrollbar-none" role="tablist" aria-label="Item categories">
-                    {categories.map((c) => (
-                      <button
-                        key={c}
-                        role="tab"
-                        aria-selected={filter === c}
-                        onClick={() => setFilter(c)}
-                        className={cn("shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] transition", filter === c ? "border-sage bg-sage-dark text-ivory" : "border-brown/15 bg-ivory/60 hover:border-brown/40")}
+                {/* Category Filter Chips */}
+                <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+                  {categories.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setFilter(cat)}
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-medium shrink-0 transition ${
+                        filter === cat
+                          ? "bg-sage-dark text-ivory shadow-soft"
+                          : "bg-cream text-brown hover:bg-beige/60"
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Items Grid */}
+                <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3">
+                  {visibleItems.map((item) => {
+                    const fits = item.slots_used <= remaining;
+                    const countInBox = b.placed.filter((p) => p.item.id === item.id).length;
+                    const inStock = countInBox < item.stock;
+                    const canAdd = fits && inStock;
+                    const isShaking = shake === item.id;
+                    const Icon = categoryIcons[item.category] || Sparkles;
+
+                    return (
+                      <div
+                        key={item.id}
+                        className={`card-soft group flex flex-col justify-between p-3.5 text-left transition-all ${
+                          !canAdd ? "opacity-50 grayscale-[20%]" : "hover:border-sage-dark/40"
+                        } ${isShaking ? "animate-shake" : ""}`}
                       >
-                        {c}
+                        <div>
+                          <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-cream flex items-center justify-center p-2">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={
+                                item.image_url ||
+                                "/images/gift-builder/item-candle-bubble.png"
+                              }
+                              alt={item.name}
+                              className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+                            />
+                            <span className="absolute left-1.5 top-1.5 rounded-full bg-ivory/90 px-2 py-0.5 text-[10px] font-medium text-brown">
+                              {item.slots_used} {item.slots_used === 1 ? "slot" : "slots"}
+                            </span>
+                            {countInBox > 0 && (
+                              <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-sage-dark text-[10px] font-medium text-ivory">
+                                {countInBox}
+                              </span>
+                            )}
+                          </div>
+
+                          <h4 className="mt-2.5 font-serif text-sm font-medium text-brown line-clamp-1">
+                            {item.name}
+                          </h4>
+                          <p className="text-xs text-muted font-serif">
+                            {formatINR(item.price)}
+                          </p>
+                        </div>
+
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={!canAdd}
+                          onClick={() => tryAdd(item)}
+                          className="mt-3 w-full text-xs gap-1"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          <span>{canAdd ? "Add" : !fits ? "No Space" : "Max"}</span>
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center justify-between pt-4 border-t border-brown/10">
+                  <Button variant="ghost" onClick={() => b.setStep(0)}>
+                    <ArrowLeft className="h-4 w-4 mr-1" /> Change Box
+                  </Button>
+                  <Button
+                    size="lg"
+                    disabled={b.placed.length === 0}
+                    onClick={() => b.setStep(2)}
+                    className="gap-2"
+                  >
+                    <span>Next: Personalise</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              </section>
+            )}
+
+            {/* STEP 2: Personalise (Colours & Note) */}
+            {b.step === 2 && (
+              <section aria-labelledby="personalise-heading" className="space-y-6">
+                <div>
+                  <h1 id="personalise-heading" className="font-serif text-3xl text-brown">
+                    Step 3: Personalise Details
+                  </h1>
+                  <p className="mt-1 text-sm text-muted">
+                    Choose silk ribbon shades, tissue padding and write an optional heartfelt note.
+                  </p>
+                </div>
+
+                {/* Swatches: Ribbon Color */}
+                <div className="card-soft p-5 space-y-3">
+                  <span className="text-sm font-medium text-brown">
+                    Ribbon Colour: <span className="text-sage-dark">{b.ribbonColor}</span>
+                  </span>
+                  <div className="flex flex-wrap gap-3">
+                    {RIBBON_COLORS.map((rib) => (
+                      <button
+                        key={rib.name}
+                        type="button"
+                        onClick={() => b.setRibbonColor(rib.name)}
+                        className={`group flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                          b.ribbonColor === rib.name
+                            ? "border-sage-dark bg-ivory shadow-sm"
+                            : "border-brown/15 bg-cream hover:bg-beige/60"
+                        }`}
+                      >
+                        <span
+                          className="h-3.5 w-3.5 rounded-full border border-brown/20"
+                          style={{ backgroundColor: rib.hex }}
+                        />
+                        <span>{rib.name}</span>
                       </button>
                     ))}
                   </div>
-                  <div className="mt-4 grid max-h-[460px] grid-cols-2 gap-3 overflow-y-auto pr-1 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
-                    {visible.map((item) => {
-                      const Icon = categoryIcons[item.category] ?? Gem;
-                      const inBox = b.placed.filter((p) => p.item.id === item.id).length;
-                      const fits = used + item.slots_used <= capacity;
-                      const inStock = item.stock > inBox;
-                      return (
-                        <motion.div key={item.id} animate={shake === item.id ? { x: [0, -6, 6, -4, 4, 0] } : {}} transition={{ duration: 0.4 }} className="flex flex-col rounded-2xl bg-ivory/70 p-3 ring-1 ring-brown/5">
-                          <div className="relative grid aspect-square place-items-center overflow-hidden rounded-xl bg-cream text-muted">
-                            {item.image_url ? <Image src={item.image_url} alt="" fill sizes="160px" className="object-cover" /> : <Icon className="h-9 w-9" />}
-                            {inBox > 0 && <span className="absolute right-2 top-2 grid h-6 min-w-6 place-items-center rounded-full bg-sage-dark px-1 text-[13px] text-ivory">{inBox}</span>}
-                          </div>
-                          <p className="mt-2 line-clamp-2 text-[13px] leading-snug">{item.name}</p>
-                          <div className="mt-auto flex items-center justify-between pt-2">
-                            <span className="text-[13px] font-medium">{formatINR(item.price)}</span>
-                            <button
-                              onClick={() => tryAdd(item)}
-                              disabled={!inStock}
-                              aria-label={`Add ${item.name}`}
-                              title={!inStock ? "Out of stock" : !fits ? "Not enough space in the box" : `Uses ${item.slots_used} slot${item.slots_used > 1 ? "s" : ""}`}
-                              className={cn("grid h-8 w-8 place-items-center rounded-full transition", fits && inStock ? "bg-sage-dark text-ivory hover:bg-sage-dark" : "bg-brown/10 text-muted")}
-                            >
-                              <Plus className="h-4 w-4" />
-                            </button>
-                          </div>
-                          {item.slots_used > 1 && <p className="text-[13px] text-muted">{item.slots_used} slots</p>}
-                        </motion.div>
-                      );
-                    })}
-                  </div>
-                  {used >= capacity && <p className="mt-3 text-[13px] text-muted" role="status">Your box is full. Remove something or choose a bigger box.</p>}
                 </div>
-              )}
 
-              {b.step === 2 && (
-                <div className="space-y-7">
-                  <h2 className="font-serif text-3xl">Make it yours</h2>
-                  <Swatches label="Box colour" options={BOX_COLORS} value={b.boxColor} onChange={b.setBoxColor} />
-                  <Swatches label="Ribbon" options={RIBBON_COLORS} value={b.ribbonColor} onChange={b.setRibbonColor} />
-                  <Swatches label="Paper shred" options={FILLER_COLORS} value={b.fillerColor} onChange={b.setFillerColor} />
-                  <div>
-                    <label htmlFor="gift-note" className="label mb-2 block">
-                      Handwritten note card {noteCardPrice ? `· +${formatINR(noteCardPrice)}` : "· free"}
-                    </label>
-                    <Textarea id="gift-note" value={b.note} onChange={(e) => b.setNote(e.target.value)} maxLength={140} placeholder="Happy birthday, Ammu! With all my love…" className="font-script text-2xl leading-snug" />
-                    <p className="mt-1 text-right text-[13px] text-muted">{b.note.length}/140 · we write it by hand</p>
-                  </div>
-                </div>
-              )}
-
-              {b.step === 3 && (
-                <div>
-                  <h2 className="font-serif text-3xl">{ready ? "All wrapped up" : "Wrapping your gift…"}</h2>
-                  <p className="mt-1 text-[16px] text-muted">We&apos;ll make it exactly like this, by hand.</p>
-                  <ul className="mt-6 space-y-2 text-[16px]">
-                    {b.placed.map((p) => (
-                      <li key={p.uid} className="flex justify-between border-b border-brown/10 pb-2">
-                        <span>{p.item.name}</span>
-                        <span>{formatINR(p.item.price)}</span>
-                      </li>
+                {/* Swatches: Filler / Tissue Shred */}
+                <div className="card-soft p-5 space-y-3">
+                  <span className="text-sm font-medium text-brown">
+                    Tissue &amp; Shred Padding: <span className="text-sage-dark">{b.fillerColor}</span>
+                  </span>
+                  <div className="flex flex-wrap gap-3">
+                    {FILLER_COLORS.map((fil) => (
+                      <button
+                        key={fil.name}
+                        type="button"
+                        onClick={() => b.setFillerColor(fil.name)}
+                        className={`group flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                          b.fillerColor === fil.name
+                            ? "border-sage-dark bg-ivory shadow-sm"
+                            : "border-brown/15 bg-cream hover:bg-beige/60"
+                        }`}
+                      >
+                        <span
+                          className="h-3.5 w-3.5 rounded-full border border-brown/20"
+                          style={{ backgroundColor: fil.hex }}
+                        />
+                        <span>{fil.name}</span>
+                      </button>
                     ))}
-                  </ul>
-                  <p className="mt-4 text-[13px] text-muted">
-                    {b.boxColor} box · {b.ribbonColor} ribbon · {b.fillerColor} shred
+                  </div>
+                </div>
+
+                {/* Handwritten Note Card */}
+                <div className="card-soft p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium text-brown">
+                      Handwritten Gift Note
+                    </span>
+                    <span className="text-xs text-muted font-serif">
+                      {noteCardPrice > 0 ? `+${formatINR(noteCardPrice)}` : "Free"}
+                    </span>
+                  </div>
+
+                  <Textarea
+                    rows={3}
+                    maxLength={140}
+                    placeholder="Write your personal message here (e.g. Happy Birthday Maya! Wishing you endless warmth and joy...)"
+                    value={b.note}
+                    onChange={(e) => b.setNote(e.target.value)}
+                  />
+                  <div className="text-right text-[11px] text-muted">
+                    {b.note.length} / 140 characters
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-4 border-t border-brown/10">
+                  <Button variant="ghost" onClick={() => b.setStep(1)}>
+                    <ArrowLeft className="h-4 w-4 mr-1" /> Items
+                  </Button>
+                  <Button size="lg" onClick={() => b.setStep(3)} className="gap-2">
+                    <span>Next: Summary</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              </section>
+            )}
+
+            {/* STEP 3: Summary */}
+            {b.step === 3 && (
+              <section aria-labelledby="summary-heading" className="space-y-6">
+                <div>
+                  <h1 id="summary-heading" className="font-serif text-3xl text-brown">
+                    Step 4: Review Your Custom Gift
+                  </h1>
+                  <p className="mt-1 text-sm text-muted">
+                    Your bespoke box is assembled and ready to be packed in our studio.
                   </p>
-                  {hasNote && <p className="mt-3 rounded-xl bg-ivory/80 px-4 py-3 font-script text-2xl">“{b.note}”</p>}
-                  {added ? (
-                    <div className="mt-6 rounded-2xl bg-sage-50 p-5 text-center">
-                      <p className="font-script text-4xl text-sage-dark">Added to your bag ♡</p>
-                      <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                        <Button asChild>
-                          <Link href="/checkout">Checkout</Link>
-                        </Button>
-                        <Button variant="outline" onClick={startOver}>
-                          <RotateCcw /> Build another
-                        </Button>
+                </div>
+
+                <div className="card-soft p-5 space-y-4">
+                  <div className="flex items-center justify-between border-b border-brown/10 pb-3">
+                    <span className="font-serif text-lg text-brown">
+                      {b.box?.name} Gift Box ({b.placed.length} items)
+                    </span>
+                    <span className="font-serif text-xl font-medium text-sage-dark">
+                      {formatINR(total)}
+                    </span>
+                  </div>
+
+                  <div className="space-y-2 text-sm text-brown">
+                    <p>
+                      <span className="text-muted">Ribbon:</span> {b.ribbonColor} ·{" "}
+                      <span className="text-muted">Filler:</span> {b.fillerColor}
+                    </p>
+                    {b.note && (
+                      <p className="italic bg-cream/70 p-3 rounded-xl border border-brown/10 font-serif">
+                        &quot;{b.note}&quot;
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Chosen item line items */}
+                  <div className="divide-y divide-brown/10 pt-2">
+                    {b.placed.map((p) => (
+                      <div
+                        key={p.uid}
+                        className="flex items-center justify-between py-2 text-xs sm:text-sm"
+                      >
+                        <span className="font-medium text-brown">
+                          {p.item.name} ({p.item.slots_used} slot)
+                        </span>
+                        <span>{formatINR(p.item.price)}</span>
                       </div>
-                    </div>
-                  ) : (
-                    <Button size="lg" className="mt-6 w-full" onClick={handleAddToCart} disabled={!ready || adding}>
-                      {adding || !ready ? <Loader2 className="animate-spin" /> : <ShoppingBag />} {ready ? `Add to bag · ${formatINR(total)}` : "Tying the ribbon…"}
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-brown/10">
+                  <Button
+                    variant="ghost"
+                    onClick={() => b.setStep(2)}
+                    className="sm:w-auto"
+                  >
+                    <ArrowLeft className="h-4 w-4 mr-1" /> Back to Edit
+                  </Button>
+
+                  <Button
+                    size="lg"
+                    disabled={adding || b.placed.length === 0}
+                    onClick={handleAddToCart}
+                    className="flex-1 gap-2 text-base"
+                  >
+                    <ShoppingBag className="h-5 w-5" />
+                    <span>
+                      {added ? "Added to Bag! ✓" : `Add to Bag · ${formatINR(total)}`}
+                    </span>
+                  </Button>
+
+                  {added && (
+                    <Button asChild size="lg" variant="outline">
+                      <Link href="/cart">View Bag</Link>
                     </Button>
                   )}
                 </div>
-              )}
-            </motion.div>
-          </AnimatePresence>
-
-          {/* Price summary */}
-          <div className="mt-8 border-t border-brown/10 pt-5">
-            {b.box && b.step < 3 && b.placed.length > 0 && (
-              <ul className="mb-4 flex flex-wrap gap-2" aria-label="Items in your box">
-                {b.placed.map((p) => (
-                  <li key={p.uid} className="flex items-center gap-1 rounded-full bg-ivory/80 py-1 pl-3 pr-1 text-[13px]">
-                    {p.item.name}
-                    <button onClick={() => b.removeItem(p.uid)} className="grid h-5 w-5 place-items-center rounded-full hover:bg-cream" aria-label={`Remove ${p.item.name}`}>
-                      <X className="h-3 w-3" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              </section>
             )}
-            <dl className="space-y-1 text-[13px] text-ink">
-              <div className="flex justify-between">
-                <dt>{b.box ? `${b.box.name} box` : "Box"}</dt>
-                <dd>{b.box ? formatINR(b.box.price) : "—"}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt>{b.placed.length} items</dt>
-                <dd>{formatINR(b.placed.reduce((s, p) => s + p.item.price, 0))}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt>Extras (note card, ribbon, shred)</dt>
-                <dd>{hasNote && noteCardPrice ? formatINR(noteCardPrice) : "Free"}</dd>
-              </div>
-            </dl>
-            <div className="mt-3 flex items-baseline justify-between">
-              <span className="label">Total</span>
-              <span className="font-serif text-3xl">{formatINR(total)}</span>
+          </div>
+
+          {/* ── Right Column: Live 2D Open Box Interactive Preview ────── */}
+          <aside
+            aria-label="Live 2D Gift Box Preview"
+            className="card-soft sticky top-24 p-5 sm:p-6 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium uppercase tracking-wider text-muted">
+                Live Box Preview
+              </span>
+              <span className="text-xs text-muted">
+                {b.box?.name || "Box"} · {used}/{capacity} Slots
+              </span>
             </div>
-            <div className="mt-5 flex items-center justify-between">
-              <Button variant="ghost" onClick={() => go(b.step - 1)} disabled={b.step === 0}>
-                <ArrowLeft /> Back
-              </Button>
-              {b.step < 3 && (
-                <Button onClick={() => go(b.step + 1)} disabled={!canGo(b.step + 1)}>
-                  {b.step === 2 ? "Wrap it" : "Next"} <ArrowRight />
-                </Button>
+
+            {/* Open Box Container */}
+            <div className="relative aspect-square w-full overflow-hidden rounded-3xl bg-[#FAF6F0] p-4 sm:p-6 shadow-inner border border-brown/15">
+              {/* Box Top-View Background */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/gift-builder/box-open-top.png"
+                alt="Open Gift Box Background"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+
+              {/* Dynamic Filler / Shred Color Tint Overlay */}
+              <div
+                className="absolute inset-6 rounded-2xl transition-colors duration-500 pointer-events-none opacity-20"
+                style={{ backgroundColor: hexOf(FILLER_COLORS, b.fillerColor) }}
+              />
+
+              {/* Dynamic Ribbon Tint Overlay (diagonal banner across corner) */}
+              <div
+                className="absolute -right-16 top-6 h-8 w-48 rotate-45 transition-colors duration-500 shadow-sm pointer-events-none flex items-center justify-center"
+                style={{ backgroundColor: hexOf(RIBBON_COLORS, b.ribbonColor) }}
+              >
+                <span className="text-[10px] uppercase font-bold tracking-widest text-ivory/80">
+                  Ivory
+                </span>
+              </div>
+
+              {/* Items Placed Inside the Box (Neat 2D Grid with Framer Motion) */}
+              <div className="relative z-10 grid h-full w-full grid-cols-3 sm:grid-cols-4 gap-2.5 p-4 items-center justify-center overflow-hidden">
+                <AnimatePresence>
+                  {b.placed.map((p) => (
+                    <motion.div
+                      key={p.uid}
+                      initial={{ scale: 0, opacity: 0, y: -20 }}
+                      animate={{ scale: 1, opacity: 1, y: 0 }}
+                      exit={{ scale: 0, opacity: 0 }}
+                      transition={{ type: "spring", stiffness: 380, damping: 25 }}
+                      className={`relative aspect-square rounded-2xl bg-white/40 p-1.5 shadow-sm backdrop-blur-[2px] border border-white/50 group flex items-center justify-center ${
+                        p.item.slots_used > 1 ? "col-span-2 aspect-[2/1]" : ""
+                      }`}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={
+                          p.item.image_url ||
+                          "/images/gift-builder/item-candle-bubble.png"
+                        }
+                        alt={p.item.name}
+                        className="h-full w-full object-contain filter drop-shadow-md"
+                      />
+
+                      {/* Remove Button on hover */}
+                      <button
+                        type="button"
+                        onClick={() => b.removeItem(p.uid)}
+                        className="absolute -top-1.5 -right-1.5 grid h-5 w-5 place-items-center rounded-full bg-rose-500 text-white opacity-0 group-hover:opacity-100 transition-opacity shadow"
+                        aria-label={`Remove ${p.item.name}`}
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+
+                {b.placed.length === 0 && (
+                  <div className="col-span-full flex flex-col items-center justify-center text-center p-6 text-muted">
+                    <Sparkles className="h-6 w-6 text-sage-dark/40 mb-2" />
+                    <p className="font-serif text-lg text-brown/70">Your box is open</p>
+                    <p className="text-xs text-muted">
+                      Add handcrafted items to see them placed inside.
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Note card live preview overlay if note text exists */}
+              {b.note.trim() && (
+                <motion.div
+                  initial={{ y: 20, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  className="absolute bottom-4 left-4 right-4 z-20 rounded-xl bg-ivory/95 p-3.5 shadow-soft border border-brown/20 backdrop-blur-sm text-center"
+                >
+                  <p className="text-[10px] uppercase tracking-wider text-sage-dark font-medium">
+                    Handwritten Card
+                  </p>
+                  <p className="font-script text-xl text-brown mt-0.5 leading-snug line-clamp-2">
+                    &quot;{b.note}&quot;
+                  </p>
+                </motion.div>
               )}
             </div>
-            {b.step === 1 && b.placed.length === 0 && <p className="mt-2 text-right text-[13px] text-muted">Add at least one item to continue</p>}
-          </div>
-          <HeartDivider className="mt-6" />
+
+            {/* Quick Helper below preview */}
+            <div className="text-xs text-muted flex items-center justify-between">
+              <span>Hover over any item inside to remove it</span>
+              <button
+                type="button"
+                onClick={() => b.reset()}
+                className="text-muted hover:text-brown underline"
+              >
+                Reset box
+              </button>
+            </div>
+          </aside>
         </div>
       </div>
     </div>

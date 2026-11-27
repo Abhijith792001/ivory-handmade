@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowRight, Instagram, Quote } from "lucide-react";
 import { CategoryIcon } from "@/components/brand/category-icon";
 import { FadeUp, Stagger, StaggerItem } from "@/components/brand/motion";
@@ -8,6 +7,7 @@ import { FlowerSprig, HeartDivider, Sprig } from "@/components/brand/botanical";
 import { BrandLogo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/shop/product-card";
+import { SmartImage } from "@/components/ui/smart-image";
 import { occasions, siteConfig } from "@/lib/config";
 import type { Category, Product } from "@/types";
 
@@ -95,7 +95,7 @@ export function OccasionShop() {
 }
 
 const steps = [
-  { n: "01", title: "Choose or create", body: "Pick a ready piece, build your own gift box in 3D, or upload a photo to frame.", icon: "sprig" },
+  { n: "01", title: "Choose or create", body: "Pick a ready piece, build your own gift box online, or upload a photo to frame.", icon: "sprig" },
   { n: "02", title: "We make it by hand", body: "Every order is hand-finished, wrapped and checked in our little Kerala studio.", icon: "leaf" },
   { n: "03", title: "Delivered with love", body: "Choose a date and time slot. We'll send updates on WhatsApp until it arrives.", icon: "heart" },
 ];
@@ -126,12 +126,12 @@ export function FeatureBanners() {
     <section className="container grid gap-6 py-10 lg:grid-cols-2">
       <FadeUp className="relative overflow-hidden rounded-[2rem] bg-sage-dark p-8 text-ivory shadow-lift sm:p-12">
         <FlowerSprig className="pointer-events-none absolute -bottom-8 -right-4 h-64 w-40 rotate-12 text-ivory opacity-30" />
-        <p className="label text-ivory">Interactive 3D</p>
+        <p className="label text-ivory">Interactive gift builder</p>
         <h3 className="mt-3 font-serif text-4xl text-ivory sm:text-5xl">
           Build your own <span className="font-script text-5xl sm:text-6xl">gift</span>
         </h3>
         <p className="mt-4 max-w-sm text-[17px] leading-[1.7] text-ivory">
-          Choose a box, fill it with chocolates, candles, flowers and keepsakes, then watch us tie the ribbon. All live in 3D.
+          Choose a box, fill it with chocolates, candles, flowers and keepsakes, choose your ribbon and add a handwritten note card.
         </p>
         <Button asChild variant="soft" className="mt-8">
           <Link href="/build-a-gift">
@@ -142,7 +142,7 @@ export function FeatureBanners() {
       <FadeUp delay={0.1} className="relative overflow-hidden rounded-[2rem] bg-cream p-8 shadow-soft sm:p-12">
         <div className="pointer-events-none absolute -right-6 bottom-6 hidden w-44 rotate-6 rounded-sm border-[10px] border-[#C89B6D] bg-ivory p-2 shadow-frame sm:block">
           <div className="relative aspect-[4/5] overflow-hidden">
-            <Image src="/images/pouch.webp" alt="" fill sizes="176px" className="object-cover" />
+            <SmartImage src="/images/pouch.webp" alt="" fill sizes="176px" className="object-cover" />
           </div>
         </div>
         <p className="label">Photo frames</p>
@@ -182,7 +182,7 @@ export function InstagramGallery() {
             {/* 1:1 box + `fill` image: space is reserved up front (no layout shift). */}
             <a href={siteConfig.instagram} target="_blank" rel="noopener noreferrer" className="group relative block aspect-square overflow-hidden rounded-3xl bg-cream shadow-soft">
               <span className="sr-only">Ivory on Instagram: </span>
-              <Image
+              <SmartImage
                 src={g.src}
                 alt={g.alt}
                 fill

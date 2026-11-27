@@ -65,7 +65,6 @@ export interface BuilderBox {
   name: string;
   capacity: number;
   price: number;
-  glb_url?: string | null;
   sort_order?: number;
 }
 
@@ -87,7 +86,6 @@ export interface BuilderItem {
   category: BuilderItemCategory;
   price: number;
   image_url?: string | null;
-  glb_url?: string | null;
   slots_used: number;
   stock: number;
 }

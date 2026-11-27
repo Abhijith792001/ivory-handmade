@@ -8,12 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { HeartDivider } from "@/components/brand/botanical";
-import { FrameStage, SizeComparison, WallPreview } from "./preview-views";
+import { FrameStage, SizeComparison, TablePreview, WallPreview, type WallColor } from "./preview-views";
 import { mouldingBackground } from "./framed-photo";
 import { useCart } from "@/store/cart";
 import { dpiVerdict, effectiveDpi, isSquare, largestGoodSize, printDims, type Orientation } from "@/lib/frame";
 import { framePrice } from "@/lib/pricing";
-import { cropToCanvas, canvasToBlob, loadPhoto, renderFramedPreview, thumbnailDataUrl, validatePhoto, type LoadedPhoto } from "@/lib/image";
+import { cropToCanvas, canvasToBlob, convertImageFileToWebp, loadPhoto, renderFramedPreview, thumbnailDataUrl, validatePhoto, type LoadedPhoto } from "@/lib/image";
 import { extFor, uploadToStorage } from "@/lib/upload";
 import { script } from "@/lib/fonts";
 import { cn, formatINR, uid } from "@/lib/utils";
@@ -50,7 +50,10 @@ export function FrameBuilder({ sizes, styles, extras }: { sizes: FrameSize[]; st
   const [engraveOn, setEngraveOn] = useState(false);
   const [engraving, setEngraving] = useState("");
 
-  const [view, setView] = useState<"frame" | "wall" | "compare">("frame");
+  // Views: frame, wall, table, compare
+  const [view, setView] = useState<"frame" | "wall" | "table" | "compare">("frame");
+  const [wallColor, setWallColor] = useState<WallColor>("cream");
+
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
@@ -64,17 +67,12 @@ export function FrameBuilder({ sizes, styles, extras }: { sizes: FrameSize[]; st
   const verdict = dpiVerdict(dpi);
   const suggestion = photo ? largestGoodSize(sizes, photo) : undefined;
 
-  // Pick a sensible default orientation from the photo
-  useEffect(() => {
-    if (photo) setOrientation(photo.width > photo.height ? "landscape" : "portrait");
-  }, [photo]);
-
   // Re-render the cropped photo (debounced) for live previews
   useEffect(() => {
     if (!photo || !area) return;
     const t = setTimeout(async () => {
       const c = await cropToCanvas(photo.url, area, rotation, 1000);
-      setCroppedSrc(c.toDataURL("image/jpeg", 0.85));
+      setCroppedSrc(c.toDataURL("image/webp", 0.85));
     }, 220);
     return () => clearTimeout(t);
   }, [photo, area, rotation]);
@@ -86,10 +84,26 @@ export function FrameBuilder({ sizes, styles, extras }: { sizes: FrameSize[]; st
     setPhotoError(null);
     setLoadingPhoto(true);
     try {
-      const loaded = await loadPhoto(file);
+      // 1. Keep original full-resolution file for printing
+      // 2. On-screen preview converted to WebP in browser (quality 0.85, max 1600 px) with HEIC support
+      const { blob: webpBlob, width: webpW, height: webpH } = await convertImageFileToWebp(file, { quality: 0.85, maxWidth: 1600 });
+      const previewUrl = URL.createObjectURL(webpBlob);
+
+      // Determine true original dimensions for DPI verdict
+      let origW = webpW;
+      let origH = webpH;
+      try {
+        const origLoaded = await loadPhoto(file);
+        origW = origLoaded.width;
+        origH = origLoaded.height;
+        URL.revokeObjectURL(origLoaded.url);
+      } catch {
+        // Fall back to webp dimensions
+      }
+
       setPhoto((old) => {
         if (old) URL.revokeObjectURL(old.url);
-        return loaded;
+        return { url: previewUrl, width: origW, height: origH };
       });
       setFileName(file.name);
       setCroppedSrc(null);
@@ -98,7 +112,12 @@ export function FrameBuilder({ sizes, styles, extras }: { sizes: FrameSize[]; st
       setRotation(0);
       setCrop({ x: 0, y: 0 });
       setAdded(false);
-      // Start uploading the untouched original in the background.
+
+      // Default orientation from photo
+      const autoOrientation: Orientation = origW >= origH ? "landscape" : "portrait";
+      setOrientation(autoOrientation);
+
+      // Start uploading the untouched original in the background
       setUploadState("uploading");
       uploadRef.current = uploadToStorage("uploads", file, extFor(file))
         .then((r) => {
@@ -109,8 +128,10 @@ export function FrameBuilder({ sizes, styles, extras }: { sizes: FrameSize[]; st
           setUploadState("error");
           return null;
         });
+
       setStep(1);
-    } catch {
+    } catch (e) {
+      console.error(e);
       setPhotoError("We couldn't open that photo. Please try a JPG or PNG.");
     } finally {
       setLoadingPhoto(false);
@@ -138,7 +159,7 @@ export function FrameBuilder({ sizes, styles, extras }: { sizes: FrameSize[]; st
       let previewUrl = thumb;
       let originalPath: string | undefined;
       try {
-        const [orig, prev] = await Promise.all([uploadRef.current, uploadToStorage("previews", await canvasToBlob(framed, "image/jpeg", 0.88), "jpg")]);
+        const [orig, prev] = await Promise.all([uploadRef.current, uploadToStorage("previews", await canvasToBlob(framed, "image/webp", 0.88), "webp")]);
         originalPath = orig ?? undefined;
         if (prev?.publicUrl) previewUrl = prev.publicUrl;
       } catch {
@@ -226,7 +247,7 @@ export function FrameBuilder({ sizes, styles, extras }: { sizes: FrameSize[]; st
       </nav>
 
       <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-12">
-        {/* ── Visual panel ── */}
+        {/* ── Visual panel: photo inside realistic frame at every step ── */}
         <div className="lg:sticky lg:top-28 lg:self-start">
           {!photo ? (
             <div
@@ -241,12 +262,15 @@ export function FrameBuilder({ sizes, styles, extras }: { sizes: FrameSize[]; st
                 handleFile(e.dataTransfer.files?.[0]);
               }}
               className={cn(
-                "flex h-[420px] flex-col items-center justify-center rounded-[2rem] border-2 border-dashed text-center transition sm:h-[480px]",
+                "flex h-[440px] flex-col items-center justify-center rounded-[2rem] border-2 border-dashed text-center transition sm:h-[500px]",
                 dragOver ? "border-sage bg-sage-50" : "border-brown/20 bg-cream/60"
               )}
             >
               {loadingPhoto ? (
-                <Loader2 className="h-10 w-10 animate-spin text-sage-dark" />
+                <div className="flex flex-col items-center gap-3">
+                  <Loader2 className="h-10 w-10 animate-spin text-sage-dark" />
+                  <p className="text-[15px] text-muted">Optimising photo for preview…</p>
+                </div>
               ) : (
                 <>
                   <span className="grid h-20 w-20 place-items-center rounded-full bg-ivory text-sage-dark shadow-soft">
@@ -266,31 +290,93 @@ export function FrameBuilder({ sizes, styles, extras }: { sizes: FrameSize[]; st
               )}
             </div>
           ) : step === 2 ? (
-            <div className="relative h-[420px] overflow-hidden rounded-[2rem] bg-brown/90 sm:h-[480px]">
-              <Cropper
-                image={photo.url}
-                crop={crop}
-                zoom={zoom}
-                rotation={rotation}
-                aspect={dims.w / dims.h}
-                onCropChange={setCrop}
-                onZoomChange={setZoom}
-                onRotationChange={setRotation}
-                onCropComplete={onCropComplete}
-                showGrid
-                objectFit="contain"
-                style={{ cropAreaStyle: { border: "2px solid #FBF3EA", boxShadow: "0 0 0 9999px rgba(40,24,14,0.6)" } }}
-              />
+            /* Step 2: Crop inside realistic frame moulding */
+            <div className="relative flex h-[460px] sm:h-[500px] items-center justify-center overflow-hidden rounded-[2rem] bg-[radial-gradient(ellipse_at_center,#FBF5ED_0%,#F0E5D6_75%)] border border-brown/10 shadow-soft p-4">
+              <div
+                className="relative overflow-hidden transition-all duration-300"
+                style={{
+                  width: Math.min(380, 360 * (dims.w / Math.max(dims.w, dims.h))),
+                  height: Math.min(380, 360 * (dims.h / Math.max(dims.w, dims.h))),
+                  padding: Math.max(8, Math.min(18, 12 * (Math.max(dims.w, dims.h) / 10))),
+                  background: mouldingBackground(style),
+                  boxShadow: "inset 1.5px 1.5px 2px rgba(255,255,255,0.45), inset -1.5px -1.5px 2px rgba(0,0,0,0.45), 0 16px 36px rgba(40,25,15,0.32)",
+                  borderRadius: 3,
+                }}
+              >
+                <div
+                  className="relative h-full w-full overflow-hidden bg-brown/90 shadow-inner"
+                  style={{
+                    boxShadow: mat
+                      ? "0 0 0 1px rgba(0,0,0,0.1), inset 1px 1px 3px rgba(0,0,0,0.25)"
+                      : "inset 0 1px 3px rgba(0,0,0,0.35)",
+                  }}
+                >
+                  <Cropper
+                    image={photo.url}
+                    crop={crop}
+                    zoom={zoom}
+                    rotation={rotation}
+                    aspect={dims.w / dims.h}
+                    onCropChange={setCrop}
+                    onZoomChange={setZoom}
+                    onRotationChange={setRotation}
+                    onCropComplete={onCropComplete}
+                    showGrid
+                    objectFit="cover"
+                    style={{
+                      cropAreaStyle: {
+                        border: "2px solid #FAF4EB",
+                        boxShadow: "0 0 0 9999px rgba(35,20,10,0.65)",
+                      },
+                    }}
+                  />
+                </div>
+              </div>
+              <p className="absolute bottom-3 left-0 right-0 text-center text-[12px] text-muted">
+                Cropping directly inside your chosen frame
+              </p>
             </div>
-          ) : view === "wall" && step >= 3 ? (
-            <WallPreview dims={dims} src={croppedSrc ?? photo.url} style={style} mat={mat} engraving={engraveText} engravingFont={script.style.fontFamily} />
+          ) : view === "wall" ? (
+            <WallPreview
+              dims={dims}
+              src={croppedSrc ?? photo.url}
+              style={style}
+              mat={mat}
+              engraving={engraveText}
+              engravingFont={script.style.fontFamily}
+              wallColor={wallColor}
+              onWallColorChange={setWallColor}
+            />
+          ) : view === "table" ? (
+            <TablePreview
+              dims={dims}
+              src={croppedSrc ?? photo.url}
+              style={style}
+              mat={mat}
+              engraving={engraveText}
+              engravingFont={script.style.fontFamily}
+            />
           ) : view === "compare" || step === 1 ? (
-            <SizeComparison sizes={sizes} orientation={orientation} selectedId={size.id} onSelect={(s) => setSizeId(s.id)} src={croppedSrc ?? photo.url} style={style} />
+            <SizeComparison
+              sizes={sizes}
+              orientation={orientation}
+              selectedId={size.id}
+              onSelect={(s) => setSizeId(s.id)}
+              src={croppedSrc ?? photo.url}
+              style={style}
+            />
           ) : (
-            <FrameStage dims={dims} src={croppedSrc ?? photo.url} style={style} mat={mat} engraving={engraveText} engravingFont={script.style.fontFamily} />
+            <FrameStage
+              dims={dims}
+              src={croppedSrc ?? photo.url}
+              style={style}
+              mat={mat}
+              engraving={engraveText}
+              engravingFont={script.style.fontFamily}
+            />
           )}
 
-          {/* keep a crop computed even before the crop step, so previews and DPI are right */}
+          {/* Hidden Cropper for initial automatic crop calculation */}
           {photo && step !== 2 && (
             <div className="pointer-events-none absolute h-0 w-0 overflow-hidden opacity-0" aria-hidden>
               <div style={{ position: "relative", width: 400, height: 400 }}>
@@ -299,12 +385,14 @@ export function FrameBuilder({ sizes, styles, extras }: { sizes: FrameSize[]; st
             </div>
           )}
 
-          {photo && step >= 3 && (
-            <div className="mt-4 flex justify-center gap-2" role="tablist" aria-label="Preview mode">
+          {/* Preview View Mode Switcher */}
+          {photo && step >= 1 && step !== 2 && (
+            <div className="mt-4 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Preview mode">
               {(
                 [
-                  ["frame", "Frame"],
+                  ["frame", "Frame stage"],
                   ["wall", "See on wall"],
+                  ["table", "View on table"],
                   ["compare", "Compare sizes"],
                 ] as const
               ).map(([k, label]) => (
@@ -313,13 +401,17 @@ export function FrameBuilder({ sizes, styles, extras }: { sizes: FrameSize[]; st
                   role="tab"
                   aria-selected={view === k}
                   onClick={() => setView(k)}
-                  className={cn("rounded-full px-4 py-2 text-[13px] uppercase tracking-[0.14em] transition", view === k ? "bg-brown text-ivory" : "bg-cream text-brown hover:bg-beige/50")}
+                  className={cn(
+                    "rounded-full px-4 py-1.5 text-[12px] font-medium tracking-wide transition shadow-xs",
+                    view === k ? "bg-brown text-ivory" : "bg-cream text-brown hover:bg-beige/60"
+                  )}
                 >
                   {label}
                 </button>
               ))}
             </div>
           )}
+
           <input
             ref={inputRef}
             type="file"
@@ -341,12 +433,12 @@ export function FrameBuilder({ sizes, styles, extras }: { sizes: FrameSize[]; st
                 <div>
                   <h2 className="font-serif text-3xl">Upload your photo</h2>
                   <p className="mt-2 text-[17px] leading-[1.7] text-ink">
-                    Use the original photo from your phone or camera for the sharpest print. WhatsApp-forwarded photos are compressed and may look soft at bigger sizes.
+                    Use the original photo from your phone or camera for the sharpest print. We automatically optimise a crisp on-screen preview while preserving your full-resolution file for printing.
                   </p>
                   <ul className="mt-6 space-y-3 text-[16px] text-ink">
-                    {["We print on archival matte paper", "Your photo stays private, only our makers see it", "Every frame is hand-assembled in Kerala"].map((t) => (
+                    {["Archival matte paper printing", "Your photo stays private — only our artisans see it", "Hand-assembled solid wooden frames from Kerala"].map((t) => (
                       <li key={t} className="flex items-center gap-3">
-                        <Check className="h-4 w-4 text-sage-dark" /> {t}
+                        <Check className="h-4 w-4 text-sage-dark shrink-0" /> {t}
                       </li>
                     ))}
                   </ul>
@@ -354,7 +446,7 @@ export function FrameBuilder({ sizes, styles, extras }: { sizes: FrameSize[]; st
                     <div className="mt-6 rounded-2xl bg-ivory/80 p-4 text-[13px]">
                       <p className="font-medium">{fileName}</p>
                       <p className="text-muted">
-                        {photo.width} × {photo.height} px
+                        Original resolution: {photo.width} × {photo.height} px
                       </p>
                     </div>
                   )}
@@ -366,12 +458,66 @@ export function FrameBuilder({ sizes, styles, extras }: { sizes: FrameSize[]; st
 
               {step === 1 && (
                 <div>
-                  <h2 className="font-serif text-3xl">Choose a size</h2>
-                  <p className="mt-1 text-[16px] text-muted">Prices include the frame and glass.</p>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="font-serif text-3xl">Choose a size</h2>
+                      <p className="mt-1 text-[15px] text-muted">Prices include print, frame, glass and hanging hardware.</p>
+                    </div>
+
+                    {/* Orientation toggle in size step */}
+                    <div className="flex items-center gap-1 rounded-full bg-ivory/80 p-1 border border-brown/15 shadow-xs">
+                      {(["portrait", "landscape"] as const).map((o) => (
+                        <button
+                          key={o}
+                          disabled={isSquare(size)}
+                          onClick={() => setOrientation(o)}
+                          aria-pressed={orientation === o}
+                          title={isSquare(size) ? "Square sizes have equal dimensions" : undefined}
+                          className={cn(
+                            "flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium capitalize transition disabled:opacity-40",
+                            orientation === o && !isSquare(size)
+                              ? "bg-brown text-ivory shadow-xs"
+                              : "text-brown hover:bg-beige/40"
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              "block rounded-[2px] border border-current",
+                              o === "portrait" ? "h-3.5 w-2.5" : "h-2.5 w-3.5"
+                            )}
+                          />
+                          {o}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {isSquare(size) && (
+                    <p className="mt-2 text-[12px] text-muted text-right">
+                      {size.label} is square (1:1 aspect ratio).
+                    </p>
+                  )}
+
+                  {/* Size selection cards with MINI FRAMED THUMBNAIL of customer's photo */}
                   <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Frame size">
                     {sizes.map((s) => {
                       const on = s.id === size.id;
-                      const best = photo ? effectiveDpi(photo, printDims(s, orientation)) : 999;
+                      const sDims = printDims(s, orientation);
+                      const best = photo ? effectiveDpi(photo, sDims) : 999;
+                      const aspect = sDims.w / sDims.h;
+
+                      // Calculate mini thumbnail dimensions to scale within 56px height
+                      const maxDim = 54;
+                      let miniW = maxDim;
+                      let miniH = maxDim;
+                      if (aspect >= 1) {
+                        miniW = maxDim;
+                        miniH = Math.max(24, Math.round(maxDim / aspect));
+                      } else {
+                        miniH = maxDim;
+                        miniW = Math.max(24, Math.round(maxDim * aspect));
+                      }
+
                       return (
                         <button
                           key={s.id}
@@ -379,26 +525,57 @@ export function FrameBuilder({ sizes, styles, extras }: { sizes: FrameSize[]; st
                           aria-checked={on}
                           onClick={() => setSizeId(s.id)}
                           className={cn(
-                            "relative flex flex-col items-center rounded-2xl border px-2 pb-3 pt-4 text-center transition duration-300",
-                            on ? "border-sage bg-ivory shadow-soft" : "border-brown/10 bg-ivory/50 hover:border-brown/30"
+                            "group relative flex flex-col items-center rounded-2xl border px-2 pb-3 pt-3 text-center transition duration-300",
+                            on ? "border-sage bg-ivory shadow-soft ring-1 ring-sage/30" : "border-brown/10 bg-ivory/50 hover:border-brown/30"
                           )}
                         >
-                          <span className="flex h-10 items-end">
-                            <span className="block rounded-[2px] border-2 border-brown/50 bg-beige/40" style={{ width: 6 + (s.width_in / 23.4) * 34, height: 6 + (s.height_in / 23.4) * 34 }} />
+                          {/* Mini framed thumbnail */}
+                          <div className="flex h-16 w-full items-center justify-center">
+                            <div
+                              className="relative overflow-hidden transition-transform duration-200 group-hover:scale-105"
+                              style={{
+                                width: miniW,
+                                height: miniH,
+                                padding: 2.5,
+                                background: mouldingBackground(style),
+                                borderRadius: 2,
+                                boxShadow: "inset 0.5px 0.5px 1px rgba(255,255,255,0.4), inset -0.5px -0.5px 1px rgba(0,0,0,0.4), 0 2px 6px rgba(40,25,15,0.2)",
+                              }}
+                            >
+                              <div className="relative h-full w-full overflow-hidden bg-cream">
+                                {photo ? (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img
+                                    src={croppedSrc ?? photo.url}
+                                    alt={`${s.label} preview`}
+                                    className="h-full w-full object-cover"
+                                    draggable={false}
+                                  />
+                                ) : (
+                                  <div className="h-full w-full bg-beige/40" />
+                                )}
+                                {/* Mini glass sheen */}
+                                <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/15 to-transparent" />
+                              </div>
+                            </div>
+                          </div>
+
+                          <span className="mt-1 font-serif text-xl leading-none">{s.label}</span>
+                          <span className="mt-0.5 text-[12px] text-muted">
+                            {sDims.w}″ × {sDims.h}″
                           </span>
-                          <span className="mt-2 font-serif text-xl leading-none">{s.label}</span>
-                          <span className="mt-1 text-[13px] text-muted">
-                            {s.width_in}″ × {s.height_in}″
-                          </span>
-                          <span className="mt-1 text-[16px] font-medium">{formatINR(s.price)}</span>
-                          {best < 150 && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#C0603A]" title="May look blurry at this size" aria-label="May look blurry" />}
+                          <span className="mt-1 text-[15px] font-medium text-ink">{formatINR(s.price)}</span>
+                          {best < 150 && (
+                            <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#C0603A]" title="May look blurry at this size" aria-label="May look blurry" />
+                          )}
                           {on && <Check className="absolute left-2 top-2 h-4 w-4 text-sage-dark" />}
                         </button>
                       );
                     })}
                   </div>
+
                   <p className="mt-3 flex items-center gap-2 text-[13px] text-muted">
-                    <span className="h-2 w-2 rounded-full bg-[#C0603A]" /> Your photo may look blurry at these sizes
+                    <span className="h-2 w-2 rounded-full bg-[#C0603A]" /> Photo resolution notice for large sizes
                   </p>
                 </div>
               )}
@@ -429,7 +606,7 @@ export function FrameBuilder({ sizes, styles, extras }: { sizes: FrameSize[]; st
                         </button>
                       ))}
                     </div>
-                    {isSquare(size) && <p className="mt-2 text-[13px] text-muted">Square sizes have no orientation.</p>}
+                    {isSquare(size) && <p className="mt-2 text-[13px] text-muted">Square sizes have equal proportions.</p>}
                   </div>
                   <div>
                     <p className="label mb-2">Zoom</p>
@@ -470,7 +647,10 @@ export function FrameBuilder({ sizes, styles, extras }: { sizes: FrameSize[]; st
                           className="group flex flex-col items-center gap-1.5"
                         >
                           <span
-                            className={cn("block h-14 w-14 rounded-xl shadow-soft ring-2 ring-offset-2 ring-offset-cream transition", s.id === style.id ? "ring-sage" : "ring-transparent group-hover:ring-brown/20")}
+                            className={cn(
+                              "block h-14 w-14 rounded-xl shadow-soft ring-2 ring-offset-2 ring-offset-cream transition",
+                              s.id === style.id ? "ring-sage" : "ring-transparent group-hover:ring-brown/20"
+                            )}
                             style={{ background: mouldingBackground(s) }}
                           />
                           <span className="text-[13px]">{s.name}</span>
@@ -479,23 +659,23 @@ export function FrameBuilder({ sizes, styles, extras }: { sizes: FrameSize[]; st
                       ))}
                     </div>
                   </div>
-                  <label className="flex cursor-pointer items-center justify-between rounded-2xl bg-ivory/70 px-4 py-4">
+                  <label className="flex cursor-pointer items-center justify-between rounded-2xl bg-ivory/70 px-4 py-4 border border-brown/10">
                     <span>
-                      <span className="block text-[17px]">White mat border</span>
-                      <span className="text-[13px] text-muted">A gallery-style border around the photo · +{formatINR(extras.mat_price)}</span>
+                      <span className="block text-[17px]">White museum mat border</span>
+                      <span className="text-[13px] text-muted">Bevel-cut museum mat around the photo · +{formatINR(extras.mat_price)}</span>
                     </span>
                     <input type="checkbox" className="h-5 w-5 accent-[#6E7F52]" checked={mat} onChange={(e) => setMat(e.target.checked)} />
                   </label>
-                  <div className="rounded-2xl bg-ivory/70 px-4 py-4">
+                  <div className="rounded-2xl bg-ivory/70 px-4 py-4 border border-brown/10">
                     <label className="flex cursor-pointer items-center justify-between">
                       <span>
-                        <span className="block text-[17px]">Engraved line</span>
-                        <span className="text-[13px] text-muted">A name or date under the photo · +{formatINR(extras.engraving_price)}</span>
+                        <span className="block text-[17px]">Engraved plaque line</span>
+                        <span className="text-[13px] text-muted">A bespoke name or date below the photo · +{formatINR(extras.engraving_price)}</span>
                       </span>
                       <input type="checkbox" className="h-5 w-5 accent-[#6E7F52]" checked={engraveOn} onChange={(e) => setEngraveOn(e.target.checked)} />
                     </label>
                     {engraveOn && (
-                      <Input className="mt-3" maxLength={40} placeholder="e.g. Anu & Rahul · 14.02.2024" value={engraving} onChange={(e) => setEngraving(e.target.value)} aria-label="Engraving text" />
+                      <Input className="mt-3" maxLength={40} placeholder="e.g. Maya & Arjun · 14.02.2024" value={engraving} onChange={(e) => setEngraving(e.target.value)} aria-label="Engraving text" />
                     )}
                   </div>
                 </div>
@@ -503,12 +683,12 @@ export function FrameBuilder({ sizes, styles, extras }: { sizes: FrameSize[]; st
 
               {step === 4 && (
                 <div className="space-y-6">
-                  <h2 className="font-serif text-3xl">Your frame</h2>
+                  <h2 className="font-serif text-3xl">Your bespoke frame</h2>
                   <dl className="space-y-2 text-[16px]">
                     {[
                       ["Size", `${size.label} · ${dims.w}″ × ${dims.h}″ · ${orientation}`, formatINR(size.price)],
-                      ["Frame", style.name, style.extra_price ? formatINR(style.extra_price) : "—"],
-                      ...(mat ? [["Mat", "White mat border", formatINR(extras.mat_price)]] : []),
+                      ["Moulding", style.name, style.extra_price ? formatINR(style.extra_price) : "—"],
+                      ...(mat ? [["Mat border", "White museum mat", formatINR(extras.mat_price)]] : []),
                       ...(engraveText ? [["Engraving", `“${engraveText}”`, formatINR(extras.engraving_price)]] : []),
                     ].map(([k, v, p]) => (
                       <div key={k} className="flex items-baseline justify-between gap-4 border-b border-brown/10 pb-2">
@@ -525,11 +705,11 @@ export function FrameBuilder({ sizes, styles, extras }: { sizes: FrameSize[]; st
                   {qualityBadge}
                   {uploadState === "uploading" && (
                     <p className="flex items-center gap-2 text-[13px] text-muted">
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" /> Uploading your original photo securely…
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" /> Uploading your full-resolution file securely…
                     </p>
                   )}
                   {uploadState === "error" && (
-                    <p className="text-[13px] text-destructive">We couldn&apos;t upload the original photo. You can still order and send it to us on WhatsApp.</p>
+                    <p className="text-[13px] text-destructive">We couldn&apos;t upload the original photo to cloud storage. You can still order and send it directly via WhatsApp.</p>
                   )}
                   {added ? (
                     <div className="rounded-2xl bg-sage-50 p-5 text-center">

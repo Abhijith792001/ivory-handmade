@@ -6,7 +6,7 @@ import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { adminFetch, adminUpload } from "./api";
 import { cn, formatINR } from "@/lib/utils";
 
-export type FieldType = "text" | "number" | "textarea" | "bool" | "select" | "tags" | "images" | "image" | "glb" | "json" | "color";
+export type FieldType = "text" | "number" | "textarea" | "bool" | "select" | "tags" | "images" | "image" | "json" | "color";
 
 export interface Field {
   key: string;
@@ -117,15 +117,14 @@ function FieldInput({ field, value, onChange }: { field: Field; value: unknown; 
       );
     }
     case "image":
-    case "glb":
       return (
         <div className="flex flex-wrap items-center gap-3">
-          {field.type === "image" && value ? (
+          {value ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={value as string} alt="" className="h-16 w-16 rounded-xl object-cover" />
           ) : null}
           <Input id={id} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value || null)} placeholder="URL" className="max-w-xs" />
-          <FileButton accept={field.type === "glb" ? ".glb" : "image/*"} label="Upload" onFile={async (f) => onChange(await adminUpload(f))} />
+          <FileButton accept="image/*" label="Upload" onFile={async (f) => onChange(await adminUpload(f))} />
         </div>
       );
     case "json":

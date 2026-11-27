@@ -109,7 +109,56 @@ export async function thumbnailDataUrl(src: string | HTMLCanvasElement, maxEdge 
   ctx.fillStyle = "#FBF3EA";
   ctx.fillRect(0, 0, c.width, c.height);
   ctx.drawImage(el, 0, 0, c.width, c.height);
-  return c.toDataURL("image/jpeg", 0.8);
+  return c.toDataURL("image/webp", 0.82);
+}
+
+/** Converts an uploaded file (JPEG/PNG/HEIC) to browser WebP with downscaling */
+export async function convertImageFileToWebp(
+  file: File,
+  opts: { quality?: number; maxWidth?: number } = {}
+): Promise<{ blob: Blob; dataUrl: string; width: number; height: number }> {
+  const quality = opts.quality ?? 0.85;
+  const maxDim = opts.maxWidth ?? 1600;
+
+  let sourceBlob: Blob = file;
+  if (isHeic(file)) {
+    const heic2any = (await import("heic2any")).default;
+    const out = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.95 });
+    sourceBlob = Array.isArray(out) ? out[0] : out;
+  }
+
+  const url = URL.createObjectURL(sourceBlob);
+  try {
+    const img = await loadImageEl(url);
+    const origW = img.naturalWidth || img.width;
+    const origH = img.naturalHeight || img.height;
+
+    let targetW = origW;
+    let targetH = origH;
+    if (origW > maxDim || origH > maxDim) {
+      if (origW > origH) {
+        targetW = maxDim;
+        targetH = Math.round((origH * maxDim) / origW);
+      } else {
+        targetH = maxDim;
+        targetW = Math.round((origW * maxDim) / origH);
+      }
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext("2d")!;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, 0, 0, targetW, targetH);
+
+    const blob = await canvasToBlob(canvas, "image/webp", quality);
+    const dataUrl = canvas.toDataURL("image/webp", quality);
+
+    return { blob, dataUrl, width: targetW, height: targetH };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 /**

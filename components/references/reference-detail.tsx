@@ -19,6 +19,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { WhatsAppIcon } from "@/components/layout/whatsapp-float";
+import { SmartImage } from "@/components/ui/smart-image";
 import { useCart } from "@/store/cart";
 import { formatINR, formatDate, isoDateFromToday } from "@/lib/utils";
 import { waLink } from "@/lib/whatsapp";
@@ -165,11 +166,13 @@ export function ReferenceDetail({ reference, similar }: ReferenceDetailProps) {
           {/* Left Column: Gallery */}
           <div className="space-y-4">
             <div className="relative aspect-[4/5] w-full overflow-hidden rounded-3xl bg-cream shadow-soft">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <SmartImage
                 src={images[activeImageIdx]}
                 alt={reference.imageAlt || reference.title}
-                className="h-full w-full object-cover"
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover"
               />
 
               {/* Badges on main image */}
@@ -207,8 +210,7 @@ export function ReferenceDetail({ reference, similar }: ReferenceDetailProps) {
                       activeImageIdx === i ? "border-sage-dark shadow-soft" : "border-transparent opacity-70 hover:opacity-100"
                     }`}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={img} alt="" className="h-full w-full object-cover" />
+                    <SmartImage src={img} alt="" fill sizes="80px" className="object-cover" />
                   </button>
                 ))}
               </div>
@@ -435,13 +437,13 @@ export function ReferenceDetail({ reference, similar }: ReferenceDetailProps) {
                   href={`/references/${sim.slug}`}
                   className="card-soft group overflow-hidden transition hover:-translate-y-1 hover:shadow-soft"
                 >
-                  <div className="aspect-[4/5] w-full overflow-hidden bg-cream">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                  <div className="relative aspect-[4/5] w-full overflow-hidden bg-cream">
+                    <SmartImage
                       src={sim.images[0]}
                       alt={sim.title}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
                   <div className="p-4">

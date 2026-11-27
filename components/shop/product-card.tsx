@@ -1,6 +1,6 @@
 import Link from "next/link";
-import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
+import { SmartImage } from "@/components/ui/smart-image";
 import { formatINR } from "@/lib/utils";
 import type { Category, Product } from "@/types";
 
@@ -8,9 +8,9 @@ export function ProductCard({ product, category, priority = false }: { product: 
   const onSale = product.compare_at_price && product.compare_at_price > product.price;
   return (
     <Link href={`/product/${product.slug}`} className="group block rounded-3xl focus-visible:outline-offset-4">
-      {/* Fixed 4:5 box + `fill` image: space is reserved before the photo loads (no layout shift). */}
+      {/* Fixed 4:5 box + SmartImage with WebP srcset: space is reserved before the photo loads (no layout shift). */}
       <div className="hover-lift relative aspect-[4/5] overflow-hidden rounded-3xl bg-cream shadow-soft">
-        <Image
+        <SmartImage
           src={product.images[0]}
           alt={product.image_alt || product.name}
           fill

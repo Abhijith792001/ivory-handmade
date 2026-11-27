@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
-import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/brand/logo";
 import { FlowerSprig, Sprig } from "@/components/brand/botanical";
+import { SmartImage } from "@/components/ui/smart-image";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -41,7 +41,7 @@ const heroImages = [
 export function Hero() {
   return (
     <section className="relative overflow-hidden">
-      <Image src="/images/hero-bg.webp" alt="" fill priority className="object-cover opacity-60" sizes="100vw" />
+      <SmartImage src="/images/hero-bg.webp" alt="" fill priority className="object-cover opacity-60" sizes="100vw" />
       <div className="absolute inset-0 bg-gradient-to-b from-ivory/40 via-ivory/50 to-ivory" />
 
       <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1.6, delay: 0.3, ease }} className="pointer-events-none absolute -left-8 bottom-0 hidden md:block">
@@ -79,7 +79,7 @@ export function Hero() {
           <div className="grid grid-cols-5 grid-rows-6 gap-3 sm:gap-4" style={{ aspectRatio: "1 / 1.05" }}>
             {heroImages.map((img) => (
               <div key={img.src} className={`relative overflow-hidden rounded-[2rem] bg-cream ${img.priority ? "shadow-lift" : "shadow-soft"} ${img.cell}`}>
-                <Image src={img.src} alt={img.alt} fill priority={img.priority} sizes={img.sizes} className="object-cover" />
+                <SmartImage src={img.src} alt={img.alt} fill priority={img.priority} sizes={img.sizes} className="object-cover" />
               </div>
             ))}
           </div>

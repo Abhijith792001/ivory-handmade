@@ -8,6 +8,7 @@ import { Search, Sparkles, Filter, X, ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SmartImage } from "@/components/ui/smart-image";
 import { listReferences } from "@/lib/local-db";
 import { formatINR } from "@/lib/utils";
 import type { DesignReference } from "@/types/references";
@@ -276,13 +277,12 @@ function BrowserContent({ initialReferences }: ReferencesBrowserProps) {
                 >
                   {/* Image Cover */}
                   <div className="relative aspect-[4/5] w-full overflow-hidden bg-cream">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <SmartImage
                       src={item.images[0]}
                       alt={item.imageAlt || item.title}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-105"
                     />
 
                     {/* Top Badges */}
