@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CreditCard, Loader2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
+import { Price } from "@/components/ui/price";
 import { WhatsAppIcon } from "@/components/layout/whatsapp-float";
 import { IvoryLoader } from "@/components/brand/loader";
 import { CartThumb } from "./cart-line";
@@ -161,7 +162,7 @@ export function CheckoutForm() {
         description: `Order #${data.orderCode}`,
         prefill: { name: form.customer_name, contact: form.customer_phone, email: form.customer_email || undefined },
         notes: { order_code: data.orderCode },
-        theme: { color: "#6E7F52" },
+        theme: { color: "#4F5E3A" },
         handler: async (r: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
           const v = await fetch("/api/razorpay/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(r) });
           if (v.ok) finish({ ...base, paid: true });
@@ -245,24 +246,24 @@ export function CheckoutForm() {
         </section>
 
         <section className="card-soft p-6 sm:p-8">
-          <h2 className="font-serif text-2xl">Payment</h2>
+          <h2 className="font-serif text-2xl text-text">Payment</h2>
           <div className="mt-5 grid gap-3" role="radiogroup" aria-label="Payment method">
             {isRazorpayConfigured && (
-              <label className={cn("flex cursor-pointer items-center gap-4 rounded-2xl border p-4 transition", method === "razorpay" ? "border-sage bg-ivory shadow-soft" : "border-brown/15 bg-ivory/50")}>
-                <input type="radio" name="method" className="accent-[#6E7F52]" checked={method === "razorpay"} onChange={() => setMethod("razorpay")} />
-                <CreditCard className="h-5 w-5 text-sage-dark" />
+              <label className={cn("flex cursor-pointer items-center gap-4 rounded-2xl border p-4 transition", method === "razorpay" ? "border-sage bg-sage-soft shadow-sm" : "border-border bg-surface hover:bg-ivory")}>
+                <input type="radio" name="method" className="accent-[#4F5E3A]" checked={method === "razorpay"} onChange={() => setMethod("razorpay")} />
+                <CreditCard className="h-5 w-5 text-sage" />
                 <span>
-                  <span className="block text-[17px]">Pay online</span>
-                  <span className="text-[13px] text-muted">UPI, cards, netbanking · secured by Razorpay</span>
+                  <span className="block text-[16px] font-medium text-text">Pay online</span>
+                  <span className="text-[13px] text-text-muted">UPI, cards, netbanking · secured by Razorpay</span>
                 </span>
               </label>
             )}
-            <label className={cn("flex cursor-pointer items-center gap-4 rounded-2xl border p-4 transition", method === "whatsapp" ? "border-sage bg-ivory shadow-soft" : "border-brown/15 bg-ivory/50")}>
-              <input type="radio" name="method" className="accent-[#6E7F52]" checked={method === "whatsapp"} onChange={() => setMethod("whatsapp")} />
-              <WhatsAppIcon className="h-5 w-5 text-sage-dark" />
+            <label className={cn("flex cursor-pointer items-center gap-4 rounded-2xl border p-4 transition", method === "whatsapp" ? "border-sage bg-sage-soft shadow-sm" : "border-border bg-surface hover:bg-ivory")}>
+              <input type="radio" name="method" className="accent-[#4F5E3A]" checked={method === "whatsapp"} onChange={() => setMethod("whatsapp")} />
+              <WhatsAppIcon className="h-5 w-5 text-sage" />
               <span>
-                <span className="block text-[17px]">Order on WhatsApp</span>
-                <span className="text-[13px] text-muted">Send us your order summary and pay by UPI after we confirm</span>
+                <span className="block text-[16px] font-medium text-text">Order on WhatsApp</span>
+                <span className="text-[13px] text-text-muted">Send us your order summary and pay by UPI after we confirm</span>
               </span>
             </label>
           </div>
@@ -270,35 +271,35 @@ export function CheckoutForm() {
       </div>
 
       <aside className="card-soft h-fit p-6 sm:p-8 lg:sticky lg:top-28">
-        <h2 className="font-serif text-2xl">Your order</h2>
+        <h2 className="font-serif text-2xl text-text">Your order</h2>
         <ul className="mt-4 max-h-[320px] space-y-4 overflow-y-auto pr-1">
           {items.map((i) => (
             <li key={i.key} className="flex items-center gap-3">
               <CartThumb item={i} />
               <div className="min-w-0 flex-1">
-                <p className="truncate font-serif text-[17px]">{i.name}</p>
-                <p className="text-[13px] text-muted">Qty {i.quantity}</p>
+                <p className="truncate font-sans font-medium text-[15px] text-text">{i.name}</p>
+                <p className="text-[13px] text-text-muted">Qty {i.quantity}</p>
               </div>
-              <p className="text-[16px]">{formatINR(i.unitPrice * i.quantity)}</p>
+              <Price value={i.unitPrice * i.quantity} size="sm" />
             </li>
           ))}
         </ul>
-        <dl className="mt-6 space-y-2 border-t border-brown/10 pt-4 text-[16px]">
-          <div className="flex justify-between">
-            <dt>Subtotal</dt>
-            <dd>{formatINR(subtotal)}</dd>
+        <dl className="mt-6 space-y-2 border-t border-border pt-4 text-[15px] text-text">
+          <div className="flex justify-between items-baseline">
+            <dt className="text-text-muted">Subtotal</dt>
+            <dd><Price value={subtotal} size="sm" /></dd>
           </div>
-          <div className="flex justify-between">
-            <dt>Delivery</dt>
-            <dd>{fee ? formatINR(fee) : <span className="text-sage-dark">Free</span>}</dd>
+          <div className="flex justify-between items-baseline">
+            <dt className="text-text-muted">Delivery</dt>
+            <dd>{fee ? <Price value={fee} size="sm" /> : <span className="font-medium text-sage">Free</span>}</dd>
           </div>
-          <div className="flex items-baseline justify-between pt-2">
-            <dt className="label">Total</dt>
-            <dd className="font-serif text-3xl">{formatINR(total)}</dd>
+          <div className="flex items-baseline justify-between border-t border-border pt-3">
+            <dt className="label text-text">Total</dt>
+            <dd><Price value={total} size="xl" /></dd>
           </div>
         </dl>
         {error && (
-          <p role="alert" className="mt-4 rounded-xl bg-[#F6E1D6] px-4 py-3 text-[13px] text-[#8A3B1E]">
+          <p role="alert" className="mt-4 rounded-xl border border-terracotta/30 bg-terracotta/10 px-4 py-3 text-[13px] text-terracotta font-medium">
             {error}
           </p>
         )}
@@ -306,7 +307,7 @@ export function CheckoutForm() {
           {busy ? <Loader2 className="animate-spin" /> : method === "razorpay" ? <Lock /> : <WhatsAppIcon className="h-4 w-4" />}
           {method === "razorpay" ? `Pay ${formatINR(total)}` : "Place order on WhatsApp"}
         </Button>
-        <p className="mt-3 text-center text-[13px] text-muted">By placing your order you agree to our handmade lead time of {siteConfig.leadDays}+ days.</p>
+        <p className="mt-3 text-center text-[13px] text-text-muted">By placing your order you agree to our handmade lead time of {siteConfig.leadDays}+ days.</p>
       </aside>
     </form>
   );

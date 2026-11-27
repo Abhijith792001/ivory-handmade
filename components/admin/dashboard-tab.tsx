@@ -224,20 +224,20 @@ export function DashboardTab({ onSelectOrder }: DashboardTabProps) {
       {/* Top Header & Month Filter */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-serif text-3xl text-brown">Studio Analytics & Profit</h1>
-          <p className="mt-1 text-sm text-muted">
+          <h1 className="font-serif text-3xl text-text">Studio Analytics & Profit</h1>
+          <p className="mt-1 text-sm text-text-muted">
             Overview of revenue, operational expenses and net margins.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           {/* Month Picker */}
-          <div className="flex items-center gap-2 rounded-xl border border-brown/20 bg-ivory/80 px-3 py-1.5 shadow-sm">
-            <Calendar className="h-4 w-4 text-sage-dark" />
+          <div className="flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-1.5 shadow-sm">
+            <Calendar className="h-4 w-4 text-sage" />
             <select
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
-              className="bg-transparent text-sm font-medium text-brown focus:outline-none"
+              className="bg-transparent text-sm font-medium text-text focus:outline-none"
               aria-label="Filter by month"
             >
               <option value="all">All Time</option>
@@ -265,81 +265,81 @@ export function DashboardTab({ onSelectOrder }: DashboardTabProps) {
       {/* KPI Metric Cards Grid */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         <div className="card-soft p-4 sm:p-5">
-          <div className="flex items-center justify-between text-muted">
-            <span className="text-[12px] font-medium uppercase tracking-wider">Orders</span>
-            <ShoppingBag className="h-4 w-4 text-sage-dark" />
+          <div className="flex items-center justify-between text-text-muted">
+            <span className="text-[12px] font-medium uppercase tracking-wider text-text-muted">Orders</span>
+            <ShoppingBag className="h-4 w-4 text-sage" />
           </div>
-          <p className="mt-3 font-serif text-2xl text-brown sm:text-3xl">
+          <p className="mt-3 font-sans font-semibold text-2xl text-text tabular-nums lining-nums sm:text-3xl">
             {activeOrders.length}
           </p>
-          <span className="mt-1 block text-[12px] text-muted">
+          <span className="mt-1 block text-[12px] text-text-muted">
             {filteredOrders.length - activeOrders.length} cancelled
           </span>
         </div>
 
         <div className="card-soft p-4 sm:p-5">
-          <div className="flex items-center justify-between text-muted">
-            <span className="text-[12px] font-medium uppercase tracking-wider">Revenue</span>
-            <DollarSign className="h-4 w-4 text-sage-dark" />
+          <div className="flex items-center justify-between text-text-muted">
+            <span className="text-[12px] font-medium uppercase tracking-wider text-text-muted">Revenue</span>
+            <DollarSign className="h-4 w-4 text-sage" />
           </div>
-          <p className="mt-3 font-serif text-2xl text-brown sm:text-3xl">
+          <p className="mt-3 font-sans font-semibold text-2xl text-text tabular-nums lining-nums sm:text-3xl">
             {formatINR(totalRevenue)}
           </p>
-          <span className="mt-1 block text-[12px] text-muted">Excl. cancelled</span>
+          <span className="mt-1 block text-[12px] text-text-muted">Excl. cancelled</span>
         </div>
 
         <div className="card-soft p-4 sm:p-5">
-          <div className="flex items-center justify-between text-muted">
-            <span className="text-[12px] font-medium uppercase tracking-wider">Order Costs</span>
-            <Receipt className="h-4 w-4 text-brown/60" />
+          <div className="flex items-center justify-between text-text-muted">
+            <span className="text-[12px] font-medium uppercase tracking-wider text-text-muted">Order Costs</span>
+            <Receipt className="h-4 w-4 text-text-muted" />
           </div>
-          <p className="mt-3 font-serif text-2xl text-brown sm:text-3xl">
+          <p className="mt-3 font-sans font-semibold text-2xl text-text tabular-nums lining-nums sm:text-3xl">
             {formatINR(orderExpensesTotal)}
           </p>
-          <span className="mt-1 block text-[12px] text-muted">Materials & crafts</span>
+          <span className="mt-1 block text-[12px] text-text-muted">Materials & crafts</span>
         </div>
 
         <div className="card-soft p-4 sm:p-5">
-          <div className="flex items-center justify-between text-muted">
-            <span className="text-[12px] font-medium uppercase tracking-wider">General Costs</span>
-            <Layers className="h-4 w-4 text-brown/60" />
+          <div className="flex items-center justify-between text-text-muted">
+            <span className="text-[12px] font-medium uppercase tracking-wider text-text-muted">General Costs</span>
+            <Layers className="h-4 w-4 text-text-muted" />
           </div>
-          <p className="mt-3 font-serif text-2xl text-brown sm:text-3xl">
+          <p className="mt-3 font-sans font-semibold text-2xl text-text tabular-nums lining-nums sm:text-3xl">
             {formatINR(generalExpensesTotal)}
           </p>
-          <span className="mt-1 block text-[12px] text-muted">Ads, studio supplies</span>
+          <span className="mt-1 block text-[12px] text-text-muted">Ads, studio supplies</span>
         </div>
 
         <div className="card-soft p-4 sm:p-5">
-          <div className="flex items-center justify-between text-muted">
-            <span className="text-[12px] font-medium uppercase tracking-wider">Net Profit</span>
+          <div className="flex items-center justify-between text-text-muted">
+            <span className="text-[12px] font-medium uppercase tracking-wider text-text-muted">Net Profit</span>
             {netProfit >= 0 ? (
-              <TrendingUp className="h-4 w-4 text-sage-dark" />
+              <TrendingUp className="h-4 w-4 text-sage" />
             ) : (
-              <TrendingDown className="h-4 w-4 text-destructive" />
+              <TrendingDown className="h-4 w-4 text-terracotta" />
             )}
           </div>
           <p
-            className={`mt-3 font-serif text-2xl sm:text-3xl ${
-              netProfit >= 0 ? "text-sage-dark font-medium" : "text-destructive font-medium"
+            className={`mt-3 font-sans font-semibold text-2xl tabular-nums lining-nums sm:text-3xl ${
+              netProfit >= 0 ? "text-sage" : "text-terracotta"
             }`}
           >
             {formatINR(netProfit)}
           </p>
-          <span className="mt-1 block text-[12px] text-muted">
+          <span className="mt-1 block text-[12px] text-text-muted">
             {profitMargin.toFixed(1)}% margin
           </span>
         </div>
 
         <div className="card-soft p-4 sm:p-5">
-          <div className="flex items-center justify-between text-muted">
-            <span className="text-[12px] font-medium uppercase tracking-wider">Avg Profit</span>
-            <Award className="h-4 w-4 text-sage-dark" />
+          <div className="flex items-center justify-between text-text-muted">
+            <span className="text-[12px] font-medium uppercase tracking-wider text-text-muted">Avg Profit</span>
+            <Award className="h-4 w-4 text-sage" />
           </div>
-          <p className="mt-3 font-serif text-2xl text-brown sm:text-3xl">
+          <p className="mt-3 font-sans font-semibold text-2xl text-text tabular-nums lining-nums sm:text-3xl">
             {formatINR(Math.round(avgProfitPerOrder))}
           </p>
-          <span className="mt-1 block text-[12px] text-muted">Per active order</span>
+          <span className="mt-1 block text-[12px] text-text-muted">Per active order</span>
         </div>
       </div>
 
@@ -348,16 +348,16 @@ export function DashboardTab({ onSelectOrder }: DashboardTabProps) {
         {/* SVG Bar Chart: Last 6 Months */}
         <div className="card-soft p-6">
           <div className="flex items-center justify-between">
-            <h2 className="font-serif text-xl text-brown">Last 6 Months (Revenue vs Expenses)</h2>
-            <div className="flex items-center gap-4 text-[12px]">
-              <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-sage-dark" /> Revenue
+            <h2 className="font-serif text-xl text-text">Last 6 Months (Revenue vs Expenses)</h2>
+            <div className="flex items-center gap-4 text-[12px] text-text-muted">
+              <span className="flex items-center gap-1.5 font-medium">
+                <span className="h-2.5 w-2.5 rounded-full bg-sage" /> Revenue
               </span>
-              <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#C28C72]" /> Costs
+              <span className="flex items-center gap-1.5 font-medium">
+                <span className="h-2.5 w-2.5 rounded-full bg-terracotta" /> Costs
               </span>
-              <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#E5D7C7]" /> Profit
+              <span className="flex items-center gap-1.5 font-medium">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#8C9A6E]" /> Profit
               </span>
             </div>
           </div>
@@ -379,15 +379,16 @@ export function DashboardTab({ onSelectOrder }: DashboardTabProps) {
                       y1={y}
                       x2="590"
                       y2={y}
-                      stroke="rgba(107, 58, 30, 0.1)"
+                      stroke="#E8DCCB"
                       strokeDasharray="4 4"
                     />
                     <text
                       x="35"
                       y={y + 4}
                       textAnchor="end"
-                      fill="#8C7A70"
-                      fontSize="10"
+                      fill="#6B5444"
+                      fontSize="11"
+                      className="font-sans tabular-nums"
                     >
                       ₹{val}
                     </text>
@@ -404,34 +405,34 @@ export function DashboardTab({ onSelectOrder }: DashboardTabProps) {
 
                 return (
                   <g key={m.key}>
-                    {/* Revenue Bar */}
+                    {/* Revenue Bar (Sage) */}
                     <rect
                       x={xBase}
                       y={200 - revH}
                       width="18"
                       height={Math.max(revH, 2)}
                       rx="3"
-                      fill="#6E7F52"
+                      fill="#4F5E3A"
                     />
 
-                    {/* Expense Bar */}
+                    {/* Expense Bar (Terracotta) */}
                     <rect
                       x={xBase + 20}
                       y={200 - expH}
                       width="18"
                       height={Math.max(expH, 2)}
                       rx="3"
-                      fill="#C28C72"
+                      fill="#B5562F"
                     />
 
-                    {/* Profit Bar */}
+                    {/* Profit Bar (Sage tint) */}
                     <rect
                       x={xBase + 40}
                       y={200 - profitH}
                       width="18"
                       height={Math.max(profitH, 2)}
                       rx="3"
-                      fill="#E5D7C7"
+                      fill="#8C9A6E"
                     />
 
                     {/* Month Label */}
@@ -439,9 +440,10 @@ export function DashboardTab({ onSelectOrder }: DashboardTabProps) {
                       x={xBase + 30}
                       y="222"
                       textAnchor="middle"
-                      fill="#6B3A1E"
+                      fill="#3B2416"
                       fontSize="12"
                       fontWeight="500"
+                      className="font-sans"
                     >
                       {m.label}
                     </text>
@@ -454,25 +456,25 @@ export function DashboardTab({ onSelectOrder }: DashboardTabProps) {
 
         {/* Expenses by Category Breakdown */}
         <div className="card-soft p-6">
-          <h2 className="font-serif text-xl text-brown">Expenses by Category</h2>
-          <p className="mt-1 text-xs text-muted">Distribution for selected time window</p>
+          <h2 className="font-serif text-xl text-text">Expenses by Category</h2>
+          <p className="mt-1 text-xs text-text-muted">Distribution for selected time window</p>
 
           <div className="mt-6 space-y-4">
             {categoryBreakdown.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted">No expenses recorded yet.</p>
+              <p className="py-8 text-center text-sm text-text-muted">No expenses recorded yet.</p>
             ) : (
               categoryBreakdown.map((item) => (
                 <div key={item.category} className="space-y-1.5">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="font-medium text-brown">{item.category}</span>
+                    <span className="font-medium text-text">{item.category}</span>
                     <div className="flex items-center gap-2">
-                      <span className="text-muted">{item.percentage.toFixed(1)}%</span>
-                      <span className="font-medium text-brown">{formatINR(item.total)}</span>
+                      <span className="text-text-muted tabular-nums">{item.percentage.toFixed(1)}%</span>
+                      <span className="font-medium text-text tabular-nums">{formatINR(item.total)}</span>
                     </div>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-cream">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-ivory-deep">
                     <div
-                      className="h-full rounded-full bg-sage-dark transition-all duration-500"
+                      className="h-full rounded-full bg-sage transition-all duration-500"
                       style={{ width: `${item.percentage}%` }}
                     />
                   </div>
@@ -487,12 +489,12 @@ export function DashboardTab({ onSelectOrder }: DashboardTabProps) {
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Top 5 by Profit */}
         <div className="card-soft p-6">
-          <h2 className="font-serif text-xl text-brown">Top 5 Orders by Profit</h2>
-          <p className="mt-1 text-xs text-muted">Most profitable customer orders</p>
+          <h2 className="font-serif text-xl text-text">Top 5 Orders by Profit</h2>
+          <p className="mt-1 text-xs text-text-muted">Most profitable customer orders</p>
 
-          <div className="mt-4 divide-y divide-brown/10">
+          <div className="mt-4 divide-y divide-border">
             {topProfitOrders.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted">No orders available.</p>
+              <p className="py-8 text-center text-sm text-text-muted">No orders available.</p>
             ) : (
               topProfitOrders.map(({ order, cost, profit, margin }) => (
                 <div
@@ -501,19 +503,19 @@ export function DashboardTab({ onSelectOrder }: DashboardTabProps) {
                 >
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-medium text-brown">#{order.order_code}</span>
-                      <span className="text-xs text-muted">· {order.customer_name}</span>
+                      <span className="font-semibold text-text tabular-nums">#{order.order_code}</span>
+                      <span className="text-xs text-text-muted">· {order.customer_name}</span>
                     </div>
-                    <p className="text-xs text-muted">
+                    <p className="text-xs text-text-muted tabular-nums">
                       Revenue {formatINR(order.total)} · Costs {formatINR(cost)}
                     </p>
                   </div>
 
                   <div className="text-right">
-                    <p className="font-serif text-lg font-medium text-sage-dark">
+                    <p className="font-sans text-lg font-semibold text-sage tabular-nums">
                       +{formatINR(profit)}
                     </p>
-                    <span className="text-xs font-medium text-sage-dark">
+                    <span className="text-xs font-semibold text-sage tabular-nums">
                       {margin.toFixed(1)}% margin
                     </span>
                   </div>
@@ -526,16 +528,16 @@ export function DashboardTab({ onSelectOrder }: DashboardTabProps) {
         {/* Delivered Orders Without Expenses Added Alert */}
         <div className="card-soft p-6">
           <div className="flex items-center gap-2">
-            <AlertCircle className="h-5 w-5 text-amber-700" />
-            <h2 className="font-serif text-xl text-brown">Needs Expense Tracking</h2>
+            <AlertCircle className="h-5 w-5 text-terracotta" />
+            <h2 className="font-serif text-xl text-text">Needs Expense Tracking</h2>
           </div>
-          <p className="mt-1 text-xs text-muted">
+          <p className="mt-1 text-xs text-text-muted">
             Delivered orders with ₹0 recorded expenses. Log costs to ensure accurate margins.
           </p>
 
-          <div className="mt-4 divide-y divide-brown/10">
+          <div className="mt-4 divide-y divide-border">
             {deliveredWithoutExpenses.length === 0 ? (
-              <div className="py-8 text-center text-sm text-sage-dark">
+              <div className="py-8 text-center text-sm text-sage font-medium">
                 ✓ All delivered orders have their material expenses recorded!
               </div>
             ) : (
@@ -545,14 +547,14 @@ export function DashboardTab({ onSelectOrder }: DashboardTabProps) {
                   className="flex items-center justify-between py-3.5"
                 >
                   <div>
-                    <p className="font-medium text-brown">#{order.order_code}</p>
-                    <p className="text-xs text-muted">
+                    <p className="font-semibold text-text tabular-nums">#{order.order_code}</p>
+                    <p className="text-xs text-text-muted">
                       {order.customer_name} · Delivered {order.delivery_date}
                     </p>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <span className="text-sm font-medium text-brown">
+                    <span className="text-sm font-semibold text-text tabular-nums">
                       {formatINR(order.total)}
                     </span>
                     {onSelectOrder && (

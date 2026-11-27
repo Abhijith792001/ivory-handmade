@@ -4,13 +4,14 @@ import { useMemo, useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Sparkles, Filter, X, ArrowUpRight } from "lucide-react";
+import { Search, Sparkles, X, ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Price } from "@/components/ui/price";
 import { SmartImage } from "@/components/ui/smart-image";
 import { listReferences } from "@/lib/local-db";
-import { formatINR } from "@/lib/utils";
+import { cn, formatINR } from "@/lib/utils";
 import type { DesignReference } from "@/types/references";
 
 interface ReferencesBrowserProps {
@@ -40,7 +41,7 @@ const PAGE_SIZE = 24;
 
 export function ReferencesBrowser({ initialReferences }: ReferencesBrowserProps) {
   return (
-    <Suspense fallback={<div className="min-h-[400px] animate-pulse bg-ivory/50" />}>
+    <Suspense fallback={<div className="min-h-[400px] animate-pulse bg-ivory rounded-3xl" />}>
       <BrowserContent initialReferences={initialReferences} />
     </Suspense>
   );
@@ -50,7 +51,6 @@ function BrowserContent({ initialReferences }: ReferencesBrowserProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // Local storage merged references (for browser changes made in admin)
   const [references, setReferences] = useState<DesignReference[]>(initialReferences);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
@@ -58,7 +58,6 @@ function BrowserContent({ initialReferences }: ReferencesBrowserProps) {
     try {
       const local = listReferences();
       if (local && local.length > 0) {
-        // Merge: keep local references and override by id/slug
         const map = new Map<string, DesignReference>();
         for (const item of initialReferences) map.set(item.id, item);
         for (const item of local) map.set(item.id, item);
@@ -69,14 +68,12 @@ function BrowserContent({ initialReferences }: ReferencesBrowserProps) {
     }
   }, [initialReferences]);
 
-  // Read filters from URL
   const activeCategory = searchParams.get("category") || "All";
   const activeOccasion = searchParams.get("occasion") || "all";
   const activePrice = searchParams.get("price") || "all";
   const madeForCustomers = searchParams.get("customer") === "true";
   const searchQuery = searchParams.get("q") || "";
 
-  // Helper to update search params
   const updateFilter = (updates: Record<string, string | null>) => {
     const params = new URLSearchParams(searchParams.toString());
     for (const [key, value] of Object.entries(updates)) {
@@ -89,22 +86,18 @@ function BrowserContent({ initialReferences }: ReferencesBrowserProps) {
     router.replace(`/references?${params.toString()}`, { scroll: false });
   };
 
-  // Filter items
   const filtered = useMemo(() => {
     return references.filter((item) => {
-      // Category filter
       if (activeCategory !== "All" && item.category.toLowerCase() !== activeCategory.toLowerCase()) {
         return false;
       }
 
-      // Occasion filter
       if (activeOccasion !== "all") {
         if (!item.occasionTags || !item.occasionTags.includes(activeOccasion as any)) {
           return false;
         }
       }
 
-      // Price filter
       if (activePrice === "under-1500") {
         if (item.price === null || item.price >= 1500) return false;
       } else if (activePrice === "1500-2500") {
@@ -115,12 +108,10 @@ function BrowserContent({ initialReferences }: ReferencesBrowserProps) {
         if (item.price !== null) return false;
       }
 
-      // Made for customers
       if (madeForCustomers && !item.isPastOrder) {
         return false;
       }
 
-      // Search query
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
         const inTitle = item.title.toLowerCase().includes(q);
@@ -138,23 +129,23 @@ function BrowserContent({ initialReferences }: ReferencesBrowserProps) {
 
   return (
     <div className="space-y-8">
-      {/* Search and Filters Bar */}
-      <div className="card-soft space-y-4 p-5 sm:p-6">
+      {/* Search and Filters Bar: Filter panel ivory, search input white */}
+      <div className="rounded-3xl bg-ivory border border-border p-5 sm:p-6 shadow-card space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          {/* Search Box */}
+          {/* Search Box: input white */}
           <div className="relative flex-1 sm:max-w-md">
-            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
             <Input
               type="search"
               placeholder="Search design ideas, themes or gifts..."
               value={searchQuery}
               onChange={(e) => updateFilter({ q: e.target.value })}
-              className="pl-10"
+              className="bg-surface pl-10"
             />
             {searchQuery && (
               <button
                 onClick={() => updateFilter({ q: null })}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-brown"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text"
                 aria-label="Clear search"
               >
                 <X className="h-4 w-4" />
@@ -163,41 +154,45 @@ function BrowserContent({ initialReferences }: ReferencesBrowserProps) {
           </div>
 
           {/* Made for Customers Toggle */}
-          <label className="flex cursor-pointer items-center gap-2.5 text-[14px] font-medium text-brown">
+          <label className="flex cursor-pointer items-center gap-2.5 font-sans text-[14px] font-medium text-text">
             <input
               type="checkbox"
               checked={madeForCustomers}
               onChange={(e) => updateFilter({ customer: e.target.checked ? "true" : "false" })}
-              className="h-4 w-4 rounded border-brown/30 text-sage-dark focus:ring-sage-dark/30"
+              className="h-4 w-4 rounded border-border text-sage focus:ring-sage"
             />
             <span>Made for customers only</span>
           </label>
         </div>
 
-        {/* Filter Chips */}
-        <div className="flex flex-wrap items-center gap-3 pt-2">
+        {/* Filter Chips: active chip sage with white text; inactive chips white with border and --text */}
+        <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-border/80">
           {/* Category tabs */}
-          <div className="flex flex-wrap gap-1.5 border-r border-brown/15 pr-3">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => updateFilter({ category: cat === "All" ? null : cat })}
-                className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium transition ${
-                  activeCategory === cat
-                    ? "bg-sage-dark text-ivory shadow-soft"
-                    : "bg-ivory/80 text-brown hover:bg-cream"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+          <div className="flex flex-wrap gap-1.5 border-r border-border pr-3">
+            {CATEGORIES.map((cat) => {
+              const active = activeCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  onClick={() => updateFilter({ category: cat === "All" ? null : cat })}
+                  className={cn(
+                    "rounded-full px-3.5 py-1.5 font-sans text-[13px] font-medium transition",
+                    active
+                      ? "bg-sage text-on-sage shadow-xs"
+                      : "bg-surface border border-border text-text hover:bg-ivory-deep"
+                  )}
+                >
+                  {cat}
+                </button>
+              );
+            })}
           </div>
 
           {/* Occasion select */}
           <select
             value={activeOccasion}
             onChange={(e) => updateFilter({ occasion: e.target.value })}
-            className="rounded-full border border-brown/15 bg-ivory/80 px-3.5 py-1.5 text-[13px] text-brown focus:border-sage-dark focus:outline-none"
+            className="rounded-full border border-border bg-surface px-3.5 py-1.5 font-sans text-[13px] font-medium text-text focus:border-sage focus:outline-none"
             aria-label="Filter by occasion"
           >
             {OCCASIONS.map((occ) => (
@@ -211,7 +206,7 @@ function BrowserContent({ initialReferences }: ReferencesBrowserProps) {
           <select
             value={activePrice}
             onChange={(e) => updateFilter({ price: e.target.value })}
-            className="rounded-full border border-brown/15 bg-ivory/80 px-3.5 py-1.5 text-[13px] text-brown focus:border-sage-dark focus:outline-none"
+            className="rounded-full border border-border bg-surface px-3.5 py-1.5 font-sans text-[13px] font-medium text-text focus:border-sage focus:outline-none"
             aria-label="Filter by price range"
           >
             {PRICE_RANGES.map((pr) => (
@@ -229,7 +224,7 @@ function BrowserContent({ initialReferences }: ReferencesBrowserProps) {
             searchQuery) && (
             <button
               onClick={() => router.replace("/references", { scroll: false })}
-              className="text-[12px] font-medium text-muted underline hover:text-brown"
+              className="font-sans text-[13px] font-medium text-text-muted underline hover:text-text ml-auto"
             >
               Reset all
             </button>
@@ -238,19 +233,19 @@ function BrowserContent({ initialReferences }: ReferencesBrowserProps) {
       </div>
 
       {/* Results Count */}
-      <div className="flex items-center justify-between text-[14px] text-muted">
+      <div className="flex items-center justify-between text-[14px] text-text-muted">
         <p>
-          Showing <span className="font-medium text-brown">{paged.length}</span> of{" "}
-          <span className="font-medium text-brown">{filtered.length}</span> designs
+          Showing <span className="font-semibold text-text [font-variant-numeric:lining-nums_tabular-nums]">{paged.length}</span> of{" "}
+          <span className="font-semibold text-text [font-variant-numeric:lining-nums_tabular-nums]">{filtered.length}</span> designs
         </p>
       </div>
 
       {/* Masonry / Grid */}
       {filtered.length === 0 ? (
         <div className="card-soft py-16 text-center">
-          <Sparkles className="mx-auto h-8 w-8 text-sage-dark/60" />
-          <h3 className="mt-3 font-serif text-2xl text-brown">No designs found</h3>
-          <p className="mt-1 text-sm text-muted">Try adjusting your filters or search keywords.</p>
+          <Sparkles className="mx-auto h-8 w-8 text-sage/60" />
+          <h3 className="mt-3 font-serif text-2xl text-text">No designs found</h3>
+          <p className="mt-1 text-[15px] text-text-muted">Try adjusting your filters or search keywords.</p>
           <Button
             variant="outline"
             onClick={() => router.replace("/references", { scroll: false })}
@@ -273,40 +268,40 @@ function BrowserContent({ initialReferences }: ReferencesBrowserProps) {
               >
                 <Link
                   href={`/references/${item.slug}`}
-                  className="card-soft group flex h-full flex-col overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-soft"
+                  className="group flex h-full flex-col overflow-hidden rounded-3xl bg-surface border border-border shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-sage hover:shadow-lift"
                 >
                   {/* Image Cover */}
-                  <div className="relative aspect-[4/5] w-full overflow-hidden bg-cream">
+                  <div className="relative aspect-[4/5] w-full overflow-hidden bg-ivory">
                     <SmartImage
                       src={item.images[0]}
                       alt={item.imageAlt || item.title}
                       fill
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                      className="object-cover transition-transform duration-700 group-hover:scale-105"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
 
                     {/* Top Badges */}
                     <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
                       {item.isPastOrder && (
-                        <span className="rounded-full bg-ivory/95 px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-sage-dark shadow-sm backdrop-blur-sm">
+                        <span className="rounded-full bg-surface/95 border border-border px-2.5 py-0.5 font-sans text-[11px] font-medium tracking-wide text-text shadow-xs backdrop-blur-sm">
                           Made for customer
                         </span>
                       )}
                       {item.isFeatured && (
-                        <span className="rounded-full bg-sage-dark px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-ivory shadow-sm">
+                        <span className="rounded-full bg-terracotta px-2.5 py-0.5 font-sans text-[11px] font-medium tracking-wide text-white shadow-xs">
                           Featured
                         </span>
                       )}
                     </div>
 
-                    <div className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-ivory/90 text-brown opacity-0 shadow-sm backdrop-blur-sm transition-opacity group-hover:opacity-100">
+                    <div className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-surface/95 border border-border text-text opacity-0 shadow-xs backdrop-blur-sm transition-opacity group-hover:opacity-100">
                       <ArrowUpRight className="h-4 w-4" />
                     </div>
                   </div>
 
                   {/* Body Details */}
                   <div className="flex flex-1 flex-col p-4 sm:p-5">
-                    <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider text-muted">
+                    <div className="flex items-center gap-2 eyebrow">
                       <span>{item.category}</span>
                       {item.occasionTags && item.occasionTags.length > 0 && (
                         <>
@@ -316,33 +311,27 @@ function BrowserContent({ initialReferences }: ReferencesBrowserProps) {
                       )}
                     </div>
 
-                    <h2 className="mt-1.5 font-serif text-lg leading-snug text-brown transition-colors group-hover:text-sage-dark sm:text-xl">
+                    {/* Product name: Jost 500 16-17px */}
+                    <h3 className="mt-1.5 font-sans font-medium text-[16px] sm:text-[17px] leading-snug text-text transition-colors group-hover:text-sage">
                       {item.title}
-                    </h2>
+                    </h3>
 
-                    <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-muted">
+                    <p className="mt-2 line-clamp-2 font-sans text-[14px] leading-relaxed text-text-muted">
                       {item.description}
                     </p>
 
-                    <div className="mt-auto flex items-center justify-between pt-4">
+                    <div className="mt-auto flex items-center justify-between pt-4 border-t border-border/60">
                       <div>
                         {item.price === null ? (
-                          <span className="text-[14px] font-medium text-sage-dark">
+                          <span className="font-sans text-[14px] font-medium text-sage">
                             Price on request
                           </span>
                         ) : (
-                          <div className="flex items-baseline gap-1">
-                            {item.priceIsStarting && (
-                              <span className="text-[12px] text-muted">From</span>
-                            )}
-                            <span className="font-serif text-lg font-medium text-brown">
-                              {formatINR(item.price)}
-                            </span>
-                          </div>
+                          <Price value={item.price} from={item.priceIsStarting} size="sm" />
                         )}
                       </div>
 
-                      <span className="text-[12px] text-muted">
+                      <span className="font-sans text-[12px] text-text-muted [font-variant-numeric:lining-nums_tabular-nums]">
                         Ready in {item.leadDays}d
                       </span>
                     </div>

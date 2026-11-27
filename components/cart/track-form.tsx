@@ -116,37 +116,37 @@ export function TrackForm() {
         </Button>
       </form>
       {error && (
-        <p role="alert" className="mt-6 text-center text-[16px] text-[#8A3B1E]">
+        <p role="alert" className="mt-6 rounded-xl border border-terracotta/30 bg-terracotta/10 px-4 py-3 text-center text-[15px] font-medium text-terracotta">
           {error}
         </p>
       )}
 
       {order && (
         <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="card-soft mt-8 p-6 sm:p-8" aria-live="polite">
-          <p className="font-script text-4xl">Hello {order.first_name} ♡</p>
-          <p className="mt-1 text-[16px] text-muted">
+          <p className="font-script text-4xl text-text">Hello {order.first_name} ♡</p>
+          <p className="mt-1 text-[15px] text-text-muted">
             Order #{order.order_code} · placed {formatDate(order.created_at)} · {formatINR(order.total)}
           </p>
           {order.order_status === "cancelled" ? (
-            <p className="mt-8 rounded-xl bg-[#F6E1D6] px-4 py-3 text-[#8A3B1E]">This order was cancelled. Message us on WhatsApp if you have questions.</p>
+            <p className="mt-8 rounded-xl border border-terracotta/30 bg-terracotta/10 px-4 py-3 text-center text-[14px] font-medium text-terracotta">This order was cancelled. Message us on WhatsApp if you have questions.</p>
           ) : (
             <ol className="mt-8 grid grid-cols-4 gap-2">
               {orderStatusFlow.map((s, i) => (
                 <li key={s} className="relative flex flex-col items-center text-center">
-                  {i > 0 && <span className={cn("absolute right-1/2 top-6 h-0.5 w-full -translate-y-1/2", i <= idx ? "bg-sage-dark" : "bg-brown/15")} aria-hidden />}
-                  <span className={cn("relative grid h-12 w-12 place-items-center rounded-full transition", i <= idx ? "bg-sage-dark text-ivory" : "bg-ivory text-muted ring-1 ring-brown/15")}>
+                  {i > 0 && <span className={cn("absolute right-1/2 top-6 h-0.5 w-full -translate-y-1/2", i <= idx ? "bg-sage" : "bg-border")} aria-hidden />}
+                  <span className={cn("relative grid h-12 w-12 place-items-center rounded-full transition", i <= idx ? "bg-sage text-on-sage shadow-sm" : "bg-ivory text-text-muted ring-1 ring-border")}>
                     {i < idx ? <Check className="h-5 w-5" /> : <CategoryIcon name={icons[i]} className="h-6 w-6" />}
                   </span>
-                  <span className={cn("mt-2 text-[13px] leading-tight sm:text-[13px]", i === idx ? "font-medium text-brown" : "text-muted")}>{orderStatusLabels[s]}</span>
+                  <span className={cn("mt-2 text-[13px] leading-tight sm:text-[13px]", i === idx ? "font-semibold text-text" : "text-text-muted")}>{orderStatusLabels[s]}</span>
                 </li>
               ))}
             </ol>
           )}
-          <div className="mt-8 rounded-2xl bg-ivory/70 p-4 text-[16px]">
+          <div className="mt-8 rounded-2xl border border-border bg-ivory p-4 text-[15px] text-text">
             <p>
-              <span className="label mr-2">Delivery</span> {formatDate(order.delivery_date)}, {order.time_slot}
+              <span className="label mr-2 text-text">Delivery</span> {formatDate(order.delivery_date)}, {order.time_slot}
             </p>
-            <ul className="mt-3 space-y-1 text-ink">
+            <ul className="mt-3 space-y-1 text-text">
               {order.items.map((i, n) => (
                 <li key={n}>
                   {i.name} × {i.quantity}

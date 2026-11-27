@@ -79,8 +79,8 @@ export function ExpensesTab() {
       {/* Top action header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-serif text-3xl text-brown">Expenses & Costs</h1>
-          <p className="mt-1 text-sm text-muted">
+          <h1 className="font-serif text-3xl text-text">Expenses & Costs</h1>
+          <p className="mt-1 text-sm text-text-muted">
             Track studio overhead, packaging batches and per-order craft materials.
           </p>
         </div>
@@ -103,7 +103,7 @@ export function ExpensesTab() {
           <select
             value={scopeFilter}
             onChange={(e) => setScopeFilter(e.target.value as any)}
-            className="rounded-xl border border-brown/20 bg-ivory px-3 py-2 text-sm text-brown focus:border-sage-dark focus:outline-none"
+            className="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text focus:border-sage focus:outline-none"
             aria-label="Filter by expense scope"
           >
             <option value="all">All Expenses</option>
@@ -115,7 +115,7 @@ export function ExpensesTab() {
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="rounded-xl border border-brown/20 bg-ivory px-3 py-2 text-sm text-brown focus:border-sage-dark focus:outline-none"
+            className="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text focus:border-sage focus:outline-none"
             aria-label="Filter by category"
           >
             <option value="all">All Categories</option>
@@ -130,7 +130,7 @@ export function ExpensesTab() {
           <select
             value={monthFilter}
             onChange={(e) => setMonthFilter(e.target.value)}
-            className="rounded-xl border border-brown/20 bg-ivory px-3 py-2 text-sm text-brown focus:border-sage-dark focus:outline-none"
+            className="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text focus:border-sage focus:outline-none"
             aria-label="Filter by month"
           >
             <option value="all">All Months</option>
@@ -148,7 +148,7 @@ export function ExpensesTab() {
                 setScopeFilter("all");
                 setMonthFilter("all");
               }}
-              className="text-xs text-muted underline hover:text-brown"
+              className="text-xs text-text-muted underline hover:text-text font-medium"
             >
               Reset
             </button>
@@ -156,8 +156,8 @@ export function ExpensesTab() {
         </div>
 
         <div className="text-right">
-          <span className="text-xs text-muted">Total Filtered:</span>
-          <p className="font-serif text-2xl font-medium text-brown">
+          <span className="text-xs text-text-muted font-medium">Total Filtered:</span>
+          <p className="font-sans text-2xl font-semibold text-text tabular-nums">
             {formatINR(totalFiltered)}
           </p>
         </div>
@@ -166,13 +166,13 @@ export function ExpensesTab() {
       {/* Expenses Table */}
       <div className="card-soft overflow-hidden">
         {filtered.length === 0 ? (
-          <div className="py-16 text-center text-sm text-muted">
+          <div className="py-16 text-center text-sm text-text-muted">
             No expenses found for the selected filters.
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-brown">
-              <thead className="border-b border-brown/10 bg-cream/60 text-xs font-medium uppercase tracking-wider text-muted">
+            <table className="w-full text-left text-sm text-text">
+              <thead className="border-b border-border bg-ivory text-xs font-medium uppercase tracking-wider text-text-muted">
                 <tr>
                   <th className="px-4 py-3 sm:px-6">Description</th>
                   <th className="px-4 py-3">Category</th>
@@ -183,9 +183,9 @@ export function ExpensesTab() {
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-brown/10">
+              <tbody className="divide-y divide-border">
                 {filtered.map((exp) => (
-                  <tr key={exp.id} className="hover:bg-ivory/80 transition">
+                  <tr key={exp.id} className="hover:bg-ivory/60 transition">
                     <td className="px-4 py-3.5 sm:px-6">
                       <div className="flex items-center gap-3">
                         {exp.receiptPhoto && (
@@ -199,40 +199,40 @@ export function ExpensesTab() {
                             <img
                               src={exp.receiptPhoto}
                               alt="Receipt"
-                              className="h-9 w-9 rounded-lg object-cover border border-brown/20"
+                              className="h-9 w-9 rounded-lg object-cover border border-border"
                             />
                           </a>
                         )}
-                        <span className="font-medium text-brown">{exp.description}</span>
+                        <span className="font-medium text-text">{exp.description}</span>
                       </div>
                     </td>
                     <td className="px-4 py-3.5">
-                      <span className="rounded-full bg-cream px-2.5 py-0.5 text-xs text-brown border border-brown/15">
+                      <span className="rounded-full bg-ivory px-2.5 py-0.5 text-xs text-text border border-border">
                         {exp.category}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-muted">
+                    <td className="px-4 py-3.5 text-xs text-text-muted">
                       {exp.orderId ? (
-                        <span className="text-sage-dark font-medium">
+                        <span className="text-sage font-medium">
                           {ordersMap.get(exp.orderId) || `Order ${exp.orderId}`}
                         </span>
                       ) : (
-                        <span className="italic text-muted">General Overhead</span>
+                        <span className="italic text-text-muted">General Overhead</span>
                       )}
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-muted">
+                    <td className="px-4 py-3.5 text-xs text-text-muted tabular-nums">
                       {exp.spentOn || exp.createdAt?.slice(0, 10)}
                     </td>
-                    <td className="px-4 py-3.5 text-right">
+                    <td className="px-4 py-3.5 text-right tabular-nums">
                       {formatINR(exp.amount)} × {exp.quantity}
                     </td>
-                    <td className="px-4 py-3.5 text-right font-medium font-serif text-base text-brown">
+                    <td className="px-4 py-3.5 text-right font-semibold font-sans text-base text-text tabular-nums">
                       {formatINR(exp.amount * exp.quantity)}
                     </td>
                     <td className="px-4 py-3.5 text-right">
                       <button
                         onClick={() => handleDelete(exp.id)}
-                        className="rounded-lg p-1.5 text-muted hover:bg-rose-50 hover:text-destructive"
+                        className="rounded-lg p-1.5 text-text-muted hover:bg-rose-50 hover:text-destructive transition"
                         title="Delete expense"
                       >
                         <Trash2 className="h-4 w-4" />

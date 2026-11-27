@@ -8,7 +8,7 @@ import type {
   PaymentMethod,
 } from "@/types/references";
 
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 const STORAGE_KEYS = {
   VERSION: "ivory_db_version",
@@ -348,7 +348,7 @@ export const SAMPLE_REFERENCES: DesignReference[] = [
   },
 ];
 
-// ── Sample Orders (9 orders) ──────────────────────────────────
+// ── Sample Orders (11 orders) ──────────────────────────────────
 export const SAMPLE_ORDERS: Order[] = [
   {
     id: "ord-sample-1",
@@ -366,11 +366,16 @@ export const SAMPLE_ORDERS: Order[] = [
     total: 1850,
     payment_method: "Razorpay",
     payment_status: "paid",
-    order_status: "delivered",
+    order_status: "making",
     gift_message: "Happy 1st anniversary my love! Here's to forever.",
     source: "Website",
     is_sample: true,
     created_at: "2026-11-15T09:30:00Z",
+    internal_notes: "Customer asked for extra careful bubble wrapping and a discreet delivery box.",
+    status_history: [
+      { status: "new", timestamp: "2026-11-15T09:30:00Z", note: "Order received via Website" },
+      { status: "making", timestamp: "2026-11-16T11:00:00Z", note: "Crafting walnut frame moulding" },
+    ],
     items: [
       {
         kind: "reference",
@@ -405,11 +410,17 @@ export const SAMPLE_ORDERS: Order[] = [
     total: 3499,
     payment_method: "UPI",
     payment_status: "paid",
-    order_status: "delivered",
+    order_status: "out_for_delivery",
     gift_message: "Wishing you a lifetime of joy together! From Nair family.",
     source: "Instagram",
     is_sample: true,
     created_at: "2026-11-18T14:15:00Z",
+    internal_notes: "Delivery boy informed - gate passcode is #1204.",
+    status_history: [
+      { status: "new", timestamp: "2026-11-18T14:15:00Z", note: "Order confirmed over Instagram DM" },
+      { status: "making", timestamp: "2026-11-19T10:00:00Z", note: "Packing luxury bridal hamper" },
+      { status: "out_for_delivery", timestamp: "2026-11-24T15:30:00Z", note: "Handed over to studio rider" },
+    ],
     items: [
       {
         kind: "reference",
@@ -443,11 +454,16 @@ export const SAMPLE_ORDERS: Order[] = [
     total: 1600,
     payment_method: "WhatsApp",
     payment_status: "paid",
-    order_status: "out_for_delivery",
+    order_status: "making",
     gift_message: "Welcome baby Zoya! Lots of cuddles.",
     source: "WhatsApp",
     is_sample: true,
     created_at: "2026-11-22T11:00:00Z",
+    internal_notes: "Include ivory keepsake greeting card.",
+    status_history: [
+      { status: "new", timestamp: "2026-11-22T11:00:00Z", note: "Order initiated on WhatsApp" },
+      { status: "making", timestamp: "2026-11-26T09:00:00Z", note: "Hand-stamping birth stats" },
+    ],
     items: [
       {
         kind: "reference",
@@ -480,11 +496,14 @@ export const SAMPLE_ORDERS: Order[] = [
     total: 1450,
     payment_method: "Cash",
     payment_status: "pending",
-    order_status: "making",
+    order_status: "new",
     gift_message: "Happy Birthday Mom! From Sid.",
     source: "Walk-in",
     is_sample: true,
     created_at: "2026-11-25T16:20:00Z",
+    status_history: [
+      { status: "new", timestamp: "2026-11-25T16:20:00Z", note: "Walked into studio" },
+    ],
     items: [
       {
         kind: "reference",
@@ -521,6 +540,9 @@ export const SAMPLE_ORDERS: Order[] = [
     source: "Website",
     is_sample: true,
     created_at: "2026-11-26T18:05:00Z",
+    status_history: [
+      { status: "new", timestamp: "2026-11-26T18:05:00Z", note: "Online payment confirmed" },
+    ],
     items: [
       {
         kind: "reference",
@@ -535,6 +557,98 @@ export const SAMPLE_ORDERS: Order[] = [
           "Rose Colour": "Crimson Red",
           "Wooden Base Inscription": "Cherished Always",
         },
+      },
+    ],
+  },
+  {
+    id: "ord-sample-frame",
+    order_code: "IV-712903",
+    customer_name: "Rhea & Kevin",
+    customer_phone: "9847554433",
+    customer_email: "kevin.rhea@example.com",
+    address_line: "Skyline Topaz, Marine Drive",
+    city: "Kochi",
+    pincode: "682031",
+    delivery_date: "2026-12-04",
+    time_slot: "1 PM – 4 PM",
+    subtotal: 1650,
+    delivery_fee: 0,
+    total: 1650,
+    payment_method: "UPI",
+    payment_status: "partly_paid",
+    amount_paid: 1000,
+    order_status: "new",
+    gift_message: "Our favourite beach sunset in Varkala",
+    source: "Website",
+    is_sample: true,
+    created_at: "2026-11-26T11:30:00Z",
+    status_history: [
+      { status: "new", timestamp: "2026-11-26T11:30:00Z", note: "Order placed online, partial advance paid" },
+    ],
+    items: [
+      {
+        kind: "frame",
+        key: "line-frame-1",
+        name: "Custom Memory Frame",
+        quantity: 1,
+        unitPrice: 1650,
+        sizeId: "size-8x10",
+        sizeLabel: "8×10 in",
+        orientation: "portrait",
+        styleId: "style-teak",
+        styleName: "Warm Teak Wood",
+        mat: true,
+        engraving: "Varkala Sunset · Nov 2026",
+        crop: { x: 10, y: 10, width: 800, height: 1000, rotation: 0, zoom: 1 },
+        originalUrl: "/images/hero-photo-frame.jpg",
+        previewUrl: "/images/hero-photo-frame.jpg",
+        effectiveDpi: 300,
+      },
+    ],
+  },
+  {
+    id: "ord-sample-gift",
+    order_code: "IV-882319",
+    customer_name: "Divya Nambiar",
+    customer_phone: "9895009988",
+    address_line: "Nambiar House, Cherooty Road",
+    city: "Kozhikode",
+    pincode: "673001",
+    delivery_date: "2026-12-08",
+    time_slot: "10 AM – 1 PM",
+    subtotal: 2199,
+    delivery_fee: 80,
+    total: 2279,
+    payment_method: "Razorpay",
+    payment_status: "paid",
+    order_status: "new",
+    gift_message: "Happy birthday sweet sister! Love you tons.",
+    source: "Website",
+    is_sample: true,
+    created_at: "2026-11-27T08:00:00Z",
+    status_history: [
+      { status: "new", timestamp: "2026-11-27T08:00:00Z", note: "Gift builder order received" },
+    ],
+    items: [
+      {
+        kind: "gift",
+        key: "line-gift-1",
+        name: "Curated Gift Box",
+        quantity: 1,
+        unitPrice: 2199,
+        boxId: "box-craft",
+        boxName: "Rigid Kraft Keepsake Box",
+        boxColor: "Warm Cream",
+        ribbonColor: "Sage Satin",
+        fillerColor: "Natural Shred",
+        note: "Handmade with warmth for Divya",
+        previewUrl: "/images/hero-hamper.jpg",
+        items: [
+          { id: "gi-1", name: "Artisanal Bubble Candle", price: 450 },
+          { id: "gi-2", name: "Single Origin Chocolates", price: 350 },
+          { id: "gi-3", name: "Dried Flower Posy", price: 550 },
+          { id: "gi-4", name: "Handwritten Calligraphy Card", price: 150 },
+        ],
       },
     ],
   },
@@ -735,12 +849,17 @@ export function initLocalDb(): void {
 
   const currentVer = parseInt(localStorage.getItem(STORAGE_KEYS.VERSION) || "0", 10);
   if (currentVer < DB_VERSION) {
-    // Check if initial data is present
-    if (!localStorage.getItem(STORAGE_KEYS.ORDERS)) {
+    // If version bumped, ensure fresh sample data is seeded
+    if (currentVer < 3) {
       safeSetItem(STORAGE_KEYS.ORDERS, JSON.stringify(SAMPLE_ORDERS));
-    }
-    if (!localStorage.getItem(STORAGE_KEYS.EXPENSES)) {
       safeSetItem(STORAGE_KEYS.EXPENSES, JSON.stringify(SAMPLE_EXPENSES));
+    } else {
+      if (!localStorage.getItem(STORAGE_KEYS.ORDERS)) {
+        safeSetItem(STORAGE_KEYS.ORDERS, JSON.stringify(SAMPLE_ORDERS));
+      }
+      if (!localStorage.getItem(STORAGE_KEYS.EXPENSES)) {
+        safeSetItem(STORAGE_KEYS.EXPENSES, JSON.stringify(SAMPLE_EXPENSES));
+      }
     }
     if (!localStorage.getItem(STORAGE_KEYS.REFERENCES)) {
       safeSetItem(STORAGE_KEYS.REFERENCES, JSON.stringify(SAMPLE_REFERENCES));
@@ -764,6 +883,41 @@ export function listOrders(): Order[] {
   }
 }
 
+export function getOrder(idOrCode: string): Order | undefined {
+  if (!idOrCode) return undefined;
+  const orders = listOrders();
+  const clean = idOrCode.trim().toLowerCase();
+  return orders.find(
+    (o) =>
+      o.id.toLowerCase() === clean ||
+      o.order_code.toLowerCase() === clean ||
+      o.order_code.toLowerCase().replace("#", "") === clean.replace("#", "")
+  );
+}
+
+export function duplicateOrder(source: Order): Order {
+  const randomSuffix = Math.floor(100000 + Math.random() * 900000).toString();
+  const now = new Date().toISOString();
+  const newOrder: Order = {
+    ...source,
+    id: "ord-" + Math.random().toString(36).slice(2, 9),
+    order_code: "IV-" + randomSuffix,
+    created_at: now,
+    order_status: "new",
+    payment_status: "pending",
+    amount_paid: 0,
+    is_sample: false,
+    status_history: [
+      {
+        status: "new",
+        timestamp: now,
+        note: `Duplicated from #${source.order_code}`,
+      },
+    ],
+  };
+  return saveOrder(newOrder);
+}
+
 export function saveOrder(order: Order): Order {
   if (typeof window === "undefined") return order;
   initLocalDb();
@@ -772,8 +926,27 @@ export function saveOrder(order: Order): Order {
 
   const isNew = existingIdx < 0;
   if (isNew) {
+    if (!order.status_history || order.status_history.length === 0) {
+      order.status_history = [
+        {
+          status: order.order_status || "new",
+          timestamp: order.created_at || new Date().toISOString(),
+          note: "Order created",
+        },
+      ];
+    }
     orders.unshift(order);
   } else {
+    const prev = orders[existingIdx];
+    if (prev.order_status !== order.order_status) {
+      const history = order.status_history ? [...order.status_history] : [];
+      history.push({
+        status: order.order_status,
+        timestamp: new Date().toISOString(),
+        note: `Status updated to ${order.order_status}`,
+      });
+      order.status_history = history;
+    }
     orders[existingIdx] = order;
   }
 

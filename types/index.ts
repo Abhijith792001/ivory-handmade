@@ -169,7 +169,18 @@ export type CartItem = ProductCartItem | FrameCartItem | GiftCartItem | Referenc
 // ── Orders ──────────────────────────────────────────────
 
 export type OrderStatus = "new" | "making" | "out_for_delivery" | "delivered" | "cancelled";
-export type PaymentStatus = "pending" | "paid" | "failed" | "whatsapp";
+export type PaymentStatus = "pending" | "paid" | "partly_paid" | "failed" | "whatsapp";
+
+export interface StatusHistoryEntry {
+  status: OrderStatus;
+  timestamp: string;
+  note?: string;
+}
+
+export interface CustomerUpload {
+  url: string;
+  name?: string;
+}
 
 export interface Order {
   id: string;
@@ -189,6 +200,7 @@ export interface Order {
   total: number;
   payment_method: "razorpay" | "whatsapp" | "Cash" | "UPI" | "Razorpay" | "WhatsApp" | string;
   payment_status: PaymentStatus;
+  amount_paid?: number;
   order_status: OrderStatus;
   gift_message?: string | null;
   source?: "Website" | "Instagram" | "WhatsApp" | "Walk-in" | "Other" | string;
@@ -196,6 +208,9 @@ export interface Order {
   razorpay_order_id?: string | null;
   razorpay_payment_id?: string | null;
   created_at: string;
+  internal_notes?: string;
+  status_history?: StatusHistoryEntry[];
+  customer_uploads?: CustomerUpload[];
 }
 
 export interface CheckoutPayload {

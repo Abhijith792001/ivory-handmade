@@ -17,15 +17,14 @@ import {
   Mail,
   PawPrint,
   Plus,
-  RotateCcw,
   ShoppingBag,
   Sparkles,
   SprayCan,
-  Trash2,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
+import { Price } from "@/components/ui/price";
 import {
   BOX_COLORS,
   FILLER_COLORS,
@@ -138,85 +137,106 @@ export function GiftBuilder({
         if (!ctx) return resolve(undefined);
 
         // Draw Box Background
-        const boxImg = new window.Image();
+        const boxImg = new Image();
         boxImg.crossOrigin = "anonymous";
-        boxImg.src = "/images/gift-builder/box-open-top.png";
-
         boxImg.onload = () => {
           ctx.drawImage(boxImg, 0, 0, S, S);
 
-          // Filler Color Tint Overlay
-          const fillerHex = hexOf(FILLER_COLORS, b.fillerColor);
-          ctx.fillStyle = fillerHex;
-          ctx.globalAlpha = 0.18;
-          ctx.beginPath();
-          ctx.roundRect(50, 50, S - 100, S - 100, 20);
-          ctx.fill();
+          // Draw Filler Tint
+          ctx.fillStyle = hexOf(FILLER_COLORS, b.fillerColor);
+          ctx.globalAlpha = 0.22;
+          ctx.fillRect(40, 40, S - 80, S - 80);
           ctx.globalAlpha = 1.0;
 
-          // Draw ribbon diagonal stripe across corner
-          const ribbonHex = hexOf(RIBBON_COLORS, b.ribbonColor);
+          // Draw Ribbon Tint
           ctx.save();
-          ctx.fillStyle = ribbonHex;
-          ctx.globalAlpha = 0.85;
-          ctx.translate(S - 90, 90);
+          ctx.translate(S - 90, 40);
           ctx.rotate((45 * Math.PI) / 180);
-          ctx.fillRect(-160, -22, 320, 44);
+          ctx.fillStyle = hexOf(RIBBON_COLORS, b.ribbonColor);
+          ctx.fillRect(-120, -15, 240, 30);
           ctx.restore();
 
-          // Draw Note Card if exists
-          if (b.note.trim()) {
-            ctx.save();
-            ctx.fillStyle = "#FDFBF7";
-            ctx.shadowColor = "rgba(74, 46, 27, 0.25)";
-            ctx.shadowBlur = 12;
-            ctx.shadowOffsetY = 6;
-            ctx.roundRect(140, S - 180, S - 280, 100, 10);
-            ctx.fill();
-            ctx.shadowColor = "transparent";
-
-            ctx.fillStyle = "#6B3A1E";
-            ctx.font = "italic 20px Georgia, serif";
-            ctx.textAlign = "center";
-            ctx.fillText(
-              `"${b.note.length > 36 ? b.note.slice(0, 36) + "..." : b.note}"`,
-              S / 2,
-              S - 125
-            );
-            ctx.restore();
+          // Draw Placed Items
+          const placedItems = b.placed;
+          if (placedItems.length === 0) {
+            return resolve(canvas.toDataURL("image/webp", 0.85));
           }
 
-          const dataUrl = canvas.toDataURL("image/webp", 0.82);
-          resolve(dataUrl);
-        };
+          let loadedCount = 0;
+          const cols = 3;
+          const rows = Math.ceil(placedItems.length / cols);
+          const cellW = (S - 140) / cols;
+          const cellH = (S - 140) / Math.max(2, rows);
 
+          placedItems.forEach((p, idx) => {
+            const itemImg = new Image();
+            itemImg.crossOrigin = "anonymous";
+            itemImg.onload = () => {
+              const col = idx % cols;
+              const row = Math.floor(idx / cols);
+              const x = 70 + col * cellW + 10;
+              const y = 70 + row * cellH + 10;
+              const w = cellW - 20;
+              const h = cellH - 20;
+              ctx.drawImage(itemImg, x, y, w, h);
+
+              loadedCount++;
+              if (loadedCount === placedItems.length) {
+                // If note card text is present, overlay it on the bottom
+                if (b.note.trim()) {
+                  ctx.fillStyle = "#FAF7F2";
+                  ctx.fillRect(60, S - 120, S - 120, 70);
+                  ctx.strokeStyle = "#E8DCCB";
+                  ctx.strokeRect(60, S - 120, S - 120, 70);
+
+                  ctx.fillStyle = "#3B2416";
+                  ctx.font = "italic 16px Georgia, serif";
+                  ctx.textAlign = "center";
+                  ctx.fillText(`"${b.note.slice(0, 40)}..."`, S / 2, S - 80);
+                }
+
+                resolve(canvas.toDataURL("image/webp", 0.85));
+              }
+            };
+            itemImg.onerror = () => {
+              loadedCount++;
+              if (loadedCount === placedItems.length) {
+                resolve(canvas.toDataURL("image/webp", 0.85));
+              }
+            };
+            itemImg.src =
+              p.item.image_url || "/images/gift-builder/item-candle-bubble.png";
+          });
+        };
         boxImg.onerror = () => resolve(undefined);
-      } catch {
+        boxImg.src = "/images/gift-builder/box-open-top.png";
+      } catch (err) {
+        console.error("Canvas export failed", err);
         resolve(undefined);
       }
     });
   };
 
   const handleAddToCart = async () => {
-    if (!b.box) return;
+    if (!b.box || b.placed.length === 0) return;
     setAdding(true);
     try {
       const previewUrl = await generateCanvasPreview();
 
       addToCart({
         kind: "gift",
-        key: `gift-${uid()}`,
-        name: `Build-your-own Gift · ${b.box.name}`,
+        key: uid("gift-"),
+        name: `Curated ${b.box.name} Gift Box`,
         quantity: 1,
         unitPrice: total,
         boxId: b.box.id,
         boxName: b.box.name,
+        boxColor: b.boxColor,
         items: b.placed.map((p) => ({
           id: p.item.id,
           name: p.item.name,
           price: p.item.price,
         })),
-        boxColor: b.boxColor,
         ribbonColor: b.ribbonColor,
         fillerColor: b.fillerColor,
         note: b.note.trim() || undefined,
@@ -231,14 +251,14 @@ export function GiftBuilder({
   };
 
   return (
-    <div className="py-8 sm:py-12">
-      <div className="container max-w-7xl">
+    <div className="container pb-20">
+      <div className="mx-auto max-w-6xl space-y-8">
         {/* Step Navigation Bar */}
         <nav
-          className="mb-8 flex items-center justify-between border-b border-brown/15 pb-4"
-          aria-label="Gift Builder Steps"
+          aria-label="Gift builder progression"
+          className="card-soft flex items-center justify-between p-3 sm:p-4"
         >
-          <div className="flex items-center gap-2 sm:gap-4 overflow-x-auto scrollbar-none">
+          <div className="flex items-center gap-2 sm:gap-3 overflow-x-auto scrollbar-none">
             {STEPS.map((label, idx) => {
               const active = b.step === idx;
               const completed = b.step > idx;
@@ -250,22 +270,22 @@ export function GiftBuilder({
                   type="button"
                   disabled={!reachable}
                   onClick={() => go(idx)}
-                  className={`flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium transition ${
+                  className={`flex items-center gap-2 rounded-full px-3.5 py-1.5 font-sans text-xs sm:text-[13px] font-medium transition ${
                     active
-                      ? "bg-sage-dark text-ivory shadow-soft"
+                      ? "bg-sage text-on-sage shadow-xs"
                       : completed
-                      ? "bg-cream text-brown hover:bg-beige/60"
-                      : "text-muted opacity-60"
+                      ? "bg-surface border border-border text-text hover:bg-ivory"
+                      : "text-text-muted opacity-50"
                   }`}
                   aria-current={active ? "step" : undefined}
                 >
                   <span
-                    className={`grid h-5 w-5 place-items-center rounded-full text-[11px] ${
+                    className={`grid h-5 w-5 place-items-center rounded-full text-[11px] font-semibold ${
                       active
-                        ? "bg-ivory text-sage-dark"
+                        ? "bg-surface text-sage"
                         : completed
-                        ? "bg-sage-dark text-ivory"
-                        : "bg-brown/10 text-muted"
+                        ? "bg-sage text-on-sage"
+                        : "bg-ivory border border-border text-text-muted"
                     }`}
                   >
                     {completed ? <Check className="h-3 w-3" /> : idx + 1}
@@ -278,27 +298,25 @@ export function GiftBuilder({
 
           {/* Running Subtotal */}
           <div className="text-right shrink-0">
-            <span className="text-[11px] uppercase tracking-wider text-muted hidden sm:inline">
-              Gift Total:{" "}
+            <span className="eyebrow hidden sm:inline mr-1.5">
+              Total:
             </span>
-            <span className="font-serif text-xl font-medium text-brown">
-              {formatINR(total)}
-            </span>
+            <Price value={total} size="md" />
           </div>
         </nav>
 
         {/* Builder Workspace: Left Controls / Right Live 2D Box Preview */}
-        <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-start">
+        <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-start">
           {/* ── Left Column: Active Step Controls ──────────────────── */}
           <div className="space-y-6">
             {/* STEP 0: Choose Box */}
             {b.step === 0 && (
               <section aria-labelledby="choose-box-heading" className="space-y-5">
                 <div>
-                  <h1 id="choose-box-heading" className="font-serif text-3xl text-brown">
+                  <h2 id="choose-box-heading" className="font-serif text-3xl text-text">
                     Step 1: Choose Your Box Size
-                  </h1>
-                  <p className="mt-1 text-sm text-muted">
+                  </h2>
+                  <p className="mt-1 text-[15px] text-text-muted">
                     Pick a box size based on how many handmade gifts and treats you want inside.
                   </p>
                 </div>
@@ -314,34 +332,36 @@ export function GiftBuilder({
                         key={box.id}
                         type="button"
                         onClick={() => b.chooseBox(box)}
-                        className={`card-soft group flex flex-col items-center p-5 text-center transition-all ${
+                        className={`group flex flex-col items-center rounded-2xl bg-surface border p-5 text-center transition-all ${
                           isSelected
-                            ? "ring-2 ring-sage-dark shadow-soft scale-[1.02]"
-                            : "hover:border-sage-dark/40"
+                            ? "border-sage ring-2 ring-sage shadow-card bg-sage-soft/30"
+                            : "border-border shadow-card hover:border-sage hover:shadow-lift"
                         }`}
                         aria-pressed={isSelected}
                       >
-                        <div className="relative aspect-square w-full max-w-[180px] overflow-hidden rounded-2xl bg-cream">
+                        <div className="relative aspect-square w-full max-w-[170px] overflow-hidden rounded-xl bg-ivory">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={photo}
                             alt={`${box.name} box`}
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                           />
                           {isSelected && (
-                            <span className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-sage-dark text-ivory">
+                            <span className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-sage text-on-sage shadow-xs">
                               <Check className="h-3.5 w-3.5" />
                             </span>
                           )}
                         </div>
 
-                        <h3 className="mt-4 font-serif text-xl font-medium text-brown">
+                        <h3 className="mt-4 font-sans font-medium text-[17px] text-text">
                           {box.name} Box
                         </h3>
-                        <p className="mt-1 text-xs text-muted">Holds up to {box.capacity} slots</p>
-                        <p className="mt-3 font-serif text-lg font-medium text-sage-dark">
-                          {formatINR(box.price)}
+                        <p className="mt-1 font-sans text-[13px] text-text-muted">
+                          Holds up to {box.capacity} slots
                         </p>
+                        <div className="mt-2.5">
+                          <Price value={box.price} size="sm" />
+                        </div>
                       </button>
                     );
                   })}
@@ -365,38 +385,36 @@ export function GiftBuilder({
             {b.step === 1 && (
               <section aria-labelledby="add-items-heading" className="space-y-6">
                 <div>
-                  <h1 id="add-items-heading" className="font-serif text-3xl text-brown">
+                  <h2 id="add-items-heading" className="font-serif text-3xl text-text">
                     Step 2: Fill Your {b.box?.name} Box
-                  </h1>
-                  <p className="mt-1 text-sm text-muted">
+                  </h2>
+                  <p className="mt-1 text-[15px] text-text-muted">
                     Tap any item to drop it into the box. Items require 1 to 3 slots.
                   </p>
                 </div>
 
                 {/* Capacity Progress Bar */}
-                <div className="card-soft p-4 space-y-2">
+                <div className="card-soft p-4 space-y-2.5">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="font-medium text-brown">
-                      Box Space: {used} of {capacity} slots used
+                    <span className="font-sans font-medium text-text">
+                      Box Space: <span className="[font-variant-numeric:lining-nums_tabular-nums]">{used} of {capacity}</span> slots used
                     </span>
                     <span
-                      className={`text-xs font-medium ${
+                      className={`font-sans text-[13px] font-semibold ${
                         remaining === 0
-                          ? "text-emerald-700"
+                          ? "text-sage"
                           : remaining <= 2
-                          ? "text-amber-700"
-                          : "text-muted"
+                          ? "text-terracotta"
+                          : "text-text-muted"
                       }`}
                     >
                       {remaining === 0 ? "Box is full!" : `${remaining} slot(s) remaining`}
                     </span>
                   </div>
 
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-cream">
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-ivory-deep">
                     <div
-                      className={`h-full transition-all duration-300 rounded-full ${
-                        used >= capacity ? "bg-sage-dark" : "bg-sage"
-                      }`}
+                      className="h-full transition-all duration-300 rounded-full bg-sage"
                       style={{
                         width: `${Math.min(100, (used / (capacity || 1)) * 100)}%`,
                       }}
@@ -411,10 +429,10 @@ export function GiftBuilder({
                       key={cat}
                       type="button"
                       onClick={() => setFilter(cat)}
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-medium shrink-0 transition ${
+                      className={`rounded-full px-3.5 py-1.5 font-sans text-[13px] font-medium shrink-0 transition ${
                         filter === cat
-                          ? "bg-sage-dark text-ivory shadow-soft"
-                          : "bg-cream text-brown hover:bg-beige/60"
+                          ? "bg-sage text-on-sage shadow-xs"
+                          : "bg-surface border border-border text-text hover:bg-ivory"
                       }`}
                     >
                       {cat}
@@ -422,68 +440,73 @@ export function GiftBuilder({
                   ))}
                 </div>
 
-                {/* Items Grid */}
-                <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3">
-                  {visibleItems.map((item) => {
-                    const fits = item.slots_used <= remaining;
-                    const countInBox = b.placed.filter((p) => p.item.id === item.id).length;
-                    const inStock = countInBox < item.stock;
-                    const canAdd = fits && inStock;
-                    const isShaking = shake === item.id;
-                    const Icon = categoryIcons[item.category] || Sparkles;
+                {/* Items Grid: white cards on an ivory section band */}
+                <div className="rounded-3xl bg-ivory border border-border p-4 sm:p-5">
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {visibleItems.map((item) => {
+                      const fits = item.slots_used <= remaining;
+                      const countInBox = b.placed.filter((p) => p.item.id === item.id).length;
+                      const inStock = countInBox < item.stock;
+                      const canAdd = fits && inStock;
+                      const isShaking = shake === item.id;
 
-                    return (
-                      <div
-                        key={item.id}
-                        className={`card-soft group flex flex-col justify-between p-3.5 text-left transition-all ${
-                          !canAdd ? "opacity-50 grayscale-[20%]" : "hover:border-sage-dark/40"
-                        } ${isShaking ? "animate-shake" : ""}`}
-                      >
-                        <div>
-                          <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-cream flex items-center justify-center p-2">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={
-                                item.image_url ||
-                                "/images/gift-builder/item-candle-bubble.png"
-                              }
-                              alt={item.name}
-                              className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
-                            />
-                            <span className="absolute left-1.5 top-1.5 rounded-full bg-ivory/90 px-2 py-0.5 text-[10px] font-medium text-brown">
-                              {item.slots_used} {item.slots_used === 1 ? "slot" : "slots"}
-                            </span>
-                            {countInBox > 0 && (
-                              <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-sage-dark text-[10px] font-medium text-ivory">
-                                {countInBox}
+                      return (
+                        <div
+                          key={item.id}
+                          className={`group flex flex-col justify-between rounded-2xl bg-surface border border-border p-3.5 shadow-card transition-all ${
+                            !canAdd ? "opacity-55 grayscale-[20%]" : "hover:border-sage hover:shadow-lift"
+                          } ${isShaking ? "animate-shake" : ""}`}
+                        >
+                          <div>
+                            <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-ivory border border-border/60 flex items-center justify-center p-2">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={
+                                  item.image_url ||
+                                  "/images/gift-builder/item-candle-bubble.png"
+                                }
+                                alt={item.name}
+                                className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+                              />
+                              {/* "1 slot" badge Jost 13px on ivory with --text-muted */}
+                              <span className="absolute left-1.5 top-1.5 rounded-full bg-ivory border border-border px-2.5 py-0.5 font-sans text-[13px] font-normal text-text-muted">
+                                {item.slots_used} {item.slots_used === 1 ? "slot" : "slots"}
                               </span>
-                            )}
+                              {/* quantity badge sage with white text */}
+                              {countInBox > 0 && (
+                                <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-sage font-sans text-[11px] font-semibold text-on-sage shadow-xs">
+                                  {countInBox}
+                                </span>
+                              )}
+                            </div>
+
+                            {/* Item name Jost 500 16px */}
+                            <h3 className="mt-2.5 font-sans font-medium text-[16px] text-text line-clamp-1 leading-snug">
+                              {item.name}
+                            </h3>
+                            {/* Price Jost 600 16px dark */}
+                            <div className="mt-1">
+                              <Price value={item.price} size="sm" />
+                            </div>
                           </div>
 
-                          <h4 className="mt-2.5 font-serif text-sm font-medium text-brown line-clamp-1">
-                            {item.name}
-                          </h4>
-                          <p className="text-xs text-muted font-serif">
-                            {formatINR(item.price)}
-                          </p>
+                          {/* + ADD button outline sage with sage text (hover: filled sage, white text) */}
+                          <button
+                            type="button"
+                            disabled={!canAdd}
+                            onClick={() => tryAdd(item)}
+                            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full border border-sage bg-surface py-2 font-sans text-[13px] font-medium uppercase tracking-[0.08em] text-sage transition hover:bg-sage hover:text-on-sage disabled:pointer-events-none disabled:opacity-40"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                            <span>{canAdd ? "Add" : !fits ? "No Space" : "Max"}</span>
+                          </button>
                         </div>
-
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={!canAdd}
-                          onClick={() => tryAdd(item)}
-                          className="mt-3 w-full text-xs gap-1"
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                          <span>{canAdd ? "Add" : !fits ? "No Space" : "Max"}</span>
-                        </Button>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-4 border-t border-brown/10">
+                <div className="flex items-center justify-between pt-4 border-t border-border">
                   <Button variant="ghost" onClick={() => b.setStep(0)}>
                     <ArrowLeft className="h-4 w-4 mr-1" /> Change Box
                   </Button>
@@ -504,33 +527,33 @@ export function GiftBuilder({
             {b.step === 2 && (
               <section aria-labelledby="personalise-heading" className="space-y-6">
                 <div>
-                  <h1 id="personalise-heading" className="font-serif text-3xl text-brown">
+                  <h2 id="personalise-heading" className="font-serif text-3xl text-text">
                     Step 3: Personalise Details
-                  </h1>
-                  <p className="mt-1 text-sm text-muted">
+                  </h2>
+                  <p className="mt-1 text-[15px] text-text-muted">
                     Choose silk ribbon shades, tissue padding and write an optional heartfelt note.
                   </p>
                 </div>
 
                 {/* Swatches: Ribbon Color */}
                 <div className="card-soft p-5 space-y-3">
-                  <span className="text-sm font-medium text-brown">
-                    Ribbon Colour: <span className="text-sage-dark">{b.ribbonColor}</span>
+                  <span className="font-sans text-[15px] font-medium text-text">
+                    Ribbon Colour: <span className="text-sage font-semibold">{b.ribbonColor}</span>
                   </span>
-                  <div className="flex flex-wrap gap-3">
+                  <div className="flex flex-wrap gap-2.5">
                     {RIBBON_COLORS.map((rib) => (
                       <button
                         key={rib.name}
                         type="button"
                         onClick={() => b.setRibbonColor(rib.name)}
-                        className={`group flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                        className={`group flex items-center gap-2 rounded-full border px-3 py-1.5 font-sans text-[13px] font-medium transition ${
                           b.ribbonColor === rib.name
-                            ? "border-sage-dark bg-ivory shadow-sm"
-                            : "border-brown/15 bg-cream hover:bg-beige/60"
+                            ? "border-sage bg-sage text-on-sage shadow-xs"
+                            : "border-border bg-surface text-text hover:bg-ivory"
                         }`}
                       >
                         <span
-                          className="h-3.5 w-3.5 rounded-full border border-brown/20"
+                          className="h-3.5 w-3.5 rounded-full border border-black/15"
                           style={{ backgroundColor: rib.hex }}
                         />
                         <span>{rib.name}</span>
@@ -541,23 +564,23 @@ export function GiftBuilder({
 
                 {/* Swatches: Filler / Tissue Shred */}
                 <div className="card-soft p-5 space-y-3">
-                  <span className="text-sm font-medium text-brown">
-                    Tissue &amp; Shred Padding: <span className="text-sage-dark">{b.fillerColor}</span>
+                  <span className="font-sans text-[15px] font-medium text-text">
+                    Tissue &amp; Shred Padding: <span className="text-sage font-semibold">{b.fillerColor}</span>
                   </span>
-                  <div className="flex flex-wrap gap-3">
+                  <div className="flex flex-wrap gap-2.5">
                     {FILLER_COLORS.map((fil) => (
                       <button
                         key={fil.name}
                         type="button"
                         onClick={() => b.setFillerColor(fil.name)}
-                        className={`group flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                        className={`group flex items-center gap-2 rounded-full border px-3 py-1.5 font-sans text-[13px] font-medium transition ${
                           b.fillerColor === fil.name
-                            ? "border-sage-dark bg-ivory shadow-sm"
-                            : "border-brown/15 bg-cream hover:bg-beige/60"
+                            ? "border-sage bg-sage text-on-sage shadow-xs"
+                            : "border-border bg-surface text-text hover:bg-ivory"
                         }`}
                       >
                         <span
-                          className="h-3.5 w-3.5 rounded-full border border-brown/20"
+                          className="h-3.5 w-3.5 rounded-full border border-black/15"
                           style={{ backgroundColor: fil.hex }}
                         />
                         <span>{fil.name}</span>
@@ -569,10 +592,10 @@ export function GiftBuilder({
                 {/* Handwritten Note Card */}
                 <div className="card-soft p-5 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-brown">
+                    <span className="font-sans text-[15px] font-medium text-text">
                       Handwritten Gift Note
                     </span>
-                    <span className="text-xs text-muted font-serif">
+                    <span className="eyebrow">
                       {noteCardPrice > 0 ? `+${formatINR(noteCardPrice)}` : "Free"}
                     </span>
                   </div>
@@ -584,12 +607,12 @@ export function GiftBuilder({
                     value={b.note}
                     onChange={(e) => b.setNote(e.target.value)}
                   />
-                  <div className="text-right text-[11px] text-muted">
+                  <div className="text-right font-sans text-[13px] text-text-muted [font-variant-numeric:lining-nums_tabular-nums]">
                     {b.note.length} / 140 characters
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-4 border-t border-brown/10">
+                <div className="flex items-center justify-between pt-4 border-t border-border">
                   <Button variant="ghost" onClick={() => b.setStep(1)}>
                     <ArrowLeft className="h-4 w-4 mr-1" /> Items
                   </Button>
@@ -605,53 +628,51 @@ export function GiftBuilder({
             {b.step === 3 && (
               <section aria-labelledby="summary-heading" className="space-y-6">
                 <div>
-                  <h1 id="summary-heading" className="font-serif text-3xl text-brown">
+                  <h2 id="summary-heading" className="font-serif text-3xl text-text">
                     Step 4: Review Your Custom Gift
-                  </h1>
-                  <p className="mt-1 text-sm text-muted">
+                  </h2>
+                  <p className="mt-1 text-[15px] text-text-muted">
                     Your bespoke box is assembled and ready to be packed in our studio.
                   </p>
                 </div>
 
                 <div className="card-soft p-5 space-y-4">
-                  <div className="flex items-center justify-between border-b border-brown/10 pb-3">
-                    <span className="font-serif text-lg text-brown">
+                  <div className="flex items-center justify-between border-b border-border pb-3">
+                    <span className="font-sans font-semibold text-[17px] text-text">
                       {b.box?.name} Gift Box ({b.placed.length} items)
                     </span>
-                    <span className="font-serif text-xl font-medium text-sage-dark">
-                      {formatINR(total)}
-                    </span>
+                    <Price value={total} size="lg" />
                   </div>
 
-                  <div className="space-y-2 text-sm text-brown">
+                  <div className="space-y-2 text-[15px] text-text">
                     <p>
-                      <span className="text-muted">Ribbon:</span> {b.ribbonColor} ·{" "}
-                      <span className="text-muted">Filler:</span> {b.fillerColor}
+                      <span className="text-text-muted font-normal">Ribbon:</span> {b.ribbonColor} ·{" "}
+                      <span className="text-text-muted font-normal">Filler:</span> {b.fillerColor}
                     </p>
                     {b.note && (
-                      <p className="italic bg-cream/70 p-3 rounded-xl border border-brown/10 font-serif">
+                      <p className="italic bg-ivory p-3.5 rounded-xl border border-border font-serif text-[16px] text-text">
                         &quot;{b.note}&quot;
                       </p>
                     )}
                   </div>
 
                   {/* Chosen item line items */}
-                  <div className="divide-y divide-brown/10 pt-2">
+                  <div className="divide-y divide-border pt-2">
                     {b.placed.map((p) => (
                       <div
                         key={p.uid}
-                        className="flex items-center justify-between py-2 text-xs sm:text-sm"
+                        className="flex items-center justify-between py-2 text-[14px]"
                       >
-                        <span className="font-medium text-brown">
+                        <span className="font-medium text-text">
                           {p.item.name} ({p.item.slots_used} slot)
                         </span>
-                        <span>{formatINR(p.item.price)}</span>
+                        <Price value={p.item.price} size="xs" />
                       </div>
                     ))}
                   </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-brown/10">
+                <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-border">
                   <Button
                     variant="ghost"
                     onClick={() => b.setStep(2)}
@@ -664,7 +685,7 @@ export function GiftBuilder({
                     size="lg"
                     disabled={adding || b.placed.length === 0}
                     onClick={handleAddToCart}
-                    className="flex-1 gap-2 text-base"
+                    className="flex-1 gap-2 text-[15px]"
                   >
                     <ShoppingBag className="h-5 w-5" />
                     <span>
@@ -688,16 +709,16 @@ export function GiftBuilder({
             className="card-soft sticky top-24 p-5 sm:p-6 space-y-4"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium uppercase tracking-wider text-muted">
+              <span className="eyebrow">
                 Live Box Preview
               </span>
-              <span className="text-xs text-muted">
+              <span className="font-sans text-[13px] text-text-muted [font-variant-numeric:lining-nums_tabular-nums]">
                 {b.box?.name || "Box"} · {used}/{capacity} Slots
               </span>
             </div>
 
             {/* Open Box Container */}
-            <div className="relative aspect-square w-full overflow-hidden rounded-3xl bg-[#FAF6F0] p-4 sm:p-6 shadow-inner border border-brown/15">
+            <div className="relative aspect-square w-full overflow-hidden rounded-3xl bg-ivory p-4 sm:p-6 shadow-inner border border-border">
               {/* Box Top-View Background */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -717,12 +738,12 @@ export function GiftBuilder({
                 className="absolute -right-16 top-6 h-8 w-48 rotate-45 transition-colors duration-500 shadow-sm pointer-events-none flex items-center justify-center"
                 style={{ backgroundColor: hexOf(RIBBON_COLORS, b.ribbonColor) }}
               >
-                <span className="text-[10px] uppercase font-bold tracking-widest text-ivory/80">
+                <span className="text-[10px] uppercase font-bold tracking-widest text-on-sage">
                   Ivory
                 </span>
               </div>
 
-              {/* Items Placed Inside the Box (Neat 2D Grid with Framer Motion) */}
+              {/* Items Placed Inside the Box */}
               <div className="relative z-10 grid h-full w-full grid-cols-3 sm:grid-cols-4 gap-2.5 p-4 items-center justify-center overflow-hidden">
                 <AnimatePresence>
                   {b.placed.map((p) => (
@@ -732,7 +753,7 @@ export function GiftBuilder({
                       animate={{ scale: 1, opacity: 1, y: 0 }}
                       exit={{ scale: 0, opacity: 0 }}
                       transition={{ type: "spring", stiffness: 380, damping: 25 }}
-                      className={`relative aspect-square rounded-2xl bg-white/40 p-1.5 shadow-sm backdrop-blur-[2px] border border-white/50 group flex items-center justify-center ${
+                      className={`relative aspect-square rounded-2xl bg-surface/80 p-1.5 shadow-sm backdrop-blur-[2px] border border-border group flex items-center justify-center ${
                         p.item.slots_used > 1 ? "col-span-2 aspect-[2/1]" : ""
                       }`}
                     >
@@ -750,7 +771,7 @@ export function GiftBuilder({
                       <button
                         type="button"
                         onClick={() => b.removeItem(p.uid)}
-                        className="absolute -top-1.5 -right-1.5 grid h-5 w-5 place-items-center rounded-full bg-rose-500 text-white opacity-0 group-hover:opacity-100 transition-opacity shadow"
+                        className="absolute -top-1.5 -right-1.5 grid h-5 w-5 place-items-center rounded-full bg-terracotta text-white opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
                         aria-label={`Remove ${p.item.name}`}
                       >
                         <X className="h-3 w-3" />
@@ -760,10 +781,10 @@ export function GiftBuilder({
                 </AnimatePresence>
 
                 {b.placed.length === 0 && (
-                  <div className="col-span-full flex flex-col items-center justify-center text-center p-6 text-muted">
-                    <Sparkles className="h-6 w-6 text-sage-dark/40 mb-2" />
-                    <p className="font-serif text-lg text-brown/70">Your box is open</p>
-                    <p className="text-xs text-muted">
+                  <div className="col-span-full flex flex-col items-center justify-center text-center p-6 text-text-muted">
+                    <Sparkles className="h-6 w-6 text-sage/50 mb-2" />
+                    <p className="font-serif text-lg text-text">Your box is open</p>
+                    <p className="text-[13px] text-text-muted">
                       Add handcrafted items to see them placed inside.
                     </p>
                   </div>
@@ -775,12 +796,12 @@ export function GiftBuilder({
                 <motion.div
                   initial={{ y: 20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
-                  className="absolute bottom-4 left-4 right-4 z-20 rounded-xl bg-ivory/95 p-3.5 shadow-soft border border-brown/20 backdrop-blur-sm text-center"
+                  className="absolute bottom-4 left-4 right-4 z-20 rounded-xl bg-surface/95 p-3.5 shadow-card border border-border backdrop-blur-sm text-center"
                 >
-                  <p className="text-[10px] uppercase tracking-wider text-sage-dark font-medium">
+                  <p className="eyebrow text-sage font-semibold">
                     Handwritten Card
                   </p>
-                  <p className="font-script text-xl text-brown mt-0.5 leading-snug line-clamp-2">
+                  <p className="font-script text-xl text-text mt-0.5 leading-snug line-clamp-2">
                     &quot;{b.note}&quot;
                   </p>
                 </motion.div>
@@ -788,12 +809,12 @@ export function GiftBuilder({
             </div>
 
             {/* Quick Helper below preview */}
-            <div className="text-xs text-muted flex items-center justify-between">
+            <div className="text-[13px] text-text-muted flex items-center justify-between">
               <span>Hover over any item inside to remove it</span>
               <button
                 type="button"
                 onClick={() => b.reset()}
-                className="text-muted hover:text-brown underline"
+                className="text-text-muted hover:text-text underline"
               >
                 Reset box
               </button>

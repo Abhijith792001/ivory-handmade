@@ -1,4 +1,5 @@
 import { Hero } from "@/components/home/hero";
+import { LoveNotes } from "@/components/home/love-notes";
 import {
   Bestsellers,
   BrandStrip,
@@ -19,6 +20,7 @@ export default async function HomePage() {
   return (
     <>
       <Hero />
+      <LoveNotes />
       <CategoryCircles categories={categories} />
       <Bestsellers products={best} categories={categories} />
       <FeatureBanners />

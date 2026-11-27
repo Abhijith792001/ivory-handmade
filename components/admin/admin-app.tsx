@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -17,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { BrandLogo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
+import { listOrders } from "@/lib/local-db";
 import { DashboardTab } from "./dashboard-tab";
 import { OrdersTab } from "./orders-tab";
 import { ExpensesTab } from "./expenses-tab";
@@ -36,11 +38,23 @@ const TABS = [
 type TabKey = (typeof TABS)[number]["key"];
 
 export function AdminApp() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialTab = (searchParams.get("tab") as TabKey) || "dashboard";
+
   const [unlocked, setUnlocked] = useState<boolean | null>(null);
-  const [activeTab, setActiveTab] = useState<TabKey>("dashboard");
+  const [activeTab, setActiveTab] = useState<TabKey>(initialTab);
   const [pinInput, setPinInput] = useState("");
   const [pinError, setPinError] = useState(false);
   const [selectedOrderIdForDetail, setSelectedOrderIdForDetail] = useState<string | null>(null);
+
+  // Sync tab with searchParams if it changes
+  useEffect(() => {
+    const tabParam = searchParams.get("tab") as TabKey | null;
+    if (tabParam && tabParam !== "orders") {
+      setActiveTab(tabParam);
+    }
+  }, [searchParams]);
 
   // Check sessionStorage on mount
   useEffect(() => {
@@ -75,8 +89,12 @@ export function AdminApp() {
   };
 
   const handleSelectOrderFromDashboard = (orderId: string) => {
-    setSelectedOrderIdForDetail(orderId);
-    setActiveTab("orders");
+    const found = listOrders().find((o) => o.id === orderId || o.order_code === orderId);
+    if (found) {
+      router.push(`/admin/orders/${found.order_code}#expenses`);
+    } else {
+      router.push(`/admin/orders`);
+    }
   };
 
   if (unlocked === null) {
@@ -90,17 +108,17 @@ export function AdminApp() {
   // PIN Lock Screen
   if (!unlocked) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-cream/70 p-4">
-        <div className="card-soft w-full max-w-sm p-8 text-center shadow-soft">
+      <div className="flex min-h-screen items-center justify-center bg-ivory p-4">
+        <div className="card-soft w-full max-w-sm p-8 text-center">
           <BrandLogo className="mx-auto h-auto w-36" sizes="144px" />
-          <h1 className="mt-6 font-serif text-2xl text-brown">Studio Admin Lock</h1>
-          <p className="mt-2 text-xs text-muted">
+          <h1 className="mt-6 font-serif text-2xl text-text">Studio Admin Lock</h1>
+          <p className="mt-2 text-xs text-text-muted">
             Enter your 4-digit security PIN to unlock the local dashboard.
           </p>
 
           <form onSubmit={handleUnlock} className="mt-6 space-y-4">
             <div className="relative">
-              <KeyRound className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+              <KeyRound className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
               <Input
                 type="password"
                 inputMode="numeric"
@@ -112,7 +130,7 @@ export function AdminApp() {
                   setPinInput(e.target.value);
                   setPinError(false);
                 }}
-                className={`pl-10 text-center tracking-widest text-lg font-mono ${
+                className={`pl-10 text-center tracking-widest text-lg font-mono text-text bg-surface border-border ${
                   pinError ? "border-destructive focus:border-destructive" : ""
                 }`}
               />
@@ -129,8 +147,8 @@ export function AdminApp() {
             </Button>
           </form>
 
-          <div className="mt-8 border-t border-brown/10 pt-4">
-            <Link href="/" className="text-xs text-muted hover:text-brown underline">
+          <div className="mt-8 border-t border-border pt-4">
+            <Link href="/" className="text-xs text-text-muted hover:text-text underline">
               Return to Website
             </Link>
           </div>
@@ -141,14 +159,14 @@ export function AdminApp() {
 
   // Unlocked Dashboard with 5 Tabs
   return (
-    <div className="min-h-screen bg-ivory lg:grid lg:grid-cols-[250px_1fr]">
+    <div className="min-h-screen bg-surface lg:grid lg:grid-cols-[250px_1fr]">
       {/* Sidebar Navigation */}
-      <aside className="paper border-b border-brown/10 p-4 lg:sticky lg:top-0 lg:h-screen lg:flex lg:flex-col lg:border-b-0 lg:border-r lg:p-6">
+      <aside className="bg-ivory border-b border-border p-4 lg:sticky lg:top-0 lg:h-screen lg:flex lg:flex-col lg:border-b-0 lg:border-r lg:p-6">
         <div className="flex items-center justify-between lg:block">
           <Link href="/" aria-label="View site">
             <BrandLogo className="h-10 w-auto lg:h-12" sizes="65px" />
           </Link>
-          <div className="flex items-center gap-1.5 mt-2 text-xs text-sage-dark font-medium">
+          <div className="flex items-center gap-1.5 mt-2 text-xs text-sage font-medium">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>Studio Admin</span>
           </div>
@@ -162,21 +180,38 @@ export function AdminApp() {
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.key;
+            if (tab.key === "orders") {
+              return (
+                <Link
+                  key={tab.key}
+                  href="/admin/orders"
+                  className={cn(
+                    "flex shrink-0 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition",
+                    isActive
+                      ? "bg-sage text-on-sage shadow-card font-semibold"
+                      : "text-text hover:bg-ivory-deep"
+                  )}
+                >
+                  <Icon className={cn("h-4 w-4", isActive ? "text-on-sage" : "text-sage")} />
+                  <span>{tab.label}</span>
+                </Link>
+              );
+            }
             return (
               <button
                 key={tab.key}
                 onClick={() => {
                   setActiveTab(tab.key);
-                  if (tab.key !== "orders") setSelectedOrderIdForDetail(null);
+                  setSelectedOrderIdForDetail(null);
                 }}
                 className={cn(
                   "flex shrink-0 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition",
                   isActive
-                    ? "bg-sage-dark text-ivory shadow-soft"
-                    : "text-brown hover:bg-cream"
+                    ? "bg-sage text-on-sage shadow-card font-semibold"
+                    : "text-text hover:bg-ivory-deep"
                 )}
               >
-                <Icon className={cn("h-4 w-4", isActive ? "text-ivory" : "text-sage-dark")} />
+                <Icon className={cn("h-4 w-4", isActive ? "text-on-sage" : "text-sage")} />
                 <span>{tab.label}</span>
               </button>
             );
@@ -184,14 +219,14 @@ export function AdminApp() {
         </nav>
 
         {/* Local Mode Footer Note & Lock */}
-        <div className="mt-auto hidden border-t border-brown/10 pt-4 lg:block space-y-3">
-          <p className="text-[12px] leading-relaxed text-muted">
+        <div className="mt-auto hidden border-t border-border pt-4 lg:block space-y-3">
+          <p className="text-[12px] leading-relaxed text-text-muted">
             Local mode: data is saved only in this browser.
           </p>
 
           <button
             onClick={handleLock}
-            className="flex items-center gap-2 text-xs font-medium text-brown hover:text-destructive transition"
+            className="flex items-center gap-2 text-xs font-medium text-text hover:text-destructive transition"
           >
             <Lock className="h-3.5 w-3.5" />
             <span>Lock dashboard</span>
@@ -212,11 +247,11 @@ export function AdminApp() {
         {activeTab === "settings" && <SettingsTab />}
 
         {/* Mobile Footer Note */}
-        <div className="mt-12 text-center text-xs text-muted border-t border-brown/10 pt-6 lg:hidden">
+        <div className="mt-12 text-center text-xs text-text-muted border-t border-border pt-6 lg:hidden">
           <p>Local mode: data is saved only in this browser.</p>
           <button
             onClick={handleLock}
-            className="mt-2 inline-flex items-center gap-1.5 text-xs text-brown underline"
+            className="mt-2 inline-flex items-center gap-1.5 text-xs text-text underline"
           >
             <Lock className="h-3.5 w-3.5" /> Lock dashboard
           </button>

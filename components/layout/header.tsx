@@ -31,23 +31,35 @@ export function Header() {
   if (pathname.startsWith("/admin")) return null;
 
   return (
-    <header className={cn("sticky top-0 z-40 transition-[background-color,box-shadow] duration-500", scrolled ? "bg-ivory/95 shadow-[0_1px_0_rgba(107,58,30,0.1)] backdrop-blur-md" : "bg-ivory/80 backdrop-blur-sm")}>
+    <header
+      className={cn(
+        "sticky top-0 z-40 border-b border-border transition-[background-color,box-shadow] duration-300",
+        scrolled ? "bg-ivory/95 shadow-sm backdrop-blur-md" : "bg-ivory/90 backdrop-blur-sm"
+      )}
+    >
       <div className="container flex h-16 items-center justify-between sm:h-20">
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-          <SheetTrigger className="-ml-2 rounded-full p-2 text-brown lg:hidden" aria-label="Open menu">
+          <SheetTrigger className="-ml-2 rounded-full p-2 text-text lg:hidden hover:bg-ivory-deep" aria-label="Open menu">
             <Menu className="h-6 w-6" />
           </SheetTrigger>
-          <SheetContent side="left" title="Menu">
+          <SheetContent side="left" title="Menu" className="bg-surface border-r border-border">
             <nav className="flex flex-col gap-1 px-6 py-6" aria-label="Mobile">
               {[{ href: "/", label: "Home" }, ...navLinks, { href: "/faq", label: "FAQ" }, { href: "/contact", label: "Contact" }].map((l) => (
-                <Link key={l.href} href={l.href} className={cn("rounded-xl px-3 py-3 font-serif text-2xl text-brown transition hover:bg-ivory", pathname === l.href && "text-sage-dark")}>
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className={cn(
+                    "rounded-xl px-3 py-3 font-serif text-2xl text-text transition hover:bg-ivory",
+                    pathname === l.href && "text-sage font-semibold"
+                  )}
+                >
                   {l.label}
                 </Link>
               ))}
             </nav>
             <div className="mt-auto px-6 pb-10 text-center">
-              <Sprig className="mx-auto h-24 w-14 opacity-60" />
-              <p className="mt-2 font-script text-3xl text-brown">Handmade with love</p>
+              <Sprig className="mx-auto h-24 w-14 opacity-40 text-border" />
+              <p className="mt-2 font-script text-3xl text-text">Handmade with love</p>
               <HeartDivider className="mt-3" />
             </div>
           </SheetContent>
@@ -63,8 +75,8 @@ export function Header() {
               key={l.href}
               href={l.href}
               className={cn(
-                "relative font-sans text-[13px] font-medium uppercase tracking-[0.18em] text-[#5A3019] transition hover:text-brown after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-0 after:bg-sage-dark after:transition-all after:duration-500 hover:after:w-full",
-                pathname.startsWith(l.href) && "text-brown after:w-full"
+                "relative font-sans text-[13px] font-medium uppercase tracking-[0.1em] text-text-muted transition hover:text-text after:absolute after:-bottom-1.5 after:left-0 after:h-[2px] after:w-0 after:bg-sage after:transition-all after:duration-300 hover:after:w-full",
+                pathname.startsWith(l.href) && "text-text font-semibold after:w-full"
               )}
             >
               {l.label}
@@ -72,10 +84,16 @@ export function Header() {
           ))}
         </nav>
 
-        <button onClick={openCart} className="relative -mr-2 rounded-full p-2 text-brown transition hover:bg-cream" aria-label={`Open bag, ${count} items`}>
-          <ShoppingBag className="h-6 w-6" strokeWidth={1.6} />
+        <button
+          onClick={openCart}
+          className="relative -mr-2 rounded-full p-2 text-text transition hover:bg-ivory-deep"
+          aria-label={`Open bag, ${count} items`}
+        >
+          <ShoppingBag className="h-6 w-6" strokeWidth={1.75} />
           {count > 0 && (
-            <span className="absolute -right-1.5 -top-1.5 grid h-[22px] min-w-[22px] place-items-center rounded-full bg-sage-dark px-1 text-[13px] font-medium leading-none text-ivory">{count}</span>
+            <span className="absolute -right-1.5 -top-1.5 grid h-[22px] min-w-[22px] place-items-center rounded-full bg-sage px-1 font-sans text-[12px] font-semibold leading-none text-on-sage shadow-xs [font-variant-numeric:lining-nums_tabular-nums]">
+              {count}
+            </span>
           )}
         </button>
       </div>

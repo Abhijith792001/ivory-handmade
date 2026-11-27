@@ -1,90 +1,195 @@
 "use client";
+
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  ArrowRight,
+  Sparkles,
+  Truck,
+  PenTool,
+  Heart,
+  PackageCheck,
+  MessageCircle,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { BrandLogo } from "@/components/brand/logo";
 import { FlowerSprig, Sprig } from "@/components/brand/botanical";
 import { SmartImage } from "@/components/ui/smart-image";
+import { heroTrustItems, heroCollageImages, siteConfig } from "@/lib/config";
+import { waLink } from "@/lib/whatsapp";
 
-const ease = [0.22, 1, 0.36, 1] as const;
-
-// Explicit grid placement (5 columns × 6 rows) so each photo always lands in its spot.
-const heroImages = [
-  {
-    src: "/images/hero-gift-box.jpg",
-    alt: "Ivory handmade gift box tied with jute twine",
-    cell: "col-start-1 col-span-3 row-start-1 row-span-4",
-    sizes: "(max-width: 1024px) 58vw, 30vw",
-    priority: true,
-  },
-  {
-    src: "/images/hero-photo-frame.jpg",
-    alt: "Handmade wooden photo frame by Ivory",
-    cell: "col-start-4 col-span-2 row-start-1 row-span-3",
-    sizes: "(max-width: 1024px) 38vw, 20vw",
-  },
-  {
-    src: "/images/hero-hamper.jpg",
-    alt: "Ivory gift hamper with candle, chocolates and earrings",
-    cell: "col-start-1 col-span-3 row-start-5 row-span-2",
-    sizes: "(max-width: 1024px) 58vw, 30vw",
-  },
-  {
-    src: "/images/hero-bouquet.jpg",
-    alt: "Ivory flower bouquet wrapped in ivory paper",
-    cell: "col-start-4 col-span-2 row-start-4 row-span-3",
-    sizes: "(max-width: 1024px) 38vw, 20vw",
-  },
-];
+const iconMap = {
+  Sparkles,
+  Truck,
+  PenTool,
+  Heart,
+  PackageCheck,
+};
 
 export function Hero() {
+  const shouldReduceMotion = useReducedMotion();
+
+  // Subtle 200-300ms motion
+  const anim = (delay = 0) => ({
+    initial: shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 },
+    animate: { opacity: 1, y: 0 },
+    transition: shouldReduceMotion
+      ? { duration: 0 }
+      : { duration: 0.28, delay, ease: [0.22, 1, 0.36, 1] },
+  });
+
   return (
-    <section className="relative overflow-hidden">
-      <SmartImage src="/images/hero-bg.webp" alt="" fill priority className="object-cover opacity-60" sizes="100vw" />
-      <div className="absolute inset-0 bg-gradient-to-b from-ivory/40 via-ivory/50 to-ivory" />
+    <section className="relative overflow-hidden bg-surface">
+      <SmartImage
+        src="/images/hero-bg.webp"
+        alt=""
+        fill
+        priority
+        className="object-cover opacity-50"
+        sizes="100vw"
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-surface/85 via-ivory/50 to-surface" />
 
-      <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1.6, delay: 0.3, ease }} className="pointer-events-none absolute -left-8 bottom-0 hidden md:block">
-        <Sprig className="h-80 w-48 -rotate-12 opacity-50" />
-      </motion.div>
-      <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1.6, delay: 0.5, ease }} className="pointer-events-none absolute -right-6 top-6 hidden md:block">
-        <FlowerSprig className="h-72 w-44 rotate-[20deg] opacity-40" />
-      </motion.div>
+      {/* Decorative botanical sprigs on desktop */}
+      <div className="pointer-events-none absolute -left-8 bottom-0 hidden md:block">
+        <Sprig className="h-80 w-48 -rotate-12 opacity-25 text-border" />
+      </div>
+      <div className="pointer-events-none absolute -right-6 top-6 hidden md:block">
+        <FlowerSprig className="h-72 w-44 rotate-[20deg] opacity-25 text-border" />
+      </div>
 
-      <div className="container relative grid items-center gap-12 pb-20 pt-10 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:pb-28 lg:pt-20">
-        <div className="flex flex-col items-center text-center">
-          {/* Width-based sizing + intrinsic dimensions reserve the space up front: no layout shift. */}
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease }} className="w-[240px] sm:w-[320px] lg:w-[380px] xl:w-[420px]">
-            <BrandLogo priority className="h-auto w-full" sizes="(max-width: 640px) 240px, (max-width: 1024px) 320px, 420px" />
-          </motion.div>
-          <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.25, ease }} className="mt-8 max-w-md text-balance text-[18px] leading-[1.7] text-ink">
+      <div className="container relative grid items-center gap-10 pb-16 pt-8 sm:pb-20 sm:pt-12 lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:pb-24 lg:pt-16">
+        {/* Left Column (Desktop) / Top Section (Mobile) */}
+        <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+          {/* Eyebrow */}
+          <motion.p
+            {...anim(0)}
+            className="font-sans text-[13px] font-medium uppercase tracking-[0.14em] text-sage"
+          >
+            HANDMADE IN KERALA
+          </motion.p>
+
+          {/* Real Headline */}
+          <motion.h1
+            {...anim(0.06)}
+            className="mt-2 font-serif text-[36px] sm:text-[44px] md:text-[50px] lg:text-[56px] xl:text-[62px] font-semibold text-text leading-[1.12] tracking-tight text-balance max-w-xl"
+          >
+            Handmade gifts for the people you love
+          </motion.h1>
+
+          {/* Description */}
+          <motion.p
+            {...anim(0.12)}
+            className="mt-3.5 max-w-lg font-sans text-[16px] sm:text-[18px] leading-[1.6] text-text-muted"
+          >
             Photo frames, gift boxes, hampers and bouquets, each one made by hand in Kerala for the people you love.
           </motion.p>
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.4, ease }} className="mt-9 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <Button asChild size="lg">
+
+          {/* CTA Buttons */}
+          <motion.div
+            {...anim(0.18)}
+            className="mt-6 flex w-full flex-col gap-3 sm:w-auto sm:flex-row items-center"
+          >
+            <Button asChild size="lg" className="w-full sm:w-auto shadow-card">
               <Link href="/build-a-gift">
-                Build your gift <ArrowRight />
+                Build your gift <ArrowRight className="ml-1 h-4 w-4" />
               </Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="bg-ivory/70">
+            <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
               <Link href="/custom-frame">Frame your memory</Link>
             </Button>
           </motion.div>
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2, delay: 0.7 }} className="mt-8 font-script text-[28px] leading-snug text-brown sm:text-[32px]">
+
+          {/* WhatsApp Text Link */}
+          <motion.div {...anim(0.22)} className="mt-3">
+            <a
+              href={waLink("Hello Ivory ♡ I'd like to ask about custom gifts & photo frames.")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-text-muted hover:text-sage transition underline underline-offset-4"
+            >
+              <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
+              <span>or order on WhatsApp →</span>
+            </a>
+          </motion.div>
+
+          {/* Trust Row */}
+          <motion.div
+            {...anim(0.26)}
+            className="mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 border-t border-border/80 pt-4 text-xs sm:text-sm text-text-muted font-sans"
+          >
+            {heroTrustItems.map((item, i) => {
+              const Icon = iconMap[item.iconName] || Sparkles;
+              return (
+                <div key={i} className="flex items-center gap-1.5">
+                  <Icon className="h-3.5 w-3.5 text-sage shrink-0" />
+                  <span>{item.text}</span>
+                </div>
+              );
+            })}
+          </motion.div>
+
+          {/* Script Tagline - subtle, smaller, lighter */}
+          <motion.p
+            {...anim(0.3)}
+            className="mt-3.5 font-script text-[20px] sm:text-[22px] text-text-muted/75 tracking-wide"
+          >
             Natural · Handmade · Thoughtful · Timeless
           </motion.p>
         </div>
 
-        <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.4, delay: 0.2, ease }} className="relative mx-auto w-full max-w-md lg:max-w-none">
-          <div className="grid grid-cols-5 grid-rows-6 gap-3 sm:gap-4" style={{ aspectRatio: "1 / 1.05" }}>
-            {heroImages.map((img) => (
-              <div key={img.src} className={`relative overflow-hidden rounded-[2rem] bg-cream ${img.priority ? "shadow-lift" : "shadow-soft"} ${img.cell}`}>
-                <SmartImage src={img.src} alt={img.alt} fill priority={img.priority} sizes={img.sizes} className="object-cover" />
+        {/* Right Column / Mobile Collage (Desktop: 4-image collage, Mobile: 2-image collage) */}
+        <motion.div
+          {...anim(0.15)}
+          className="relative mx-auto w-full max-w-md lg:max-w-none"
+        >
+          {/* Desktop 4-image grid */}
+          <div
+            className="hidden lg:grid grid-cols-5 grid-rows-6 gap-3 sm:gap-4"
+            style={{ aspectRatio: "1 / 1.05" }}
+          >
+            {heroCollageImages.map((img) => (
+              <div
+                key={img.src}
+                className={`relative overflow-hidden rounded-[2rem] bg-ivory border border-border ${
+                  img.priority ? "shadow-lift" : "shadow-card"
+                } ${img.cellDesktop}`}
+              >
+                <SmartImage
+                  src={img.src}
+                  alt={img.alt}
+                  fill
+                  priority={img.priority}
+                  sizes={img.sizes}
+                  className="object-cover"
+                />
               </div>
             ))}
           </div>
-          <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-ivory px-5 py-2.5 shadow-soft ring-1 ring-brown/10 sm:left-6 sm:translate-x-0">
-            <p className="whitespace-nowrap font-sans text-[13px] font-medium uppercase tracking-[0.18em] text-ink">♡ Made to order in Kerala</p>
+
+          {/* Mobile 2-image collage (fits nicely in screen, no horizontal scroll) */}
+          <div className="grid grid-cols-2 gap-3 lg:hidden aspect-[16/9] sm:aspect-[2/1] w-full">
+            {heroCollageImages.slice(0, 2).map((img, i) => (
+              <div
+                key={img.src}
+                className="relative overflow-hidden rounded-2xl bg-ivory border border-border shadow-card"
+              >
+                <SmartImage
+                  src={img.src}
+                  alt={img.alt}
+                  fill
+                  priority={i === 0}
+                  sizes="50vw"
+                  className="object-cover"
+                />
+              </div>
+            ))}
+          </div>
+
+          {/* "Made to order in Kerala" pill */}
+          <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-surface border border-border px-4 py-2 shadow-card sm:left-6 sm:translate-x-0">
+            <p className="whitespace-nowrap font-sans text-[12px] font-medium uppercase tracking-[0.12em] text-text">
+              ♡ Made to order in Kerala
+            </p>
           </div>
         </motion.div>
       </div>

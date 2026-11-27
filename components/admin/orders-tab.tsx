@@ -38,11 +38,11 @@ import type { Order, CartItem, OrderStatus, PaymentStatus } from "@/types";
 import type { Expense, ExpenseCategory, DesignReference } from "@/types/references";
 
 const STATUS_COLORS: Record<string, string> = {
-  new: "bg-amber-100 text-amber-800 border-amber-200",
-  making: "bg-sage-50 text-sage-dark border-sage-200",
-  out_for_delivery: "bg-blue-50 text-blue-700 border-blue-200",
-  delivered: "bg-emerald-50 text-emerald-800 border-emerald-200",
-  cancelled: "bg-rose-50 text-rose-800 border-rose-200",
+  new: "bg-amber-100 text-amber-900 border-amber-300",
+  making: "bg-sage-soft text-sage border-sage/30",
+  out_for_delivery: "bg-blue-50 text-blue-900 border-blue-200",
+  delivered: "bg-emerald-50 text-emerald-900 border-emerald-300",
+  cancelled: "bg-rose-50 text-terracotta border-terracotta/30",
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -198,8 +198,8 @@ export function OrdersTab({ initialSelectedOrderId }: OrdersTabProps) {
       {/* Top action bar */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-serif text-3xl text-brown">Orders Management</h1>
-          <p className="mt-1 text-sm text-muted">
+          <h1 className="font-serif text-3xl text-text">Orders Management</h1>
+          <p className="mt-1 text-sm text-text-muted">
             Track website, WhatsApp and manual orders and monitor job expenses.
           </p>
         </div>
@@ -216,7 +216,7 @@ export function OrdersTab({ initialSelectedOrderId }: OrdersTabProps) {
       </div>
 
       {feedbackMsg && (
-        <div className="rounded-xl bg-sage-50 border border-sage-dark/30 p-3 text-sm text-sage-dark animate-in fade-in">
+        <div className="rounded-xl bg-sage-soft border border-sage/30 p-3 text-sm text-sage font-medium animate-in fade-in">
           {feedbackMsg}
         </div>
       )}
@@ -224,7 +224,7 @@ export function OrdersTab({ initialSelectedOrderId }: OrdersTabProps) {
       {/* Filter and Search Bar */}
       <div className="card-soft flex flex-wrap items-center gap-3 p-4">
         <div className="relative min-w-[200px] flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
           <Input
             type="search"
             placeholder="Search by customer, phone or #IV..."
@@ -237,7 +237,7 @@ export function OrdersTab({ initialSelectedOrderId }: OrdersTabProps) {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-xl border border-brown/20 bg-ivory px-3 py-2 text-sm text-brown focus:border-sage-dark focus:outline-none"
+          className="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text focus:border-sage focus:outline-none"
           aria-label="Filter by order status"
         >
           <option value="all">All Statuses</option>
@@ -251,7 +251,7 @@ export function OrdersTab({ initialSelectedOrderId }: OrdersTabProps) {
         <select
           value={sourceFilter}
           onChange={(e) => setSourceFilter(e.target.value)}
-          className="rounded-xl border border-brown/20 bg-ivory px-3 py-2 text-sm text-brown focus:border-sage-dark focus:outline-none"
+          className="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text focus:border-sage focus:outline-none"
           aria-label="Filter by source"
         >
           <option value="all">All Sources</option>
@@ -265,7 +265,7 @@ export function OrdersTab({ initialSelectedOrderId }: OrdersTabProps) {
         <select
           value={monthFilter}
           onChange={(e) => setMonthFilter(e.target.value)}
-          className="rounded-xl border border-brown/20 bg-ivory px-3 py-2 text-sm text-brown focus:border-sage-dark focus:outline-none"
+          className="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text focus:border-sage focus:outline-none"
           aria-label="Filter by month"
         >
           <option value="all">All Months</option>
@@ -284,7 +284,7 @@ export function OrdersTab({ initialSelectedOrderId }: OrdersTabProps) {
               setMonthFilter("all");
               setSearch("");
             }}
-            className="text-xs text-muted underline hover:text-brown"
+            className="text-xs text-text-muted underline hover:text-text font-medium"
           >
             Reset
           </button>
@@ -295,8 +295,8 @@ export function OrdersTab({ initialSelectedOrderId }: OrdersTabProps) {
       <div className="space-y-4">
         {filteredOrders.length === 0 ? (
           <div className="card-soft py-16 text-center">
-            <p className="font-serif text-xl text-brown">No orders match your filters</p>
-            <p className="mt-1 text-sm text-muted">Try clearing the search or filter criteria.</p>
+            <p className="font-serif text-xl text-text">No orders match your filters</p>
+            <p className="mt-1 text-sm text-text-muted">Try clearing the search or filter criteria.</p>
           </div>
         ) : (
           filteredOrders.map((order) => {
@@ -316,7 +316,7 @@ export function OrdersTab({ initialSelectedOrderId }: OrdersTabProps) {
                   <div className="flex items-start gap-4">
                     <button
                       onClick={() => setExpandedOrderId(isExpanded ? null : order.id)}
-                      className="mt-1 grid h-8 w-8 place-items-center rounded-full bg-cream text-brown hover:bg-beige/60"
+                      className="mt-1 grid h-8 w-8 place-items-center rounded-full bg-ivory text-text hover:bg-ivory-deep border border-border"
                       aria-label={isExpanded ? "Collapse" : "Expand"}
                     >
                       {isExpanded ? (
@@ -328,45 +328,45 @@ export function OrdersTab({ initialSelectedOrderId }: OrdersTabProps) {
 
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-serif text-lg font-medium text-brown">
+                        <span className="font-sans text-lg font-semibold text-text tabular-nums">
                           #{order.order_code}
                         </span>
                         {order.is_sample && (
-                          <span className="rounded-full bg-cream px-2 py-0.5 text-[11px] font-medium text-muted border border-brown/15">
+                          <span className="rounded-full bg-ivory px-2 py-0.5 text-[11px] font-medium text-text-muted border border-border">
                             Sample
                           </span>
                         )}
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-xs font-medium border ${
-                            STATUS_COLORS[order.order_status] || "bg-cream text-brown"
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold border ${
+                            STATUS_COLORS[order.order_status] || "bg-ivory text-text border-border"
                           }`}
                         >
                           {STATUS_LABELS[order.order_status] || order.order_status}
                         </span>
-                        <span className="rounded-full bg-ivory px-2 py-0.5 text-xs text-muted border border-brown/15">
+                        <span className="rounded-full bg-ivory px-2 py-0.5 text-xs font-medium text-text-muted border border-border">
                           {order.source || "Website"}
                         </span>
                       </div>
 
-                      <p className="mt-1 text-sm text-brown">
+                      <p className="mt-1 text-sm text-text font-medium">
                         {order.customer_name} ·{" "}
-                        <span className="text-muted">{order.customer_phone}</span>
+                        <span className="text-text-muted font-normal">{order.customer_phone}</span>
                       </p>
 
-                      <p className="text-xs text-muted">
+                      <p className="text-xs text-text-muted">
                         Delivery {formatDate(order.delivery_date)} · {order.time_slot}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-4 border-t border-brown/10 pt-3 sm:border-t-0 sm:pt-0 sm:text-right">
+                  <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-3 sm:border-t-0 sm:pt-0 sm:text-right">
                     <div>
-                      <p className="font-serif text-xl font-medium text-brown">
+                      <p className="font-sans text-xl font-semibold text-text tabular-nums">
                         {formatINR(order.total)}
                       </p>
                       <p
-                        className={`text-xs font-medium ${
-                          profit >= 0 ? "text-sage-dark" : "text-destructive"
+                        className={`text-xs font-semibold tabular-nums ${
+                          profit >= 0 ? "text-sage" : "text-terracotta"
                         }`}
                       >
                         Profit {formatINR(profit)} ({margin.toFixed(0)}%)
@@ -381,7 +381,7 @@ export function OrdersTab({ initialSelectedOrderId }: OrdersTabProps) {
                         )}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="grid h-9 w-9 place-items-center rounded-xl bg-sage-50 text-sage-dark hover:bg-sage-dark hover:text-ivory transition"
+                        className="grid h-9 w-9 place-items-center rounded-xl bg-sage-soft text-sage hover:bg-sage hover:text-on-sage transition"
                         title="Message on WhatsApp"
                       >
                         <MessageCircle className="h-4 w-4" />
@@ -392,7 +392,7 @@ export function OrdersTab({ initialSelectedOrderId }: OrdersTabProps) {
                           setEditingOrder(order);
                           setOrderModalOpen(true);
                         }}
-                        className="grid h-9 w-9 place-items-center rounded-xl bg-cream text-brown hover:bg-beige/60 transition"
+                        className="grid h-9 w-9 place-items-center rounded-xl bg-ivory text-text hover:bg-ivory-deep border border-border transition"
                         title="Edit order"
                       >
                         <Edit2 className="h-4 w-4" />
@@ -400,7 +400,7 @@ export function OrdersTab({ initialSelectedOrderId }: OrdersTabProps) {
 
                       <button
                         onClick={() => handleDeleteOrder(order.id, order.order_code)}
-                        className="grid h-9 w-9 place-items-center rounded-xl bg-cream text-destructive hover:bg-rose-100 transition"
+                        className="grid h-9 w-9 place-items-center rounded-xl bg-ivory text-destructive hover:bg-rose-50 border border-border transition"
                         title="Delete order"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -411,50 +411,50 @@ export function OrdersTab({ initialSelectedOrderId }: OrdersTabProps) {
 
                 {/* Expanded Details Section */}
                 {isExpanded && (
-                  <div className="border-t border-brown/10 bg-ivory/50 p-4 sm:p-6 space-y-6">
+                  <div className="border-t border-border bg-ivory p-4 sm:p-6 space-y-6">
                     {/* Customer Info & Status Switcher */}
                     <div className="grid gap-4 sm:grid-cols-3">
                       <div>
-                        <span className="text-[11px] font-medium uppercase tracking-wider text-muted">
+                        <span className="text-[11px] font-medium uppercase tracking-wider text-text-muted">
                           Delivery Address
                         </span>
-                        <p className="mt-1 text-sm text-brown">
+                        <p className="mt-1 text-sm text-text font-medium">
                           {order.address_line}
                           {order.landmark && `, near ${order.landmark}`}
                         </p>
-                        <p className="text-sm text-muted">
+                        <p className="text-sm text-text-muted">
                           {order.city} - {order.pincode}
                         </p>
                         {order.gift_message && (
-                          <div className="mt-2 rounded-lg bg-cream/70 p-2 text-xs italic text-brown">
+                          <div className="mt-2 rounded-lg bg-surface border border-border p-2.5 text-xs italic text-text">
                             Gift note: &quot;{order.gift_message}&quot;
                           </div>
                         )}
                       </div>
 
                       <div>
-                        <span className="text-[11px] font-medium uppercase tracking-wider text-muted">
+                        <span className="text-[11px] font-medium uppercase tracking-wider text-text-muted">
                           Payment Details
                         </span>
-                        <p className="mt-1 text-sm text-brown">
+                        <p className="mt-1 text-sm text-text font-medium">
                           Method: {order.payment_method || "WhatsApp"}
                         </p>
-                        <p className="text-sm text-muted">
+                        <p className="text-sm text-text-muted">
                           Status: <span className="capitalize">{order.payment_status}</span>
                         </p>
-                        <p className="text-xs text-muted mt-1">
+                        <p className="text-xs text-text-muted mt-1">
                           Created: {order.created_at?.slice(0, 10)}
                         </p>
                       </div>
 
                       <div>
-                        <span className="text-[11px] font-medium uppercase tracking-wider text-muted">
+                        <span className="text-[11px] font-medium uppercase tracking-wider text-text-muted">
                           Update Order Status
                         </span>
                         <select
                           value={order.order_status}
                           onChange={(e) => handleUpdateStatus(order, e.target.value as OrderStatus)}
-                          className="mt-1.5 w-full rounded-xl border border-brown/20 bg-ivory p-2 text-sm text-brown focus:border-sage-dark focus:outline-none"
+                          className="mt-1.5 w-full rounded-xl border border-border bg-surface p-2 text-sm text-text focus:border-sage focus:outline-none"
                         >
                           {Object.entries(STATUS_LABELS).map(([k, label]) => (
                             <option key={k} value={k}>
@@ -470,7 +470,7 @@ export function OrdersTab({ initialSelectedOrderId }: OrdersTabProps) {
                             onClick={() => handleAddToReferences(order)}
                             className="mt-3 w-full gap-1.5 text-xs"
                           >
-                            <Sparkles className="h-3.5 w-3.5 text-sage-dark" />
+                            <Sparkles className="h-3.5 w-3.5 text-sage" />
                             <span>Add to References (Draft)</span>
                           </Button>
                         )}
@@ -479,10 +479,10 @@ export function OrdersTab({ initialSelectedOrderId }: OrdersTabProps) {
 
                     {/* Order Line Items */}
                     <div>
-                      <span className="text-[11px] font-medium uppercase tracking-wider text-muted">
+                      <span className="text-[11px] font-medium uppercase tracking-wider text-text-muted">
                         Ordered Items
                       </span>
-                      <div className="mt-2 divide-y divide-brown/10 rounded-2xl bg-cream/50 p-4">
+                      <div className="mt-2 divide-y divide-border rounded-2xl bg-surface border border-border p-4">
                         {order.items.map((item, idx) => (
                           <div key={idx} className="flex items-center justify-between py-2.5">
                             <div className="flex items-center gap-3">
@@ -491,15 +491,15 @@ export function OrdersTab({ initialSelectedOrderId }: OrdersTabProps) {
                                 <img
                                   src={(item as any).image}
                                   alt=""
-                                  className="h-12 w-12 rounded-lg object-cover"
+                                  className="h-12 w-12 rounded-lg object-cover border border-border"
                                 />
                               )}
                               <div>
-                                <p className="text-sm font-medium text-brown">
+                                <p className="text-sm font-medium text-text">
                                   {item.name} × {item.quantity}
                                 </p>
                                 {item.kind === "reference" && (item as any).customValues && (
-                                  <p className="text-xs text-muted">
+                                  <p className="text-xs text-text-muted">
                                     {Object.entries((item as any).customValues)
                                       .map(([k, v]) => `${k}: ${v}`)
                                       .join(" · ")}
@@ -507,7 +507,7 @@ export function OrdersTab({ initialSelectedOrderId }: OrdersTabProps) {
                                 )}
                               </div>
                             </div>
-                            <span className="text-sm font-medium text-brown">
+                            <span className="text-sm font-semibold text-text tabular-nums">
                               {formatINR(item.unitPrice * item.quantity)}
                             </span>
                           </div>
@@ -516,14 +516,14 @@ export function OrdersTab({ initialSelectedOrderId }: OrdersTabProps) {
                     </div>
 
                     {/* Expenses & Profit Section */}
-                    <div className="rounded-2xl border border-brown/15 bg-ivory p-4 sm:p-5 space-y-4">
+                    <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-4">
                       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                          <h2 className="font-serif text-lg text-brown flex items-center gap-2">
-                            <Receipt className="h-4 w-4 text-sage-dark" />
+                          <h2 className="font-serif text-lg text-text flex items-center gap-2">
+                            <Receipt className="h-4 w-4 text-sage" />
                             <span>Job Expenses & Profit</span>
                           </h2>
-                          <p className="text-xs text-muted">
+                          <p className="text-xs text-text-muted">
                             Raw materials, frames, printing and packaging allocated to this order.
                           </p>
                         </div>
@@ -556,30 +556,30 @@ export function OrdersTab({ initialSelectedOrderId }: OrdersTabProps) {
                       </div>
 
                       {/* Profit Summary Card */}
-                      <div className="grid grid-cols-3 gap-3 rounded-xl bg-cream p-3 text-center sm:p-4">
+                      <div className="grid grid-cols-3 gap-3 rounded-xl bg-ivory border border-border p-3 text-center sm:p-4">
                         <div>
-                          <span className="text-[11px] uppercase tracking-wider text-muted">
+                          <span className="text-[11px] uppercase tracking-wider text-text-muted font-medium">
                             Order Total
                           </span>
-                          <p className="font-serif text-lg font-medium text-brown sm:text-xl">
+                          <p className="font-sans text-lg font-semibold text-text tabular-nums sm:text-xl">
                             {formatINR(order.total)}
                           </p>
                         </div>
                         <div>
-                          <span className="text-[11px] uppercase tracking-wider text-muted">
+                          <span className="text-[11px] uppercase tracking-wider text-text-muted font-medium">
                             Total Expenses
                           </span>
-                          <p className="font-serif text-lg font-medium text-brown sm:text-xl">
+                          <p className="font-sans text-lg font-semibold text-text tabular-nums sm:text-xl">
                             {formatINR(totalCost)}
                           </p>
                         </div>
                         <div>
-                          <span className="text-[11px] uppercase tracking-wider text-muted">
+                          <span className="text-[11px] uppercase tracking-wider text-text-muted font-medium">
                             Net Margin
                           </span>
                           <p
-                            className={`font-serif text-lg font-medium sm:text-xl ${
-                              profit >= 0 ? "text-sage-dark" : "text-destructive"
+                            className={`font-sans text-lg font-semibold tabular-nums sm:text-xl ${
+                              profit >= 0 ? "text-sage" : "text-terracotta"
                             }`}
                           >
                             {formatINR(profit)} ({margin.toFixed(0)}%)
@@ -589,11 +589,11 @@ export function OrdersTab({ initialSelectedOrderId }: OrdersTabProps) {
 
                       {/* Expenses List */}
                       {orderExpenses.length === 0 ? (
-                        <p className="py-4 text-center text-xs text-muted italic">
+                        <p className="py-4 text-center text-xs text-text-muted italic">
                           No expenses recorded for this order yet. Click &quot;Add Expense&quot; to log material costs.
                         </p>
                       ) : (
-                        <div className="divide-y divide-brown/10">
+                        <div className="divide-y divide-border">
                           {orderExpenses.map((exp) => (
                             <div
                               key={exp.id}
@@ -611,22 +611,22 @@ export function OrdersTab({ initialSelectedOrderId }: OrdersTabProps) {
                                     <img
                                       src={exp.receiptPhoto}
                                       alt="Receipt"
-                                      className="h-8 w-8 rounded object-cover border border-brown/20"
+                                      className="h-8 w-8 rounded object-cover border border-border"
                                     />
                                   </a>
                                 )}
                                 <div>
-                                  <span className="font-medium text-brown">
+                                  <span className="font-medium text-text">
                                     [{exp.category}] {exp.description}
                                   </span>
-                                  <p className="text-[11px] text-muted">
+                                  <p className="text-[11px] text-text-muted tabular-nums">
                                     {formatINR(exp.amount)} × {exp.quantity} · {exp.spentOn}
                                   </p>
                                 </div>
                               </div>
 
                               <div className="flex items-center gap-3">
-                                <span className="font-medium text-brown">
+                                <span className="font-semibold text-text tabular-nums">
                                   {formatINR(exp.amount * exp.quantity)}
                                 </span>
                                 <button
@@ -634,7 +634,7 @@ export function OrdersTab({ initialSelectedOrderId }: OrdersTabProps) {
                                     deleteExpense(exp.id);
                                     refreshData();
                                   }}
-                                  className="text-muted hover:text-destructive"
+                                  className="text-text-muted hover:text-destructive"
                                   title="Delete expense"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />

@@ -3,7 +3,16 @@ import { formatDate, formatINR } from "@/lib/utils";
 import type { CartItem } from "@/types";
 
 export function waLink(text: string, number = siteConfig.whatsappNumber) {
-  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+  // If arguments were passed as (number, text), normalize gracefully
+  let finalNumber = number;
+  let finalText = text;
+  if (/^\+?\d{10,13}$/.test(text.trim()) && number && number.length > 15) {
+    finalNumber = text;
+    finalText = number;
+  }
+  const cleanNumber = finalNumber.replace(/\D/g, "");
+  const target = cleanNumber.length === 10 ? `91${cleanNumber}` : cleanNumber;
+  return `https://wa.me/${target || siteConfig.whatsappNumber}?text=${encodeURIComponent(finalText)}`;
 }
 
 const isRemote = (u?: string) => !!u && u.startsWith("http");

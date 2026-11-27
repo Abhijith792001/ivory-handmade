@@ -57,7 +57,7 @@ function FieldInput({ field, value, onChange }: { field: Field; value: unknown; 
     case "number":
       return <Input id={id} type="number" step="any" value={value == null ? "" : String(value)} onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))} />;
     case "bool":
-      return <input id={id} type="checkbox" className="h-5 w-5 accent-[#6E7F52]" checked={!!value} onChange={(e) => onChange(e.target.checked)} />;
+      return <input id={id} type="checkbox" className="h-5 w-5 accent-[#4F5E3A]" checked={!!value} onChange={(e) => onChange(e.target.checked)} />;
     case "select":
       return (
         <Select id={id} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)}>

@@ -7,24 +7,63 @@ const config: Config = {
     container: { center: true, padding: { DEFAULT: "1rem", sm: "1.5rem", lg: "2rem" }, screens: { "2xl": "1280px" } },
     extend: {
       colors: {
-        ivory: { DEFAULT: "#FBF3EA", 50: "#FEFBF7", 100: "#FBF3EA" },
-        cream: { DEFAULT: "#F3E6D6", dark: "#EADAC5" },
-        beige: { DEFAULT: "#E8C9A1", dark: "#D9B282" },
-        sage: { DEFAULT: "#6E7F52", dark: "#5A6943", light: "#8E9C75", 50: "#EEF1E8" },
-        brown: { DEFAULT: "#6B3A1E", light: "#8A5A3B", muted: "#7D5A44" },
-        blush: "#EBCFC4",
-        // Text colours chosen for WCAG AA on ivory and cream (see README › Accessibility)
-        ink: "#4A2A17", // body text, 11.7:1 on ivory
-        label: "#5A3019", // small uppercase labels, 10.2:1 on ivory
-        border: "hsl(var(--border))",
+        // 60-30-10 System Tokens
+        surface: "#FFFFFF",
+        ivory: {
+          DEFAULT: "#F7F1E8",
+          deep: "#EFE5D6",
+          50: "#FAF7F2",
+          100: "#F7F1E8",
+        },
+        border: {
+          DEFAULT: "#E8DCCB",
+        },
+        sage: {
+          DEFAULT: "#4F5E3A",
+          hover: "#3F4C2E",
+          soft: "#E9EDE1",
+          dark: "#3F4C2E",
+          light: "#64774B",
+          50: "#E9EDE1",
+        },
+        terracotta: {
+          DEFAULT: "#B5562F",
+          soft: "#F9ECE6",
+        },
+        text: {
+          DEFAULT: "#3B2416",
+          muted: "#6B5444",
+        },
+        "on-sage": "#FFFFFF",
+
+        // Mapped legacy tokens for seamless contrast and compatibility:
+        cream: {
+          DEFAULT: "#F7F1E8",
+          dark: "#EFE5D6",
+        },
+        beige: {
+          DEFAULT: "#EFE5D6",
+          dark: "#E8DCCB",
+        },
+        brown: {
+          DEFAULT: "#3B2416",
+          light: "#4F5E3A",
+          muted: "#6B5444",
+        },
+        ink: "#3B2416",
+        label: "#6B5444",
+        muted: {
+          DEFAULT: "#6B5444",
+          foreground: "#6B5444",
+        },
+
+        // shadcn css variable bindings
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         primary: { DEFAULT: "hsl(var(--primary))", foreground: "hsl(var(--primary-foreground))" },
         secondary: { DEFAULT: "hsl(var(--secondary))", foreground: "hsl(var(--secondary-foreground))" },
-        // secondary text, 7.5:1 on ivory (also the shadcn "muted-foreground")
-        muted: { DEFAULT: "#6A4632", foreground: "#6A4632" },
         accent: { DEFAULT: "hsl(var(--accent))", foreground: "hsl(var(--accent-foreground))" },
         destructive: { DEFAULT: "hsl(var(--destructive))", foreground: "hsl(var(--destructive-foreground))" },
         card: { DEFAULT: "hsl(var(--card))", foreground: "hsl(var(--card-foreground))" },
@@ -35,12 +74,13 @@ const config: Config = {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
         script: ["var(--font-script)", "cursive"],
       },
-      letterSpacing: { logo: "0.28em", label: "0.22em" },
+      letterSpacing: { logo: "0.24em", label: "0.1em" },
       borderRadius: { lg: "var(--radius)", md: "calc(var(--radius) - 4px)", sm: "calc(var(--radius) - 8px)", "4xl": "2rem" },
       boxShadow: {
-        soft: "0 10px 30px -12px rgba(107, 58, 30, 0.18)",
-        lift: "0 22px 45px -18px rgba(107, 58, 30, 0.28)",
-        frame: "0 18px 30px -10px rgba(60, 35, 20, 0.45), 0 4px 8px rgba(60, 35, 20, 0.2)",
+        card: "0 1px 2px rgba(59, 36, 22, 0.06), 0 8px 24px rgba(59, 36, 22, 0.06)",
+        soft: "0 1px 2px rgba(59, 36, 22, 0.06), 0 8px 24px rgba(59, 36, 22, 0.06)",
+        lift: "0 4px 12px rgba(59, 36, 22, 0.08), 0 16px 32px rgba(59, 36, 22, 0.12)",
+        frame: "0 18px 30px -10px rgba(59, 36, 22, 0.35), 0 4px 8px rgba(59, 36, 22, 0.15)",
       },
       keyframes: {
         "accordion-down": { from: { height: "0" }, to: { height: "var(--radix-accordion-content-height)" } },

@@ -23,7 +23,7 @@ export function WhatsAppFloat() {
       initial={{ scale: 0, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ delay: 2.2, type: "spring", stiffness: 200, damping: 18 }}
-      className="fixed bottom-5 right-5 z-40 grid h-14 w-14 place-items-center rounded-full bg-sage-dark text-ivory shadow-lift transition hover:scale-105 hover:bg-sage-dark"
+      className="fixed bottom-5 right-5 z-40 grid h-14 w-14 place-items-center rounded-full bg-sage text-on-sage shadow-lift transition hover:scale-105 hover:bg-sage-hover"
     >
       <WhatsAppIcon className="h-7 w-7" />
     </motion.a>

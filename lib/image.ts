@@ -106,7 +106,7 @@ export async function thumbnailDataUrl(src: string | HTMLCanvasElement, maxEdge 
   c.width = Math.round(w * s);
   c.height = Math.round(h * s);
   const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#FBF3EA";
+  ctx.fillStyle = "#F7F1E8";
   ctx.fillRect(0, 0, c.width, c.height);
   ctx.drawImage(el, 0, 0, c.width, c.height);
   return c.toDataURL("image/webp", 0.82);
@@ -189,7 +189,7 @@ export async function renderFramedPreview(opts: {
   c.width = W + pad * 2;
   c.height = H + pad * 2;
   const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#FBF3EA";
+  ctx.fillStyle = "#F7F1E8";
   ctx.fillRect(0, 0, c.width, c.height);
   ctx.translate(pad, pad);
 
@@ -220,7 +220,7 @@ export async function renderFramedPreview(opts: {
     ctx.strokeRect(moulding + matW, moulding + matW, pw, ph);
   }
   if (engraving) {
-    ctx.fillStyle = "#6B3A1E";
+    ctx.fillStyle = "#3B2416";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.font = `${Math.round(plaque * 0.5)}px ${opts.scriptFont || "Georgia, serif"}`;

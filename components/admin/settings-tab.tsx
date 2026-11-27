@@ -151,8 +151,8 @@ export function SettingsTab({ onDataReset }: { onDataReset?: () => void }) {
   return (
     <div className="space-y-8 max-w-4xl">
       <div>
-        <h1 className="font-serif text-3xl text-brown">Studio Settings & Data</h1>
-        <p className="mt-1 text-sm text-muted">
+        <h1 className="font-serif text-3xl text-text">Studio Settings & Data</h1>
+        <p className="mt-1 text-sm text-text-muted">
           Manage local backups, restore sample presets, or configure custom expense categories.
         </p>
       </div>
@@ -161,7 +161,7 @@ export function SettingsTab({ onDataReset }: { onDataReset?: () => void }) {
         <div
           className={`rounded-xl p-3 text-sm animate-in fade-in ${
             statusMsg.type === "success"
-              ? "bg-sage-50 text-sage-dark border border-sage-200"
+              ? "bg-sage-soft text-sage border border-sage/30 font-medium"
               : "bg-rose-50 text-destructive border border-rose-200"
           }`}
         >
@@ -172,11 +172,11 @@ export function SettingsTab({ onDataReset }: { onDataReset?: () => void }) {
       {/* Expense Categories Editor */}
       <div className="card-soft p-6 space-y-5">
         <div>
-          <h2 className="font-serif text-xl text-brown flex items-center gap-2">
-            <FolderEdit className="h-5 w-5 text-sage-dark" />
+          <h2 className="font-serif text-xl text-text flex items-center gap-2">
+            <FolderEdit className="h-5 w-5 text-sage" />
             <span>Expense Categories</span>
           </h2>
-          <p className="text-xs text-muted mt-1">
+          <p className="text-xs text-text-muted mt-1">
             Used when categorising material and operational expenses across orders and the studio.
           </p>
         </div>
@@ -186,7 +186,7 @@ export function SettingsTab({ onDataReset }: { onDataReset?: () => void }) {
           {categories.map((cat, idx) => (
             <div
               key={cat}
-              className="flex items-center gap-1.5 rounded-xl border border-brown/20 bg-ivory px-3 py-1.5 text-sm text-brown shadow-sm"
+              className="flex items-center gap-1.5 rounded-xl border border-border bg-ivory px-3 py-1.5 text-sm text-text shadow-sm"
             >
               {editingIdx === idx ? (
                 <div className="flex items-center gap-1">
@@ -194,12 +194,12 @@ export function SettingsTab({ onDataReset }: { onDataReset?: () => void }) {
                     size={10}
                     value={editingCatName}
                     onChange={(e) => setEditingCatName(e.target.value)}
-                    className="h-7 text-xs"
+                    className="h-7 text-xs bg-surface border-border text-text"
                     autoFocus
                   />
                   <button
                     onClick={() => handleSaveEditCategory(idx)}
-                    className="text-sage-dark hover:text-brown"
+                    className="text-sage hover:text-text font-medium"
                   >
                     <Check className="h-4 w-4" />
                   </button>
@@ -218,7 +218,7 @@ export function SettingsTab({ onDataReset }: { onDataReset?: () => void }) {
                   </span>
                   <button
                     onClick={() => handleDeleteCategory(cat)}
-                    className="text-muted hover:text-destructive ml-1"
+                    className="text-text-muted hover:text-destructive ml-1"
                     title="Delete category"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -235,6 +235,7 @@ export function SettingsTab({ onDataReset }: { onDataReset?: () => void }) {
             placeholder="New category name..."
             value={newCat}
             onChange={(e) => setNewCat(e.target.value)}
+            className="bg-surface border-border text-text"
           />
           <Button onClick={handleAddCategory} disabled={!newCat.trim()} size="sm">
             Add
@@ -245,17 +246,17 @@ export function SettingsTab({ onDataReset }: { onDataReset?: () => void }) {
       {/* Data Backup & Restore */}
       <div className="card-soft p-6 space-y-6">
         <div>
-          <h2 className="font-serif text-xl text-brown">Local Database Management</h2>
-          <p className="text-xs text-muted mt-1">
+          <h2 className="font-serif text-xl text-text">Local Database Management</h2>
+          <p className="text-xs text-text-muted mt-1">
             Data is saved locally in this browser. Export backups regularly to transfer between computers.
           </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           {/* Export JSON */}
-          <div className="rounded-2xl border border-brown/15 bg-cream/40 p-4 space-y-3">
-            <span className="font-medium text-sm text-brown">Export Backup</span>
-            <p className="text-xs text-muted leading-relaxed">
+          <div className="rounded-2xl border border-border bg-ivory p-4 space-y-3">
+            <span className="font-semibold text-sm text-text">Export Backup</span>
+            <p className="text-xs text-text-muted leading-relaxed">
               Download all orders, job expenses, design references and categories as a single JSON file.
             </p>
             <Button variant="outline" size="sm" onClick={handleExportJson} className="gap-2">
@@ -264,13 +265,13 @@ export function SettingsTab({ onDataReset }: { onDataReset?: () => void }) {
           </div>
 
           {/* Import JSON */}
-          <div className="rounded-2xl border border-brown/15 bg-cream/40 p-4 space-y-3">
-            <span className="font-medium text-sm text-brown">Restore from Backup</span>
-            <p className="text-xs text-muted leading-relaxed">
+          <div className="rounded-2xl border border-border bg-ivory p-4 space-y-3">
+            <span className="font-semibold text-sm text-text">Restore from Backup</span>
+            <p className="text-xs text-text-muted leading-relaxed">
               Upload an Ivory JSON backup file to restore all saved records into this browser.
             </p>
-            <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-brown/20 bg-ivory px-4 py-2 text-xs font-medium text-brown hover:bg-cream shadow-sm">
-              <Upload className="h-3.5 w-3.5 text-sage-dark" />
+            <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-2 text-xs font-semibold text-text hover:bg-ivory shadow-sm">
+              <Upload className="h-3.5 w-3.5 text-sage" />
               <span>Select Backup File (JSON)</span>
               <input
                 type="file"
@@ -283,8 +284,8 @@ export function SettingsTab({ onDataReset }: { onDataReset?: () => void }) {
         </div>
 
         {/* Danger zone: Reset & Clear */}
-        <div className="border-t border-brown/10 pt-6 space-y-4">
-          <span className="text-xs font-medium uppercase tracking-wider text-muted">
+        <div className="border-t border-border pt-6 space-y-4">
+          <span className="text-xs font-medium uppercase tracking-wider text-text-muted">
             Presets & Reset
           </span>
 
@@ -293,16 +294,16 @@ export function SettingsTab({ onDataReset }: { onDataReset?: () => void }) {
               variant="outline"
               size="sm"
               onClick={handleResetSample}
-              className="gap-2 text-brown"
+              className="gap-2 text-text"
             >
-              <RotateCcw className="h-4 w-4 text-sage-dark" /> Reset to Sample Data
+              <RotateCcw className="h-4 w-4 text-sage" /> Reset to Sample Data
             </Button>
 
             <Button
               variant="outline"
               size="sm"
               onClick={handleClearAll}
-              className="gap-2 text-destructive border-destructive/30 hover:bg-rose-50"
+              className="gap-2 text-terracotta border-terracotta/30 hover:bg-rose-50"
             >
               <Trash2 className="h-4 w-4" /> Clear All Local Data
             </Button>

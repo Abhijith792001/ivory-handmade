@@ -105,7 +105,7 @@ export function FramedPhoto({
         }}
       >
         <div
-          className="relative w-full overflow-hidden bg-cream"
+          className="relative w-full overflow-hidden bg-ivory"
           style={{
             height: dims.h * ppi,
             boxShadow: mat
@@ -122,7 +122,7 @@ export function FramedPhoto({
               draggable={false}
             />
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-beige/50 to-cream" />
+            <div className="absolute inset-0 bg-ivory" />
           )}
 
           {/* Realistic glass sheen with subtle diagonal reflections */}
@@ -139,11 +139,11 @@ export function FramedPhoto({
 
         {engraving && (
           <div
-            className="flex w-full items-center justify-center overflow-hidden whitespace-nowrap text-brown"
+            className="flex w-full items-center justify-center overflow-hidden whitespace-nowrap text-text font-medium"
             style={{
               height: plaquePx + matPx,
               marginBottom: -matPx,
-              fontSize: Math.max(6, plaquePx * 0.5),
+              fontSize: Math.max(7, plaquePx * 0.5),
               fontFamily: engravingFont,
             }}
           >

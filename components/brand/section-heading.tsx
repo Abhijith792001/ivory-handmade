@@ -19,12 +19,12 @@ export function SectionHeading({
 }) {
   return (
     <FadeUp className={cn("mb-10 sm:mb-14", align === "center" ? "text-center" : "text-left", className)}>
-      {eyebrow && <p className="label mb-3">{eyebrow}</p>}
-      <h2 className="heading-lg text-balance">
-        {title} {script && <span className="font-script text-[1.25em] font-normal text-sage-dark">{script}</span>}
+      {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
+      <h2 className="heading-lg text-balance text-text">
+        {title} {script && <span className="font-script text-[1.25em] font-normal text-sage">{script}</span>}
       </h2>
-      <HeartDivider className={cn("mt-4", align === "left" && "justify-start")} />
-      {description && <p className={cn("mt-5 max-w-xl text-[17px] leading-[1.7] text-ink", align === "center" && "mx-auto")}>{description}</p>}
+      <HeartDivider className={cn("mt-3", align === "left" && "justify-start")} />
+      {description && <p className={cn("mt-4 max-w-xl text-[16px] leading-[1.6] text-text-muted", align === "center" && "mx-auto")}>{description}</p>}
     </FadeUp>
   );
 }

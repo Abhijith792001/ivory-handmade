@@ -144,8 +144,8 @@ INSTRUCTIONS TO PUBLISH:
       {/* Action Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-serif text-3xl text-brown">Design References & Ideas</h1>
-          <p className="mt-1 text-sm text-muted">
+          <h1 className="font-serif text-3xl text-text">Design References & Ideas</h1>
+          <p className="mt-1 text-sm text-text-muted">
             Manage your public design ideas catalogue, lead times, customisation fields and default costs.
           </p>
         </div>
@@ -176,7 +176,7 @@ INSTRUCTIONS TO PUBLISH:
       </div>
 
       {msg && (
-        <div className="rounded-xl bg-sage-50 border border-sage-200 p-3 text-sm text-sage-dark animate-in fade-in">
+        <div className="rounded-xl bg-sage-soft border border-sage/30 p-3 text-sm text-sage font-medium animate-in fade-in">
           {msg}
         </div>
       )}
@@ -194,7 +194,7 @@ INSTRUCTIONS TO PUBLISH:
         <select
           value={filterCategory}
           onChange={(e) => setFilterCategory(e.target.value)}
-          className="rounded-xl border border-brown/20 bg-ivory px-3 py-2 text-sm text-brown"
+          className="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text focus:border-sage focus:outline-none"
           aria-label="Filter by category"
         >
           <option value="all">All Categories</option>
@@ -208,7 +208,7 @@ INSTRUCTIONS TO PUBLISH:
         <select
           value={filterStatus}
           onChange={(e) => setFilterStatus(e.target.value)}
-          className="rounded-xl border border-brown/20 bg-ivory px-3 py-2 text-sm text-brown"
+          className="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text focus:border-sage focus:outline-none"
           aria-label="Filter by visibility"
         >
           <option value="all">All Statuses</option>
@@ -222,9 +222,9 @@ INSTRUCTIONS TO PUBLISH:
         {filtered.map((ref) => (
           <div
             key={ref.id}
-            className="card-soft flex flex-col overflow-hidden transition hover:shadow-soft"
+            className="card-soft flex flex-col overflow-hidden transition hover:shadow-card"
           >
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-cream">
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-ivory">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={ref.images[0] || "/images/products/botanical-pressed-leaf-frame.jpg"}
@@ -233,16 +233,16 @@ INSTRUCTIONS TO PUBLISH:
               />
               <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-medium shadow-sm ${
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold shadow-sm border ${
                     ref.isActive
-                      ? "bg-emerald-100 text-emerald-800"
-                      : "bg-stone-200 text-stone-700"
+                      ? "bg-emerald-50 text-emerald-900 border-emerald-300"
+                      : "bg-ivory text-text-muted border-border"
                   }`}
                 >
                   {ref.isActive ? "Active" : "Draft"}
                 </span>
                 {ref.isPastOrder && (
-                  <span className="rounded-full bg-ivory/95 px-2 py-0.5 text-[11px] font-medium text-sage-dark shadow-sm">
+                  <span className="rounded-full bg-surface/95 border border-border px-2 py-0.5 text-[11px] font-medium text-text shadow-sm">
                     Customer piece
                   </span>
                 )}
@@ -250,45 +250,45 @@ INSTRUCTIONS TO PUBLISH:
             </div>
 
             <div className="flex flex-1 flex-col p-4">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-muted">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-text-muted">
                 {ref.category}
               </span>
-              <h2 className="mt-1 font-serif text-lg leading-snug text-brown">
+              <h2 className="mt-1 font-sans text-[16px] font-medium leading-snug text-text">
                 {ref.title}
               </h2>
 
-              <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted">
+              <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-text-muted">
                 {ref.description}
               </p>
 
               <div className="mt-auto flex items-baseline justify-between pt-4">
-                <span className="font-serif text-base font-medium text-brown">
+                <span className="font-sans text-base font-semibold text-text tabular-nums">
                   {ref.price === null ? (
-                    <span className="text-sage-dark text-sm">Price on request</span>
+                    <span className="text-sage text-sm font-medium">Price on request</span>
                   ) : (
                     <>
-                      {ref.priceIsStarting && <span className="text-xs text-muted">From </span>}
+                      {ref.priceIsStarting && <span className="text-xs text-text-muted font-normal">From </span>}
                       {formatINR(ref.price)}
                     </>
                   )}
                 </span>
-                <span className="text-xs text-muted">{ref.leadDays}d lead</span>
+                <span className="text-xs text-text-muted">{ref.leadDays}d lead</span>
               </div>
 
-              <div className="mt-3 flex items-center justify-end gap-2 border-t border-brown/10 pt-3">
+              <div className="mt-3 flex items-center justify-end gap-2 border-t border-border pt-3">
                 <button
                   onClick={() => {
                     setEditingRef(ref);
                     setModalOpen(true);
                   }}
-                  className="rounded-lg p-1.5 text-muted hover:bg-cream hover:text-brown"
+                  className="rounded-lg p-1.5 text-text-muted hover:bg-ivory hover:text-text transition"
                   title="Edit reference"
                 >
                   <Edit2 className="h-4 w-4" />
                 </button>
                 <button
                   onClick={() => handleDelete(ref.id, ref.title)}
-                  className="rounded-lg p-1.5 text-muted hover:bg-rose-50 hover:text-destructive"
+                  className="rounded-lg p-1.5 text-text-muted hover:bg-rose-50 hover:text-destructive transition"
                   title="Delete reference"
                 >
                   <Trash2 className="h-4 w-4" />
