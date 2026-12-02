@@ -1,18 +1,31 @@
 import "server-only";
 import { getAnonClient } from "@/lib/supabase/server";
+import { getPublicReferenceBySlug, getPublicReferences } from "@/lib/references";
 import * as seed from "@/lib/seed-data";
-import { seedReferences } from "@/lib/local-seed";
-import type { BuilderBox, BuilderItem, Category, DesignReference, FrameExtras, FrameSize, FrameStyle, Product } from "@/types";
-import fs from "fs";
-import path from "path";
+import type { BuilderBox, BuilderItem, Category, FrameExtras, FrameSize, FrameStyle, Product } from "@/types";
+import type { DesignReference } from "@/types/references";
 
 // Every getter reads from Supabase when configured and falls back to the
 // bundled sample catalogue otherwise, so the site always renders.
+
+const QUERY_TIMEOUT_MS = 2500;
 
 function toNum<T>(row: T, keys: string[]): T {
   const out = { ...(row as Record<string, unknown>) };
   for (const k of keys) if (out[k] != null) out[k] = Number(out[k]);
   return out as T;
+}
+
+async function withTimeout<T>(promise: PromiseLike<T>, ms = QUERY_TIMEOUT_MS): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`Timed out after ${ms}ms`)), ms);
+  });
+  try {
+    return await Promise.race([promise, timeout]);
+  } finally {
+    clearTimeout(timer!);
+  }
 }
 
 async function query<T>(table: string, fallback: T[], order = "sort_order", activeOnly = false): Promise<T[]> {
@@ -21,7 +34,7 @@ async function query<T>(table: string, fallback: T[], order = "sort_order", acti
   try {
     let q = sb.from(table).select("*").order(order, { ascending: true });
     if (activeOnly) q = q.eq("is_active", true);
-    const { data, error } = await q;
+    const { data, error } = await withTimeout(q);
     if (error || !data) {
       if (error) console.error(`[data] ${table}:`, error.message);
       return fallback;
@@ -59,7 +72,7 @@ export async function getSettings<T>(key: string, fallback: T): Promise<T> {
   const sb = getAnonClient();
   if (!sb) return fallback;
   try {
-    const { data } = await sb.from("settings").select("value").eq("key", key).maybeSingle();
+    const { data } = await withTimeout(sb.from("settings").select("value").eq("key", key).maybeSingle());
     return (data?.value as T) ?? fallback;
   } catch (err) {
     console.error(`[data] settings/${key}:`, err);
@@ -94,20 +107,9 @@ export async function getBuilderConfig(): Promise<{ boxes: BuilderBox[]; items: 
 }
 
 export async function getReferences(): Promise<DesignReference[]> {
-  try {
-    const filePath = path.join(process.cwd(), "public", "data", "references.json");
-    if (fs.existsSync(filePath)) {
-      const content = fs.readFileSync(filePath, "utf-8");
-      const list = JSON.parse(content) as DesignReference[];
-      return list;
-    }
-  } catch (err) {
-    console.error("[getReferences] could not read references.json:", err);
-  }
-  return seedReferences;
+  return getPublicReferences();
 }
 
 export async function getReference(slug: string): Promise<DesignReference | null> {
-  const all = await getReferences();
-  return all.find((r) => r.slug === slug || r.id === slug) ?? null;
+  return getPublicReferenceBySlug(slug);
 }

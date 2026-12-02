@@ -33,7 +33,7 @@ export async function priceCart(items: CartItem[]) {
       if (!p) throw new OrderError(`"${clean(raw.name, 80)}" is no longer available`);
       if (p.stock < quantity) throw new OrderError(`Only ${p.stock} of "${p.name}" left`);
       const options: Record<string, string> = {};
-      for (const g of p.options) {
+      for (const g of p.options ?? []) {
         const v = raw.options?.[g.name];
         if (!g.values.some((x) => x.label === v)) throw new OrderError(`Please choose a ${g.name.toLowerCase()} for "${p.name}"`);
         options[g.name] = v;

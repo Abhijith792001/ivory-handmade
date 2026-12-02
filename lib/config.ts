@@ -25,15 +25,30 @@ export const siteConfig = {
   timeSlots: ["10 AM – 1 PM", "1 PM – 4 PM", "4 PM – 7 PM", "7 PM – 9 PM"],
 };
 
+const PLACEHOLDER_TOKENS = ["your-project", "your-anon-key", "your-service-role-key", "placeholder", "example", "xxxx"];
+
+export function isRealEnvValue(val?: string): boolean {
+  const v = val?.trim().toLowerCase();
+  if (!v) return false;
+  return !PLACEHOLDER_TOKENS.some((p) => v.includes(p));
+}
+
+function isValidHttpUrl(val?: string): boolean {
+  if (!isRealEnvValue(val)) return false;
+  try {
+    const u = new URL(val!.trim());
+    return u.protocol === "https:" || u.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
 export const isSupabaseConfigured = Boolean(
-  process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY &&
-    !process.env.NEXT_PUBLIC_SUPABASE_URL.includes("your-project")
+  isValidHttpUrl(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
+    isRealEnvValue(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
 );
 
-export const isRazorpayConfigured = Boolean(
-  process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID && !process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID.includes("xxxx")
-);
+export const isRazorpayConfigured = Boolean(isRealEnvValue(process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID));
 
 export const navLinks = [
   { href: "/shop", label: "Shop" },

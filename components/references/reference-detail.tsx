@@ -1,15 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   Calendar,
   Clock,
-  Check,
   ChevronRight,
-  Heart,
   MessageCircle,
   Share2,
   Sparkles,
@@ -21,19 +19,54 @@ import { Input, Label, Textarea } from "@/components/ui/input";
 import { Price } from "@/components/ui/price";
 import { WhatsAppIcon } from "@/components/layout/whatsapp-float";
 import { SmartImage } from "@/components/ui/smart-image";
+import { IvoryLoader } from "@/components/brand/loader";
+import { Sprig } from "@/components/brand/botanical";
 import { useCart } from "@/store/cart";
+import { useHydrated } from "@/lib/hooks";
+import { listReferences } from "@/lib/local-db";
 import { formatINR, formatDate, isoDateFromToday } from "@/lib/utils";
 import { waLink } from "@/lib/whatsapp";
 import type { DesignReference } from "@/types/references";
 
 interface ReferenceDetailProps {
-  reference: DesignReference;
-  similar: DesignReference[];
+  initialReference: DesignReference | null;
+  slug: string;
+  allReferences: DesignReference[];
 }
 
-export function ReferenceDetail({ reference, similar }: ReferenceDetailProps) {
+export function ReferenceDetail({ initialReference, slug, allReferences }: ReferenceDetailProps) {
   const router = useRouter();
   const addItem = useCart((s) => s.add);
+  const hydrated = useHydrated();
+
+  const [localRefs, setLocalRefs] = useState<DesignReference[]>([]);
+  useEffect(() => {
+    try {
+      setLocalRefs(listReferences());
+    } catch {
+      // Ignore storage read error
+    }
+  }, []);
+
+  const reference = useMemo(() => {
+    if (hydrated && localRefs.length > 0) {
+      const fromLocal = localRefs.find((r) => r.slug === slug || (initialReference && r.id === initialReference.id));
+      if (fromLocal) return fromLocal;
+    }
+    return initialReference;
+  }, [hydrated, localRefs, slug, initialReference]);
+
+  const similar = useMemo(() => {
+    if (!reference) return [];
+    const pool = hydrated && localRefs.length > 0 ? localRefs : allReferences;
+    return pool.filter(
+      (r) =>
+        r.isActive !== false &&
+        r.id !== reference.id &&
+        (r.category === reference.category ||
+          r.occasionTags?.some((o) => reference.occasionTags?.includes(o)))
+    );
+  }, [reference, hydrated, localRefs, allReferences]);
 
   // Gallery state
   const [activeImageIdx, setActiveImageIdx] = useState(0);
@@ -43,10 +76,34 @@ export function ReferenceDetail({ reference, similar }: ReferenceDetailProps) {
   const [customValues, setCustomValues] = useState<Record<string, string>>({});
   const [photoPreviews, setPhotoPreviews] = useState<Record<string, string>>({});
   const [notes, setNotes] = useState("");
-  const minDeliveryDate = isoDateFromToday(reference.leadDays);
-  const [deliveryDate, setDeliveryDate] = useState(minDeliveryDate);
+  const leadDays = reference?.leadDays ?? 2;
+  const [minDeliveryDate, setMinDeliveryDate] = useState("");
+  const [deliveryDate, setDeliveryDate] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    const min = isoDateFromToday(leadDays);
+    setMinDeliveryDate(min);
+    setDeliveryDate((prev) => (prev && prev >= min ? prev : min));
+  }, [leadDays]);
+
+  if (!hydrated && !reference) {
+    return <IvoryLoader className="py-24" compact />;
+  }
+
+  if (!reference) {
+    return (
+      <div className="container flex flex-col items-center py-24 text-center">
+        <Sprig className="h-32 w-20 opacity-70" />
+        <h1 className="mt-4 font-serif text-3xl text-text">Design idea not found</h1>
+        <p className="mt-2 max-w-sm text-text-muted">It may have been removed or moved to drafts.</p>
+        <Button asChild className="mt-6">
+          <Link href="/references">Browse design ideas</Link>
+        </Button>
+      </div>
+    );
+  }
 
   // Handle custom fields
   const handleTextChange = (fieldName: string, val: string) => {
@@ -63,6 +120,7 @@ export function ReferenceDetail({ reference, similar }: ReferenceDetailProps) {
       setCustomValues((prev) => ({ ...prev, [fieldName]: `[Photo attached: ${file.name}]` }));
     };
     reader.readAsDataURL(file);
+    e.target.value = "";
   };
 
   // Add to cart

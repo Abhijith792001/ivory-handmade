@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { ReferenceDetail } from "@/components/references/reference-detail";
 import { getPublicReferences, getPublicReferenceBySlug } from "@/lib/references";
 
@@ -14,7 +13,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: ReferencePageProps): Promise<Metadata> {
   const ref = await getPublicReferenceBySlug(params.slug);
-  if (!ref) return { title: "Design Idea Not Found | Ivory Handmade" };
+  if (!ref) return { title: "Design Idea | Ivory Handmade" };
 
   return {
     title: `${ref.title} | Bespoke Design Ideas | Ivory Handmade`,
@@ -33,17 +32,5 @@ export default async function ReferenceSlugPage({ params }: ReferencePageProps) 
     getPublicReferences(),
   ]);
 
-  if (!reference) {
-    notFound();
-  }
-
-  // Find similar references in same category or matching occasions
-  const similar = allReferences.filter(
-    (r) =>
-      r.id !== reference.id &&
-      (r.category === reference.category ||
-        r.occasionTags?.some((o) => reference.occasionTags?.includes(o)))
-  );
-
-  return <ReferenceDetail reference={reference} similar={similar} />;
+  return <ReferenceDetail initialReference={reference} slug={params.slug} allReferences={allReferences} />;
 }

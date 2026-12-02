@@ -84,14 +84,14 @@ function ItemDetail({ item, orderCode, n }: { item: CartItem; orderCode: string;
           </ul>
         )}
         {item.kind === "reference" && (
-          <ul className="mt-1 space-y-0.5 text-ink">
-            {item.fields &&
-              Object.entries(item.fields).map(([k, v]) => (
+          <ul className="mt-1 space-y-0.5 text-text">
+            {item.customValues &&
+              Object.entries(item.customValues).map(([k, v]) => (
                 <li key={k}>
                   {k}: {v}
                 </li>
               ))}
-            {item.note && <li>Note: “{item.note}”</li>}
+            {item.notes && <li>Note: “{item.notes}”</li>}
             {item.deliveryDate && <li>Wanted by {formatDate(item.deliveryDate)}</li>}
           </ul>
         )}

@@ -17,5 +17,12 @@
     "paths": { "@/*": ["./*"] }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules",
+    "components/admin/local",
+    "components/references/references-view.tsx",
+    "components/references/reference-detail-view.tsx",
+    "lib/local-seed.ts",
+    "store/local-store.ts"
+  ]
 }

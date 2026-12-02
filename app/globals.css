@@ -106,3 +106,11 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ── Zero-flash splash loader guard ────────────────────────── */
+html[data-ivory-loading="1"] body > *:not(#ivory-brand-loader) {
+  visibility: hidden;
+}
+html[data-ivory-loader-done="1"] #ivory-brand-loader {
+  display: none;
+}

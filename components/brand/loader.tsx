@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 const VIDEO_RATE = 1.75;
 const SAFETY_TIMEOUT_MS = 5500;
 const REDUCED_MOTION_MS = 1100;
+const SEEN_KEY = "ivory_loader_seen";
 const EDGE_MASK = "radial-gradient(ellipse 92% 92% at 50% 50%, #000 72%, transparent 100%)";
 
 /** Logo reveal video loader rendered seamlessly on the Ivory (#FBF3EA) surface. */
@@ -84,29 +85,35 @@ export function IvoryLoader({
   );
 }
 
-/** Splash screen shown once per browser session. */
+/**
+ * Splash screen rendered immediately in initial SSR HTML so the home page
+ * never flashes before the logo reveal plays. Shown once per browser session.
+ */
 export function SplashScreen() {
-  const [show, setShow] = useState(false);
+  const [show, setShow] = useState(true);
 
   const dismiss = useCallback(() => {
-    setShow(false);
     try {
-      sessionStorage.setItem("ivory-splash", "1");
+      sessionStorage.setItem(SEEN_KEY, "1");
     } catch {}
+    if (typeof document !== "undefined") {
+      document.documentElement.removeAttribute("data-ivory-loading");
+    }
+    setShow(false);
   }, []);
 
   useEffect(() => {
     let seen = false;
     try {
-      seen = sessionStorage.getItem("ivory-splash") === "1";
+      seen = sessionStorage.getItem(SEEN_KEY) === "1";
     } catch {}
     if (seen) {
+      document.documentElement.removeAttribute("data-ivory-loading");
       setShow(false);
       return;
     }
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setShow(true);
     const t = setTimeout(dismiss, reduced ? REDUCED_MOTION_MS : SAFETY_TIMEOUT_MS);
     return () => clearTimeout(t);
   }, [dismiss]);
@@ -115,12 +122,13 @@ export function SplashScreen() {
     <AnimatePresence>
       {show && (
         <motion.div
+          id="ivory-brand-loader"
           key="splash"
           onClick={dismiss}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#FBF3EA]"
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#FBF3EA]"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, pointerEvents: "none" }}
-          transition={{ duration: 0.7, ease: "easeInOut" }}
+          transition={{ duration: 0.6, ease: "easeInOut" }}
         >
           <IvoryLoader label="Welcome to Ivory" onEnded={dismiss} />
         </motion.div>

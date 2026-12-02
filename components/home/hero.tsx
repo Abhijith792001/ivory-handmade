@@ -16,11 +16,12 @@ export function Hero() {
         alt="Ivory handmade photo frame, kraft gift box, woven hamper and dried flower bouquet on a wooden craft table"
         fill
         priority
+        unoptimized
         sizes="100vw"
         className="object-cover object-right lg:object-[right_center]"
       />
       <div
-        className="absolute inset-0 bg-gradient-to-b from-[#FBF3EA]/95 via-[#FBF3EA]/85 to-[#FBF3EA]/30 lg:bg-gradient-to-r lg:from-[#FBF3EA]/90 lg:via-[#FBF3EA]/35 lg:to-transparent"
+        className="absolute inset-0 bg-gradient-to-b from-[#FBF3EA]/95 via-[#FBF3EA]/80 to-[#FBF3EA]/15 lg:bg-gradient-to-r lg:from-[#FBF3EA]/95 lg:via-[#FBF3EA]/40 lg:via-42% lg:to-transparent lg:to-55%"
         aria-hidden="true"
       />
 

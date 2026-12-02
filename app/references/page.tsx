@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ReferencesBrowser } from "@/components/references/references-browser";
+import { IvoryLoader } from "@/components/brand/loader";
 import { getPublicReferences } from "@/lib/references";
 import { FlowerSprig } from "@/components/brand/botanical";
 
@@ -29,7 +31,9 @@ export default async function ReferencesPage() {
 
         {/* References Browser Component */}
         <div className="mt-10">
-          <ReferencesBrowser initialReferences={references} />
+          <Suspense fallback={<IvoryLoader className="py-24" compact />}>
+            <ReferencesBrowser initialReferences={references} />
+          </Suspense>
         </div>
       </div>
     </div>
