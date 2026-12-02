@@ -1,8 +1,8 @@
 import "server-only";
-import { getBuilderConfig, getFrameConfig, getProducts } from "@/lib/data";
+import { getBuilderConfig, getFrameConfig, getProducts, getReferences } from "@/lib/data";
 import { deliveryFee, framePrice, giftPrice, productUnitPrice } from "@/lib/pricing";
 import { siteConfig } from "@/lib/config";
-import { isoDateFromToday, normalisePhone } from "@/lib/utils";
+import { isoDateFromToday, normalisePhone, orderCode } from "@/lib/utils";
 import type { CartItem, CheckoutPayload } from "@/types";
 
 export class OrderError extends Error {
@@ -18,7 +18,7 @@ const remote = (u?: string) => (u && /^https:\/\//.test(u) ? u : undefined);
 export async function priceCart(items: CartItem[]) {
   if (!Array.isArray(items) || items.length === 0) throw new OrderError("Your bag is empty");
   if (items.length > 30) throw new OrderError("Too many items in one order");
-  const [products, frame, builder] = await Promise.all([getProducts(), getFrameConfig(), getBuilderConfig()]);
+  const [products, frame, builder, references] = await Promise.all([getProducts(), getFrameConfig(), getBuilderConfig(), getReferences()]);
 
   const priced: CartItem[] = items.map((raw) => {
     const quantity = Math.max(1, Math.min(20, Math.floor(Number(raw.quantity) || 1)));
@@ -105,6 +105,25 @@ export async function priceCart(items: CartItem[]) {
         previewUrl: remote(raw.previewUrl),
       };
     }
+    if (raw.kind === "reference") {
+      const ref = references.find((r) => r.id === raw.referenceId || r.slug === raw.slug);
+      if (!ref) throw new OrderError(`Design reference "${clean(raw.name, 60)}" is no longer available`);
+      if (ref.price == null) throw new OrderError(`"${ref.title}" requires consultation and cannot be ordered online directly`);
+      return {
+        kind: "reference",
+        key: clean(raw.key, 80),
+        referenceId: ref.id,
+        slug: ref.slug,
+        name: ref.title,
+        image: ref.images[0],
+        unitPrice: ref.price,
+        quantity,
+        fields: raw.fields || undefined,
+        photos: raw.photos || undefined,
+        note: clean(raw.note, 200) || undefined,
+        deliveryDate: clean(raw.deliveryDate, 10) || undefined,
+      };
+    }
     throw new OrderError("Unknown item in bag");
   });
 
@@ -142,10 +161,4 @@ export function validateCustomer(b: CheckoutPayload) {
   };
 }
 
-export function orderCode() {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const bytes = crypto.getRandomValues(new Uint8Array(6));
-  return "IV" + Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
-}
-
-export { deliveryFee };
+export { deliveryFee, orderCode };

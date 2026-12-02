@@ -17,6 +17,17 @@ export function uid(prefix = "") {
   return prefix + r.replace(/-/g, "").slice(0, 12);
 }
 
+export function orderCode() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = new Uint8Array(6);
+  if (typeof crypto !== "undefined" && "getRandomValues" in crypto) {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  return "IV" + Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+}
+
 /** YYYY-MM-DD for a date `days` from today, in local time. */
 export function isoDateFromToday(days: number) {
   const d = new Date();
