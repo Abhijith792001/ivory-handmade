@@ -3,7 +3,16 @@ import { formatDate, formatINR } from "@/lib/utils";
 import type { CartItem } from "@/types";
 
 export function waLink(text: string, number = siteConfig.whatsappNumber) {
-  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+  // If arguments were passed as (number, text), normalize gracefully
+  let finalNumber = number;
+  let finalText = text;
+  if (/^\+?\d{10,13}$/.test(text.trim()) && number && number.length > 15) {
+    finalNumber = text;
+    finalText = number;
+  }
+  const cleanNumber = finalNumber.replace(/\D/g, "");
+  const target = cleanNumber.length === 10 ? `91${cleanNumber}` : cleanNumber;
+  return `https://wa.me/${target || siteConfig.whatsappNumber}?text=${encodeURIComponent(finalText)}`;
 }
 
 const isRemote = (u?: string) => !!u && u.startsWith("http");
@@ -27,12 +36,9 @@ export function describeItem(i: CartItem) {
       `${i.note ? `\n   Card: "${i.note}"` : ""}${isRemote(i.previewUrl) ? `\n   Preview: ${i.previewUrl}` : ""}`
     );
   }
-  if (i.kind === "reference") {
-    const fields = i.fields ? Object.entries(i.fields).map(([k, v]) => `${k}: ${v}`).join(", ") : "";
-    const extra = [fields ? `Customisation: ${fields}` : "", i.note ? `Note: "${i.note}"` : "", i.deliveryDate ? `Needed by ${formatDate(i.deliveryDate)}` : ""].filter(Boolean);
-    return `Design Reference · ${i.name}${extra.length ? `\n   ${extra.join(" · ")}` : ""}`;
-  }
-  return "";
+  const custom = i.customValues ? Object.entries(i.customValues).map(([k, v]) => `${k}: ${v}`).join(", ") : "";
+  const extra = [custom, i.notes ? `Changes: "${i.notes}"` : "", i.deliveryDate ? `Needed by ${formatDate(i.deliveryDate)}` : ""].filter(Boolean);
+  return `Design Reference · ${i.name}${extra.length ? `\n   ${extra.join(" · ")}` : ""}`;
 }
 
 export function orderWhatsAppMessage(o: {

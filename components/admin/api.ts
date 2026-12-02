@@ -14,7 +14,7 @@ export async function adminFetch<T = unknown>(path: string, init: RequestInit = 
   return body as T;
 }
 
-/** Uploads a product image or GLB to the public "products" bucket; returns its public URL. */
+/** Uploads a product image or asset to the public "products" bucket; returns its public URL. */
 export async function adminUpload(file: File): Promise<string> {
   const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
   const { path, token, publicUrl } = await adminFetch<{ path: string; token: string; publicUrl: string }>("/api/admin/files", {

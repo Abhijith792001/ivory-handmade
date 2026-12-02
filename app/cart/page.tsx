@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Price } from "@/components/ui/price";
 import { CartLine } from "@/components/cart/cart-line";
 import { PageHeader } from "@/components/layout/page-header";
 import { IvoryLoader } from "@/components/brand/loader";
@@ -23,8 +24,8 @@ export default function CartPage() {
           <IvoryLoader className="py-20" compact />
         ) : items.length === 0 ? (
           <div className="card-soft py-20 text-center">
-            <p className="font-script text-5xl">Your bag is empty</p>
-            <p className="mt-3 text-muted">Find something lovely, or make it yourself.</p>
+            <p className="font-script text-5xl text-text">Your bag is empty</p>
+            <p className="mt-3 text-text-muted">Find something lovely, or make it yourself.</p>
             <div className="mt-8 flex justify-center gap-3">
               <Button asChild>
                 <Link href="/shop">Shop</Link>
@@ -36,23 +37,23 @@ export default function CartPage() {
           </div>
         ) : (
           <div className="grid gap-10 lg:grid-cols-[1.6fr_1fr]">
-            <div className="card-soft divide-y divide-brown/10 px-6">
+            <div className="card-soft divide-y divide-border px-6">
               {items.map((i) => (
                 <CartLine key={i.key} item={i} />
               ))}
             </div>
             <aside className="card-soft h-fit p-6 lg:sticky lg:top-28">
-              <h2 className="font-serif text-2xl">Summary</h2>
-              <div className="mt-4 flex justify-between text-[17px]">
-                <span>Subtotal</span>
-                <span>{formatINR(subtotal)}</span>
+              <h2 className="font-serif text-2xl text-text">Summary</h2>
+              <div className="mt-4 flex items-baseline justify-between text-[16px] text-text">
+                <span className="text-text-muted">Subtotal</span>
+                <Price value={subtotal} size="md" />
               </div>
-              <p className="mt-2 text-[13px] text-muted">
+              <p className="mt-2 text-[13px] text-text-muted">
                 {siteConfig.freeDeliveryCity ? `Free delivery in ${siteConfig.freeDeliveryCity}, ` : ""}and free everywhere on orders over {formatINR(siteConfig.freeDeliveryMin)}. Otherwise {formatINR(siteConfig.deliveryFee)}.
               </p>
               <Button asChild size="lg" className="mt-6 w-full">
                 <Link href="/checkout">
-                  Checkout <ArrowRight />
+                  Checkout <ArrowRight className="h-4 w-4 ml-1" />
                 </Link>
               </Button>
               <Button asChild variant="ghost" className="mt-2 w-full">

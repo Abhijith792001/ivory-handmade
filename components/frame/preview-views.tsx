@@ -26,6 +26,58 @@ interface Common {
   engravingFont?: string;
 }
 
+export type WallColor = "cream" | "white" | "sage" | "dark";
+
+const WALL_THEMES: Record<
+  WallColor,
+  {
+    label: string;
+    bg: string;
+    dot: string;
+    furnitureTop: string;
+    furnitureBody: string;
+    furnitureStroke: string;
+    vaseColor: string;
+  }
+> = {
+  cream: {
+    label: "Cream linen",
+    bg: "linear-gradient(180deg, #F7F1E8 0%, #EFE5D6 100%)",
+    dot: "#F7F1E8",
+    furnitureTop: "#B98E66",
+    furnitureBody: "#C9A27C",
+    furnitureStroke: "#A57D57",
+    vaseColor: "#FAF7F2",
+  },
+  white: {
+    label: "Gallery white",
+    bg: "linear-gradient(180deg, #FFFFFF 0%, #F7F1E8 100%)",
+    dot: "#FFFFFF",
+    furnitureTop: "#8C8984",
+    furnitureBody: "#A8A5A0",
+    furnitureStroke: "#7C7974",
+    vaseColor: "#FFFFFF",
+  },
+  sage: {
+    label: "Botanical sage",
+    bg: "linear-gradient(180deg, #6B7B56 0%, #4F5E3A 100%)",
+    dot: "#4F5E3A",
+    furnitureTop: "#423225",
+    furnitureBody: "#594432",
+    furnitureStroke: "#36271B",
+    vaseColor: "#FAF7F2",
+  },
+  dark: {
+    label: "Midnight studio",
+    bg: "linear-gradient(180deg, #2D241E 0%, #1A120D 100%)",
+    dot: "#2D241E",
+    furnitureTop: "#544030",
+    furnitureBody: "#3F2F22",
+    furnitureStroke: "#2C1E14",
+    vaseColor: "#E8DFD3",
+  },
+};
+
 /** Single framed photo, scaled to fit the stage. */
 export function FrameStage({ dims, ...p }: Common & { dims: { w: number; h: number } }) {
   const [ref, width] = useElementWidth<HTMLDivElement>();
@@ -33,15 +85,25 @@ export function FrameStage({ dims, ...p }: Common & { dims: { w: number; h: numb
   const maxH = 380;
   const ppi = width ? Math.min((width * 0.78) / geo.outerW, maxH / geo.outerH) : 0;
   return (
-    <div ref={ref} className="relative flex h-[480px] items-center justify-center overflow-hidden rounded-[2rem] bg-[radial-gradient(ellipse_at_center,#FBF3EA_0%,#F3E6D6_70%)]">
+    <div
+      ref={ref}
+      className="relative flex h-[460px] sm:h-[500px] items-center justify-center overflow-hidden rounded-[2rem] bg-ivory border border-border shadow-card"
+    >
       {ppi > 0 && (
-        <motion.div key={`${dims.w}x${dims.h}`} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }}>
+        <motion.div
+          key={`${dims.w}x${dims.h}-${p.style.id}-${p.mat}`}
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.4 }}
+        >
           <FramedPhoto {...p} dims={dims} ppi={ppi} />
         </motion.div>
       )}
-      <p className="absolute bottom-4 left-0 right-0 text-center text-[13px] text-muted">
-        Print {dims.w}″ × {dims.h}″ · framed approx. {geo.outerW.toFixed(1)}″ × {geo.outerH.toFixed(1)}″
-      </p>
+      <div className="absolute bottom-4 left-0 right-0 flex justify-center">
+        <span className="rounded-full bg-surface/90 border border-border backdrop-blur-sm px-4 py-1 font-sans text-[13px] text-text-muted shadow-xs">
+          Print {dims.w}″ × {dims.h}″ · Framed outer {geo.outerW.toFixed(1)}″ × {geo.outerH.toFixed(1)}″
+        </span>
+      </div>
     </div>
   );
 }
@@ -49,66 +111,201 @@ export function FrameStage({ dims, ...p }: Common & { dims: { w: number; h: numb
 /**
  * Room-wall mockup drawn at true scale: the wall shown is 84 inches wide,
  * with a 48-inch sideboard and a 30-inch-tall vase for reference.
+ * Allows switching between wall colors (Cream, White, Sage, Dark).
  */
-export function WallPreview({ dims, ...p }: Common & { dims: { w: number; h: number } }) {
+export function WallPreview({
+  dims,
+  wallColor = "cream",
+  onWallColorChange,
+  ...p
+}: Common & {
+  dims: { w: number; h: number };
+  wallColor?: WallColor;
+  onWallColorChange?: (color: WallColor) => void;
+}) {
   const [ref, width] = useElementWidth<HTMLDivElement>();
+  const [color, setColor] = useState<WallColor>(wallColor);
+  const activeColor = onWallColorChange ? wallColor : color;
+  const theme = WALL_THEMES[activeColor] || WALL_THEMES.cream;
+
+  const handleColorChange = (c: WallColor) => {
+    setColor(c);
+    onWallColorChange?.(c);
+  };
+
   const WALL_IN = 84;
   const ppi = width / WALL_IN;
   const H = 480;
-  const boardTop = H - 30 * ppi; // sideboard top 30" from floor (floor = bottom of stage)
+  const boardTop = H - 30 * ppi;
   const geo = frameGeometry(dims, p.mat, !!p.engraving);
-  const frameBottom = boardTop - 18 * ppi; // hang 18" above the sideboard, clear of the vase
+  const frameBottom = boardTop - 16 * ppi;
+
   return (
-    <div ref={ref} className="relative overflow-hidden rounded-[2rem]" style={{ height: H, background: "linear-gradient(180deg,#EFE4D6 0%,#E8DACA 100%)" }}>
-      {/* soft window light */}
-      <div className="pointer-events-none absolute -left-20 -top-10 h-[140%] w-1/2 rotate-12 bg-[linear-gradient(90deg,rgba(255,255,255,0)_0%,rgba(255,250,240,0.55)_50%,rgba(255,255,255,0)_100%)] blur-2xl" />
-      <div className="absolute inset-0 opacity-60" style={{ backgroundImage: "var(--linen)" }} />
+    <div
+      ref={ref}
+      className="relative overflow-hidden rounded-[2rem] transition-colors duration-500 shadow-card border border-border"
+      style={{ height: H, background: theme.bg }}
+    >
+      {/* Soft window light ray */}
+      <div className="pointer-events-none absolute -left-20 -top-10 h-[140%] w-1/2 rotate-12 bg-[linear-gradient(90deg,rgba(255,255,255,0)_0%,rgba(255,250,240,0.35)_50%,rgba(255,255,255,0)_100%)] blur-2xl" />
+
       {width > 0 && (
         <>
           <motion.div
-            key={`${dims.w}x${dims.h}`}
+            key={`${dims.w}x${dims.h}-${activeColor}`}
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.5 }}
             className="absolute left-1/2 -translate-x-1/2"
-            style={{ top: Math.max(12, frameBottom - geo.outerH * ppi) }}
+            style={{ top: Math.max(16, frameBottom - geo.outerH * ppi) }}
           >
             <FramedPhoto {...p} dims={dims} ppi={ppi} />
           </motion.div>
-          {/* sideboard */}
+
+          {/* 48" Sideboard to scale */}
           <div className="absolute left-1/2 -translate-x-1/2" style={{ top: boardTop, width: 48 * ppi, height: 30 * ppi }}>
-            <div className="h-[10%] rounded-t-sm bg-[#B98E66] shadow-[0_6px_14px_rgba(60,35,20,0.25)]" />
-            <div className="flex h-[78%] gap-[2%] bg-[#C9A27C] px-[3%] py-[4%]">
+            <div className="h-[10%] rounded-t-sm shadow-[0_6px_14px_rgba(40,25,15,0.3)]" style={{ background: theme.furnitureTop }} />
+            <div className="flex h-[78%] gap-[2%] px-[3%] py-[4%]" style={{ background: theme.furnitureBody }}>
               {[0, 1, 2].map((i) => (
-                <div key={i} className="flex-1 rounded-[2px] border border-[#A57D57]/50 bg-[#CFAA84]" />
+                <div
+                  key={i}
+                  className="flex-1 rounded-[2px] border"
+                  style={{ borderColor: `${theme.furnitureStroke}80`, background: `${theme.furnitureTop}90` }}
+                />
               ))}
             </div>
             <div className="flex h-[12%] justify-between px-[6%]">
-              <div className="w-[3%] bg-[#8F6A48]" />
-              <div className="w-[3%] bg-[#8F6A48]" />
+              <div className="w-[3%]" style={{ background: theme.furnitureStroke }} />
+              <div className="w-[3%]" style={{ background: theme.furnitureStroke }} />
             </div>
           </div>
-          {/* vase with sprigs */}
-          <svg className="absolute" viewBox="0 0 40 120" style={{ left: `calc(50% + ${15 * ppi}px)`, top: boardTop - 16 * ppi, width: 5.5 * ppi, height: 16 * ppi }} aria-hidden>
-            <path d="M20 118 C 8 118, 6 100, 12 86 C 14 80, 14 74, 16 70 L 24 70 C 26 74, 26 80, 28 86 C 34 100, 32 118, 20 118 Z" fill="#F6EEE2" stroke="#D9C7AE" />
-            <g stroke="#6E7F52" fill="none" strokeWidth={1}>
+
+          {/* Vase with dried eucalyptus sprigs */}
+          <svg
+            className="absolute"
+            viewBox="0 0 40 120"
+            style={{ left: `calc(50% + ${15 * ppi}px)`, top: boardTop - 16 * ppi, width: 5.5 * ppi, height: 16 * ppi }}
+            aria-hidden
+          >
+            <path d="M20 118 C 8 118, 6 100, 12 86 C 14 80, 14 74, 16 70 L 24 70 C 26 74, 26 80, 28 86 C 34 100, 32 118, 20 118 Z" fill={theme.vaseColor} stroke="#C4B39B" />
+            <g stroke="#4F5E3A" fill="none" strokeWidth={1.2}>
               <path d="M20 70 C 18 50, 10 30, 6 6" />
               <path d="M20 70 C 22 46, 28 26, 34 10" />
               <path d="M20 70 V 14" />
             </g>
             {[[6, 6], [34, 10], [20, 14], [10, 26], [30, 28]].map(([x, y]) => (
-              <circle key={`${x}${y}`} cx={x} cy={y} r={2.4} fill="#F3E6D6" stroke="#C9B08F" strokeWidth={0.5} />
+              <circle key={`${x}${y}`} cx={x} cy={y} r={2.5} fill="#D4DFCA" stroke="#6F8354" strokeWidth={0.5} />
             ))}
           </svg>
-          <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#D8C6B0]" />
+          <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-border/40" />
         </>
       )}
-      <p className="absolute bottom-3 right-4 rounded-full bg-ivory/80 px-3 py-1 text-[13px] text-muted">Shown to scale above a 48″ sideboard</p>
+
+      {/* Wall color selector pills */}
+      <div className="absolute top-4 left-4 flex items-center gap-1.5 rounded-full bg-surface/90 border border-border backdrop-blur-md p-1 shadow-xs">
+        {(Object.keys(WALL_THEMES) as WallColor[]).map((c) => (
+          <button
+            key={c}
+            onClick={() => handleColorChange(c)}
+            title={WALL_THEMES[c].label}
+            aria-label={`Wall color: ${WALL_THEMES[c].label}`}
+            className={cn(
+              "h-6 w-6 rounded-full border border-border transition-transform",
+              activeColor === c ? "scale-110 ring-2 ring-sage ring-offset-1 ring-offset-surface" : "opacity-80 hover:scale-105"
+            )}
+            style={{ background: WALL_THEMES[c].dot }}
+          />
+        ))}
+      </div>
+
+      <p className="absolute bottom-3 right-4 rounded-full bg-surface/90 border border-border backdrop-blur-md px-3 py-1 font-sans text-[13px] text-text-muted shadow-xs">
+        Shown to scale above a 48″ sideboard
+      </p>
     </div>
   );
 }
 
-/** Every size side by side, at the same scale, with the photo inside each. */
+/**
+ * Tabletop easel view with standing easel strut shadow and interactive CSS 3D tilt on hover.
+ */
+export function TablePreview({ dims, ...p }: Common & { dims: { w: number; h: number } }) {
+  const [ref, width] = useElementWidth<HTMLDivElement>();
+  const [tilt, setTilt] = useState({ x: 4, y: 0 });
+  const geo = frameGeometry(dims, p.mat, !!p.engraving);
+  const maxH = 290;
+  const ppi = width ? Math.min((width * 0.6) / geo.outerW, maxH / geo.outerH) : 0;
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    setTilt({ x: 4 - ((e.clientY - rect.top) / rect.height) * 2, y: x * 12 });
+  };
+
+  const handleMouseLeave = () => {
+    setTilt({ x: 4, y: 0 });
+  };
+
+  return (
+    <div
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="relative flex h-[480px] flex-col items-center justify-end overflow-hidden rounded-[2rem] bg-gradient-to-b from-surface via-ivory to-ivory-deep border border-border shadow-card"
+      style={{ perspective: "1000px" }}
+    >
+      {/* Wall backdrop behind table */}
+      <div className="absolute inset-0 h-[68%] bg-gradient-to-b from-surface to-ivory opacity-95" />
+
+      {/* Frame resting on easel */}
+      {ppi > 0 && (
+        <div className="relative z-10 mb-8 flex flex-col items-center">
+          {/* Standing easel strut diagonal shadow behind frame */}
+          <div
+            className="pointer-events-none absolute -bottom-3 left-1/2 -translate-x-1/2 w-4/5 h-20 opacity-45 blur-md"
+            style={{
+              background: "radial-gradient(ellipse at 50% 100%, rgba(59,36,22,0.5) 0%, rgba(59,36,22,0) 70%)",
+              transform: "rotateX(75deg) translateZ(-10px) scale(1.3, 2)",
+            }}
+          />
+
+          {/* Frame with subtle CSS 3D tilt */}
+          <div
+            className="transition-transform duration-200 ease-out"
+            style={{
+              transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
+              transformStyle: "preserve-3d",
+            }}
+          >
+            <FramedPhoto {...p} dims={dims} ppi={ppi} />
+          </div>
+
+          {/* Contact shadow directly where bottom edge meets tabletop */}
+          <div
+            className="mt-[-2px] h-3 w-[92%] rounded-full opacity-60 blur-[2px]"
+            style={{ background: "rgba(59,36,22,0.6)" }}
+          />
+        </div>
+      )}
+
+      {/* Wooden tabletop */}
+      <div className="relative z-0 h-[32%] w-full border-t border-[#BA9371] bg-gradient-to-b from-[#C49B75] via-[#B88E67] to-[#996F48] shadow-inner">
+        {/* Tabletop beveled edge highlight */}
+        <div className="h-1 w-full bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+      </div>
+
+      <div className="absolute bottom-3 left-0 right-0 z-20 flex justify-center">
+        <span className="rounded-full bg-surface/90 border border-border backdrop-blur-md px-4 py-1 font-sans text-[13px] text-text-muted shadow-xs">
+          Standing table display · hover to tilt
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Size Comparison: shows all sizes to true relative scale on a wall scene,
+ * preventing card overflow.
+ */
 export function SizeComparison({
   sizes,
   orientation,
@@ -125,33 +322,101 @@ export function SizeComparison({
   style: FrameStyle;
 }) {
   const [ref, width] = useElementWidth<HTMLDivElement>();
+  const [scaleMode, setScaleMode] = useState<"all" | "desk" | "wall">("all");
+
   const all = sizes.map((s) => ({ s, d: printDims(s, orientation) }));
-  const geos = all.map(({ d }) => frameGeometry(d, false, false));
-  const totalW = geos.reduce((a, g) => a + g.outerW, 0);
-  const maxH = Math.max(...geos.map((g) => g.outerH));
-  // Wrap onto ~2 rows on desktop, ~3 on phones
-  const rows = width < 640 ? 3 : 2.4;
-  const ppi = width ? Math.min((width * rows) / (totalW + sizes.length * 3), (width < 640 ? 170 : 200) / maxH) : 0;
+
+  const filtered = all.filter(({ s }) => {
+    const isDesk = s.width_in <= 7 && s.height_in <= 7;
+    if (scaleMode === "desk") return isDesk;
+    if (scaleMode === "wall") return !isDesk;
+    return true;
+  });
+
+  const maxDimH = Math.max(...filtered.map(({ d }) => d.h));
+  const totalW = filtered.reduce((acc, { d }) => acc + d.w + 1.6, 0);
+
+  const availableW = Math.max(280, width - 40);
+  const rows = width < 600 ? (scaleMode === "all" ? 2.8 : 1.8) : scaleMode === "all" ? 2.2 : 1.4;
+  const ppi = width ? Math.min((availableW * rows) / totalW, (width < 600 ? 150 : 185) / maxDimH) : 0;
+
   return (
-    <div ref={ref} className="rounded-[2rem] bg-[radial-gradient(ellipse_at_top,#FBF3EA_0%,#F3E6D6_80%)] p-5 sm:p-8">
-      {ppi > 0 && (
-        <div className="flex flex-wrap items-end justify-center gap-x-5 gap-y-8">
-          {all.map(({ s, d }) => (
+    <div
+      ref={ref}
+      className="relative overflow-hidden rounded-[2rem] bg-ivory border border-border p-5 sm:p-7 shadow-card"
+    >
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="font-serif text-2xl text-text">To-scale size comparison</h3>
+          <p className="text-[14px] text-text-muted">All sizes drawn at matching scale with your photo</p>
+        </div>
+        <div className="flex gap-1 rounded-full bg-surface border border-border p-1 shadow-xs">
+          {(
+            [
+              ["all", "All sizes"],
+              ["desk", "Desk (2×2 – 5×7)"],
+              ["wall", "Wall (A5 – A2)"],
+            ] as const
+          ).map(([m, label]) => (
             <button
-              key={s.id}
-              onClick={() => onSelect(s)}
-              className={cn("group flex flex-col items-center gap-2 rounded-xl p-1 transition", s.id === selectedId ? "" : "opacity-80 hover:opacity-100")}
-              aria-pressed={s.id === selectedId}
-              aria-label={`${s.label}, ${d.w} by ${d.h} inches, ${formatINR(s.price)}`}
+              key={m}
+              onClick={() => setScaleMode(m)}
+              className={cn(
+                "rounded-full px-3 py-1 font-sans text-[12px] font-medium transition",
+                scaleMode === m ? "bg-sage text-on-sage shadow-xs" : "text-text hover:bg-ivory"
+              )}
             >
-              <FramedPhoto src={src} dims={d} ppi={ppi} style={style} mat={false} className={cn("transition duration-500 group-hover:-translate-y-1", s.id === selectedId && "ring-2 ring-sage ring-offset-4 ring-offset-cream")} />
-              <span className={cn("label text-[13px]", s.id === selectedId ? "text-sage-dark" : "text-brown")}>{s.label}</span>
-              <span className="-mt-1.5 text-[13px] text-muted">{formatINR(s.price)}</span>
+              {label}
             </button>
           ))}
         </div>
+      </div>
+
+      {ppi > 0 && (
+        <div className="flex flex-wrap items-end justify-center gap-x-4 gap-y-7 pb-4">
+          {filtered.map(({ s, d }) => {
+            const isSelected = s.id === selectedId;
+            return (
+              <button
+                key={s.id}
+                onClick={() => onSelect(s)}
+                className={cn(
+                  "group flex flex-col items-center gap-1.5 rounded-xl p-1.5 transition-transform duration-200",
+                  isSelected ? "scale-105" : "opacity-85 hover:opacity-100 hover:-translate-y-1"
+                )}
+                aria-pressed={isSelected}
+                aria-label={`${s.label}, ${d.w} by ${d.h} inches, ${formatINR(s.price)}`}
+              >
+                <div
+                  className={cn(
+                    "rounded-sm transition-all duration-300",
+                    isSelected ? "ring-2 ring-sage ring-offset-4 ring-offset-ivory" : ""
+                  )}
+                >
+                  <FramedPhoto src={src} dims={d} ppi={ppi} style={style} mat={false} />
+                </div>
+                <span className={cn("font-sans font-semibold text-[15px] mt-1", isSelected ? "text-sage" : "text-text")}>
+                  {s.label}
+                </span>
+                <span className="-mt-1 font-sans font-semibold text-[14px] text-text-muted [font-variant-numeric:lining-nums_tabular-nums]">
+                  {formatINR(s.price)}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       )}
-      <p className="mt-6 text-center text-[13px] text-muted">All frames are drawn at the same scale. Tap a size to choose it.</p>
+
+      {/* Silhouette anchor bar */}
+      <div className="mt-4 flex items-center justify-between border-t border-border pt-3 text-[13px] text-text-muted">
+        <span className="flex items-center gap-2">
+          <span className="inline-block h-3 w-8 rounded-t-sm bg-border" /> Table & shelf sizes
+        </span>
+        <span className="flex items-center gap-2">
+          <span className="inline-block h-4 w-12 rounded-t-sm bg-border/80" /> Wall gallery sizes
+        </span>
+        <span>Tap any size to select</span>
+      </div>
     </div>
   );
 }

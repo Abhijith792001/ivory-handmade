@@ -37,7 +37,7 @@ export function SettingsPanel() {
     setTimeout(() => setSaved(false), 2000);
   };
 
-  if (!v) return <Loader2 className="mx-auto h-6 w-6 animate-spin text-sage-dark" />;
+  if (!v) return <Loader2 className="mx-auto h-6 w-6 animate-spin text-sage" />;
   const field = (k: keyof Values, label: string) => (
     <div>
       <Label htmlFor={k}>{label}</Label>
@@ -46,8 +46,8 @@ export function SettingsPanel() {
   );
   return (
     <div className="max-w-xl">
-      <h2 className="font-serif text-3xl">Extras</h2>
-      <p className="mt-1 text-[16px] text-muted">Add-on prices used by the frame and gift builders.</p>
+      <h2 className="font-serif text-3xl text-text">Extras</h2>
+      <p className="mt-1 text-[16px] text-text-muted">Add-on prices used by the frame and gift builders.</p>
       <div className="card-soft mt-6 grid gap-5 p-6">
         {field("mat_price", "White mat (₹)")}
         {field("engraving_price", "Engraving line (₹)")}

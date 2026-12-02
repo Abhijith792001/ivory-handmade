@@ -58,12 +58,12 @@ export default function FAQPage() {
         <div className="space-y-3">
           {faqs.map((f, i) => (
             <FadeUp key={f.q} delay={i * 0.04}>
-              <details className="group card-soft p-0 [&_summary::-webkit-details-marker]:hidden">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 font-serif text-xl">
+              <details className="group card-soft p-0 [&_summary::-webkit-details-marker]:hidden border border-border bg-surface">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 font-serif text-xl text-text">
                   {f.q}
-                  <Plus className="h-5 w-5 shrink-0 text-sage-dark transition duration-300 group-open:rotate-45" />
+                  <Plus className="h-5 w-5 shrink-0 text-sage transition duration-300 group-open:rotate-45" />
                 </summary>
-                <p className="px-6 pb-6 text-[17px] leading-[1.7] text-ink">{f.a}</p>
+                <p className="px-6 pb-6 text-[16px] leading-[1.7] text-text">{f.a}</p>
               </details>
             </FadeUp>
           ))}

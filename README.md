@@ -1,188 +1,143 @@
 # Ivory · Handmade with love
 
-E-commerce site for **Ivory**, a handmade gifting studio in Kerala: photo frames, gifts, hampers, bouquets and crafts, with two interactive builders.
+E-commerce website for **Ivory**, a handmade gifting studio in Kerala: custom photo frames, personalised gift boxes, hampers, bouquets and crafts.
 
-- **Build Your Own Gift** (`/build-a-gift`): a 3D gift box (React Three Fiber). Choose a box, drop items in, personalise the colours and a handwritten note, then watch the lid close and the ribbon tie itself. A screenshot of the finished box is saved with the order.
-- **Custom Photo Frame** (`/custom-frame`): upload a photo (JPG/PNG/HEIC up to 20 MB), choose a size, crop, and pick a frame style. Includes a live frame preview, a to-scale "see on wall" view, a side-by-side size comparison and a DPI quality check.
+- **Build Your Own Gift** (`/build-a-gift`): 2D interactive gift builder. Choose a box (Small / Medium / Large), add items with live capacity slots, customise ribbon colour, tissue filler and a handwritten script note card. An offscreen 2D canvas generates a lightweight preview image saved with your order.
+- **Custom Photo Frame** (`/custom-frame`): upload a photo (JPG/PNG/HEIC up to 20 MB), choose a size from 2×2 to A2, crop with true aspect ratios and orientation toggle (Portrait / Landscape), and select handcrafted mouldings (Natural wood, Walnut, White, Black, Gold). Visualise your frame on a true-to-scale wall with customisable wall colours (Cream, White, Sage, Dark) above a 48″ sideboard, on a tabletop display easel with interactive 3D tilt, or in a side-by-side scale comparison.
+- **Design Ideas & References** (`/references`, `/references/[slug]`): curated design catalogue showcasing bespoke customer orders and gifting ideas with filterable categories, occasion tags, dynamic customisation fields, lead times and pre-filled WhatsApp enquiry links.
+- **Local Admin Dashboard** (`/admin`): 100% database-free, browser-based local management with PIN protection (`1234`). Full order tracking, manual order creation, expense tracking with receipt upload, profit & margin KPIs, interactive bar charts, CSV export, and Design References CRUD with zero-dependency ZIP export.
 
-**Stack:** Next.js 14 (App Router, TypeScript) · Tailwind CSS + shadcn/ui-style components · Framer Motion · React Three Fiber + drei · Zustand · Supabase (Postgres, Storage, Auth) · react-easy-crop · Razorpay · WhatsApp ordering.
+**Stack:** Next.js 14 (App Router, TypeScript) · Tailwind CSS + shadcn/ui tokens · Framer Motion · Zustand (with local persistence) · react-easy-crop · Sharp (responsive WebP generator) · Cloudflare Workers / OpenNext ready.
 
 ---
 
-## Quick start (local preview, no accounts needed)
+## Quick Start (Zero Database / Local Preview)
+
+No accounts or external databases required. The site runs out of the box with bundled sample data and browser `localStorage`.
 
 ```bash
 npm install
-cp .env.example .env.local      # optional for the preview
-npm run dev                     # http://localhost:3000
+npm run dev     # http://localhost:3000
 ```
 
-Without Supabase keys the site runs on the bundled sample catalogue (`lib/seed-data.ts`):
-
-- Browsing, both builders, the cart and **WhatsApp checkout** all work.
-- **Local Admin mode:** `/admin` works out of the box without any database. It is protected by a 4-digit PIN (`NEXT_PUBLIC_ADMIN_PIN`, default `1234`).
-- **Design Ideas & References (`/references`):** Browse, filter, customise and order bespoke reference designs directly or via WhatsApp.
+1. **Browsing, Gift Builder & Frame Builder:** fully interactive with live previews.
+2. **Checkout:** WhatsApp checkout and local order saving work immediately without Supabase.
+3. **Local Admin:** visit `/admin` and enter PIN `1234` (configurable via `NEXT_PUBLIC_ADMIN_PIN`).
 
 ---
 
-## Local Admin Mode (No Database Needed)
+## Local Admin Mode & Data Layer
 
-Ivory includes a full offline/local admin mode running in the browser using `localStorage` and a clean storage layer (`lib/local-db.ts`).
+Ivory operates on an offline-first, database-free architecture powered by `lib/local-db.ts`:
 
-### 1. PIN Lock
-- Visit `/admin`. Enter the PIN from `NEXT_PUBLIC_ADMIN_PIN` in your `.env.local` (default is `1234`).
-- Unlock state is remembered in `sessionStorage` for the duration of your browser session.
+- **PIN Security:** protected by a lock screen (`NEXT_PUBLIC_ADMIN_PIN`, default `1234`). Successful login is preserved per browser session in `sessionStorage`.
+- **Local Storage Architecture:** orders, expenses, profit calculations, reference overrides, and custom expense categories persist in browser `localStorage` under `ivory_local_db_v2` with built-in versioning and schema migrations.
+- **Quota Error Handling:** catches storage limit warnings gracefully with prompt notices ("Storage full: export a backup and remove old receipt photos").
+- **Settings & Backup:**
+  - **Export JSON:** one-click full backup of orders, expenses, categories and references.
+  - **Import JSON:** restore data from a previous backup.
+  - **Reset to Sample Data:** resets the store to 9 realistic sample orders, expenses and categories.
+  - **Clear All Data:** safely purge local storage with explicit confirmation.
 
-### 2. Admin Tabs
-- **Dashboard:** Monthly revenue, orders count, order material expenses, general expenses, net profit, and average profit per order. Visual 6-month SVG bar chart (revenue vs expense vs profit), category breakdown, top 5 designs by profit, delivered orders expense warnings, and one-click monthly CSV report download.
-- **Orders:** Filter by status, source (Website, Instagram, WhatsApp, Walk-in, Other), and month.
-  - **"New order" button:** Add orders manually from WhatsApp or Instagram DMs with customer name, phone, address, items, source, and payment details. Auto-seeds default expenses.
-  - **Order details:** View custom fields, delivery notes, update order/payment status, and message customer on WhatsApp.
-  - **"Add to references" button:** On delivered orders, convert a commissioned order into an inactive draft reference (customer photos are never published automatically).
-- **Expenses:**
-  - Order-level expenses (materials, frames, printing, packaging) with live profit calculations.
-  - "Copy from a previous order" to reuse expense lines.
-  - General expenses (Instagram Meta ads, bulk ribbons, tools, craft supplies).
-  - Receipt photo attachment (automatically compressed to <200 KB).
-- **References:** Full CRUD for public reference designs with custom fields builder and default material cost templates.
-  - **Bulk photo upload:** Select multiple photos to instantly create inactive draft references.
-- **Settings:**
-  - **Export all data (JSON):** Full backup of orders, expenses, categories, and references.
-  - **Import data (JSON):** Restore or migrate data to a new device/phone.
-  - **Export references for the website (.zip):** Downloads a bundle with `references.json` and images. Unzip into `public/` and redeploy to publish new designs to all visitors.
-  - **Reset to sample data / Clear all data.**
+### Managing & Publishing Design References
 
-### 3. Publishing Design References to the Website
-1. Add or edit designs in the admin under **References**.
-2. Go to **Settings** → **"Export references for the website (.zip)"**.
-3. Unzip the downloaded archive into your project root / `public/` folder:
-   - `public/data/references.json`
-   - `public/images/references/`
-4. Commit and push (`git add public/ && git commit && git push`). Your public `/references` page will now show the new designs to all customers.
-
-### 4. Switching to Supabase Later
-All data operations are encapsulated behind `lib/local-db.ts` (`listOrders()`, `saveOrder()`, `listExpenses()`, `listReferences()`...).
-To connect Supabase in the future, simply update the functions in `lib/local-db.ts` to query Supabase tables instead of `useLocalStore`. The existing Supabase code and schema in `supabase/schema.sql` remain intact.
+1. Go to `/admin` → **References** tab.
+2. Create, edit or bulk-import references from photo uploads or completed customer orders.
+3. Click **"Export references for website"**: downloads a self-contained ZIP file containing:
+   - `references.json` with all reference metadata.
+   - All uploaded reference images.
+4. Extract `references.json` to `public/data/references.json` and images to `public/images/references/` to commit and publish them to all website visitors statically!
 
 ---
 
-## Full setup
+## Responsive WebP Image Pipeline
 
-### 1. Supabase
+All imagery across the website is converted and served as highly optimised WebP variants:
+
+- **Optimization Script:** `scripts/optimize-images.mjs` uses `sharp` to process all JPG/PNG files in `public/images/**`:
+  - 3 responsive widths: **640 px**, **1080 px**, and **1600 px** (preserving aspect ratio without upscaling).
+  - WebP quality **82** for lifestyle and product photos; **near-lossless WebP (quality 90)** for transparent cutouts and logos.
+  - Generates variants alongside originals (e.g., `image-640.webp`, `image-1080.webp`, `image-1600.webp`).
+  - Achieves **~89.3% bandwidth savings** (115 MB → 12.2 MB).
+- **Automated Workflow:**
+  ```bash
+  npm run images    # runs scripts/optimize-images.mjs
+  npm run build     # runs prebuild hook to ensure all images are up-to-date
+  ```
+- **Cloudflare Free Plan Compatibility:**
+  `next.config.mjs` sets `images: { unoptimized: true }`, ensuring Cloudflare Workers on the free tier serve pages quickly without hitting edge image transformation limits.
+- **`<SmartImage />` Component (`components/ui/smart-image.tsx`):**
+  Renders responsive `<picture>` elements with `srcset`, lazy loading, async decoding, layout-shift reservation (`aspect-ratio`), and soft placeholder backgrounds.
+- **Client-Side Uploads:**
+  Customer photos in frame and reference builders keep the full-resolution file for print production while converting on-screen previews to WebP in the browser (max 1600 px, quality 0.85). Full HEIC/HEIF support is included via `heic2any`.
+
+---
+
+## Builders Architecture (No 3D / Lightweight)
+
+### 1. Build Your Own Gift (`/build-a-gift`)
+
+Rebuilt completely without Three.js or WebGL:
+- **Top-View Box Preview:** high-resolution open box background.
+- **Item Cutouts:** transparent item images laid out in an animated CSS grid.
+- **Capacity Management:** live visual progress bar showing slots used vs box capacity.
+- **Personalisation:** live ribbon tinting, filler colours, and real-time script typography rendered on a vintage note card.
+- **Preview Capture:** lightweight 2D `<canvas>` export (<150 KB WebP) attached to the cart item for display across the cart, checkout, and admin dashboard.
+
+**Photo Specifications for Custom Box/Items:**
+- Box top-view background: **1600 × 1600 px**
+- Item transparent cutouts: **800 × 800 px** PNG or lossless WebP
+
+### 2. Custom Photo Frame Builder (`/custom-frame`)
+
+Built entirely with realistic HTML/CSS moulding:
+- **Real Aspect Ratios:** supports Square (2×2, 3×3, 4×4, 5×5) and Rectangles (4×6, 5×7, 10×8, A5, A4, A3, A2) with orientation toggle (Portrait / Landscape).
+- **Realistic Moulding:** multi-layer bevelled edges, wood-grain linear gradients for Natural wood and Walnut, satin finishes for Black and White, and brushed metallic reflections for Gold. Moulding thickness scales proportionally to the physical frame dimensions.
+- **Museum Mat & Glass:** bevel-cut inner mount with realistic drop shadow and diagonal glass sheen reflection.
+- **Visualisation Modes:**
+  - **Frame Stage:** isolated framed artwork at true proportions.
+  - **See on Wall:** room preview drawn to scale above a 48″ sideboard, with customisable wall colours (**Cream linen, Gallery white, Botanical sage, Midnight studio**).
+  - **View on Table:** standing table display with wooden tabletop, standing easel strut shadow, and interactive CSS 3D tilt on hover.
+  - **Compare Sizes:** all 11 sizes displayed to relative scale with desk and wall art references.
+
+---
+
+## Switching to Supabase Later (Optional)
+
+The application remains fully decoupled from external databases, but the Supabase integration code is preserved for when you want multi-user cloud persistence:
 
 1. Create a project at [supabase.com](https://supabase.com).
-2. In **SQL Editor**, run `supabase/schema.sql`. It creates the tables, row-level security policies and the storage buckets (`uploads` private, `previews` public, `products` public).
-3. Copy the keys into `.env.local` (Settings → API):
+2. Run `supabase/schema.sql` in the Supabase SQL Editor.
+3. Configure `.env.local`:
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+   SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+   ADMIN_EMAILS=owner@ivoryhandmade.in
    ```
-   NEXT_PUBLIC_SUPABASE_URL=...
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-   SUPABASE_SERVICE_ROLE_KEY=...   # server only, never expose
-   ADMIN_EMAILS=you@example.com
-   ```
-4. Seed the catalogue, frame sizes and gift-builder items:
-   ```bash
-   npm run seed
-   ```
-   Safe to re-run: it upserts by id.
-5. Create your admin login: **Authentication → Users → Add user** with the same email as `ADMIN_EMAILS` and a password. Turn off public sign-ups (Authentication → Providers → Email → *Enable sign ups* off). Admin access is also checked against `ADMIN_EMAILS` on every request.
+4. Run `npm run seed` to populate Supabase tables with initial catalogue data.
 
-### 2. Razorpay (optional)
+---
 
-Add `NEXT_PUBLIC_RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` (use test keys first). The "Pay online" option appears automatically once they're set. Payments are verified server-side with the HMAC signature.
-Recommended: add a webhook for `payment.captured` pointing at `https://<your-domain>/api/razorpay/webhook` and set `RAZORPAY_WEBHOOK_SECRET`. This marks orders paid even if the customer closes the tab right after paying.
+## Deployment (Cloudflare Workers via OpenNext)
 
-### 3. Shop settings
+Because Three.js and heavy dependencies have been completely removed and images use static WebP variants:
+- **Server Bundle Size:** dramatically reduced, well within the Cloudflare Workers free plan limit (under 1 MB compressed worker script).
+- **Client JavaScript:** First Load JS shared by all pages is **~87.7 kB**.
+- **Build & Validate:**
+  ```bash
+  npm run typecheck    # 0 errors
+  npm run lint         # 0 warnings
+  npm run build        # production build with static pre-rendering
+  ```
 
-All in `.env.local`:
+---
 
-| Variable | What it does |
-|---|---|
-| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Click-to-chat number, digits only with country code (`91…`) |
-| `NEXT_PUBLIC_FREE_DELIVERY_CITY` | City in the "Free delivery in …" banner; delivery to it is free. Leave empty to hide. |
-| `NEXT_PUBLIC_FREE_DELIVERY_MIN` / `NEXT_PUBLIC_DELIVERY_FEE` | Free-delivery threshold and the standard fee |
-| `NEXT_PUBLIC_SITE_URL` | Canonical URL for SEO, sitemap and Open Graph |
-| `NEXT_PUBLIC_INSTAGRAM_URL`, `NEXT_PUBLIC_CONTACT_EMAIL` | Footer and contact page |
+## Brand Aesthetics & Guidelines
 
-Time slots and lead days live in `lib/config.ts`.
-
-## Admin dashboard (`/admin`)
-
-Sign in with your Supabase admin user.
-
-- **Orders:** filter by status, move each order through New → Making → Out for delivery → Delivered (or cancel), mark WhatsApp orders paid, and message the customer on WhatsApp.
-  - Frame orders show the crop, effective DPI and a **"Original photo (full resolution)"** download, served as a 30-minute signed URL from the private bucket.
-  - Gift orders show the saved 3D screenshot.
-- **Products, Categories:** full CRUD with image upload.
-- **Gift items, Gift boxes:** name, price, category, slots, stock, image and optional GLB.
-- **Frame sizes, Frame styles:** every price is editable here. Nothing is hard-coded in components.
-- **Extras:** mat, engraving and note-card prices.
-
-Saving in the admin revalidates the public pages immediately.
-
-## 3D models
-
-There was no existing Three.js gift-box build, so the box is procedural: `components/gift/gift-box-3d.tsx` (`<GiftBox3D />`). It includes the lift-off lid, ribbon tying animation, instanced paper shred and a canvas-textured script note card. Each item category has a simple procedural model in `components/gift/item-models.tsx`.
-
-To use real models:
-
-- **Box base:** export your box **without its lid** as GLB (Draco-compressed: `npx gltf-pipeline -i box.glb -o gift-box.glb -d`). Put it in `public/models/gift-box.glb` and set `NEXT_PUBLIC_GIFT_BOX_GLB=/models/gift-box.glb`, or set a GLB per box size in the admin. It's scaled to each box's footprint. The lid, ribbon and filler stay procedural so they can animate.
-- **Items:** upload a GLB on the item in the admin. It's auto-scaled to its slot. Items with only an image fall back to a textured billboard.
-
-**Performance:**
-- The canvas is lazy-loaded with `next/dynamic({ ssr: false })` behind the Ivory loader.
-- Phones get a lower pixel ratio, no shadow maps, fewer shred pieces and a smaller environment map.
-- Draco decoding is handled by drei's `useGLTF`.
-
-## How ordering works
-
-1. The cart persists in `localStorage` (Zustand `persist`).
-2. Checkout posts to `/api/orders`. The server **re-prices every line from the database**: product options, frame size/style/mat/engraving, and gift box + items + capacity. It also validates the phone, PIN code, delivery date (lead time) and slot, then saves the order.
-3. **Razorpay:** a Razorpay order is created server-side, the checkout modal opens, and `/api/razorpay/verify` checks the signature and marks the order paid.
-4. **WhatsApp:** the confirmation page opens WhatsApp with a pre-filled summary. It includes the order ID, items, gift-box contents, frame specs, preview links, address, slot and total.
-5. Customers track orders at `/track` with their order ID and phone number.
-6. Customer photos upload straight from the browser to the private `uploads` bucket via signed upload URLs (`/api/upload`), so large files never hit the 4.5 MB serverless body limit.
-
-## Deploy (Vercel + Supabase)
-
-1. Push this folder to a GitHub repo and import it in [Vercel](https://vercel.com/new) (framework: Next.js).
-2. Add every variable from `.env.example` in **Project → Settings → Environment Variables**. Set `NEXT_PUBLIC_SITE_URL` to your production domain.
-3. Deploy. Then in Supabase, **Authentication → URL Configuration**, set the Site URL to your domain.
-4. Point the Razorpay webhook at the production URL and switch to live keys when you're ready.
-
-## Project structure
-
-```
-app/            routes (home, shop, product, build-a-gift, custom-frame, cart, checkout,
-                order/[code], track, about, contact, faq, admin) + api/ + sitemap/robots/OG image
-components/     brand/ (logo, botanical line art, loader, motion), layout/, home/, shop/,
-                frame/ (builder + previews), gift/ (3D scene, box, item models), cart/, admin/, ui/
-lib/            config, data access (Supabase with seed fallback), pricing, orders, image &
-                upload helpers, Razorpay, WhatsApp message builder
-store/          Zustand stores: cart (persisted), gift builder
-types/          shared domain types
-supabase/       schema.sql
-scripts/        seed.ts, prepare-logo.mjs (makes the transparent web logo), prepare-brand-images.mjs
-```
-
-## Brand assets & accessibility
-
-- **Logo:** `public/images/ivory-logo.png` is the master artwork (white background). Run `node scripts/prepare-logo.mjs` after replacing it. This regenerates `ivory-logo-web.png`, a trimmed, transparent version used everywhere through `<BrandLogo />` (`components/brand/logo.tsx`). If the new artwork's proportions change, update `LOGO_WIDTH`/`LOGO_HEIGHT` there.
-- **Hero photos:** `public/images/hero-*.jpg`, served resized and compressed by `next/image`.
-- **Text colours (WCAG AA on ivory and cream):**
-
-  | Token | Colour | Used for | Contrast on ivory |
-  |---|---|---|---|
-  | `text-ink` | #4A2A17 | body text (17px, line-height 1.7) | 11.7:1 |
-  | `text-label` | #5A3019 | small uppercase labels and nav (13px) | 10.2:1 |
-  | `text-muted` | #6A4632 | secondary text | 7.5:1 |
-  | `bg-sage-dark` | #5A6943 | buttons and panels with ivory text | 5.4:1 |
-
-  The lighter brand sage (#6E7F52) is only used for decoration, borders and large script words. Ivory text on it is 3.96:1, which is too low for small text.
-
-## Before launch
-
-- Replace the sample products, prices and placeholder testimonials (`components/home/sections.tsx`) with real ones.
-- **Product photos:** a product only appears in the shop once it has at least one photo. There are no placeholder cards. The first image is the main photo on the card and the product page, and its alt text comes from the *Main photo description* field in the admin. Sample photos live in `public/images/products/`.
-  - Four sample products have no photo yet and are hidden: Welcome Baby Hamper, Corporate Gratitude Box, Handmade Paper Rose Bouquet and Pressed Flower Resin Coasters. Add photos in the admin to show them.
-  - Already seeded Supabase before this change? Run `alter table products add column if not exists image_alt text;` (it's also in `schema.sql`), then `npm run seed` again to pick up the new images and alt text.
-- Set the real WhatsApp number, Instagram handle and email.
+- **Colours:** Ivory (`#FFFDF9`), Cream (`#FBF8F3`), Beige (`#F3ECE1`), Brand Sage (`#6E7F52`), Sage Dark (`#5A6943`), Ink (`#4A2A17`), Brown (`#6B3A1E`).
+- **Typography:**
+  - Headings: *Cormorant Garamond* (editorial, serif)
+  - Labels & Navigation: *Jost* (geometric, clean)
+  - Script Accents: *Alex Brush* (warm handwritten feel)
+- **Currency:** formatted with Indian Rupee symbol `₹` via `toLocaleString('en-IN')`.

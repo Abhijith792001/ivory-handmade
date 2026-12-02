@@ -10,8 +10,8 @@ export default async function OGImage() {
   const logo = await fetch(new URL("../public/images/ivory-logo-web.png", import.meta.url)).then((r) => r.arrayBuffer());
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "#FBF3EA" }}>
-        <div style={{ position: "absolute", width: 520, height: 520, borderRadius: 999, background: "#F3E6D6" }} />
+      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "#F7F1E8" }}>
+        <div style={{ position: "absolute", width: 520, height: 520, borderRadius: 999, background: "#EFE5D6" }} />
         {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
         <img src={logo as unknown as string} width={604} height={450} style={{ position: "relative" }} />
       </div>

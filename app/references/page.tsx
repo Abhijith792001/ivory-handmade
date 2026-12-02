@@ -1,21 +1,37 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
-import { getReferences } from "@/lib/data";
-import { ReferencesView } from "@/components/references/references-view";
-import { IvoryLoader } from "@/components/brand/loader";
+import { ReferencesBrowser } from "@/components/references/references-browser";
+import { getPublicReferences } from "@/lib/references";
+import { FlowerSprig } from "@/components/brand/botanical";
 
 export const metadata: Metadata = {
-  title: "Design Ideas & References",
-  description: "Browse bespoke reference designs created at the Ivory studio. Pick a design, customise details, and order directly or enquire on WhatsApp.",
+  title: "Design Ideas & Bespoke References | Ivory Handmade",
+  description:
+    "Explore our archive of bespoke handcrafted frames, gift hampers and custom keepsakes made with love in Kerala. Browse design ideas and order your custom design.",
 };
 
-export const revalidate = 3600;
-
 export default async function ReferencesPage() {
-  const initialReferences = await getReferences();
+  const references = await getPublicReferences();
+
   return (
-    <Suspense fallback={<IvoryLoader className="py-24" compact />}>
-      <ReferencesView initialReferences={initialReferences} />
-    </Suspense>
+    <div className="relative py-12 sm:py-16">
+      <FlowerSprig className="pointer-events-none absolute -right-8 top-12 h-64 w-40 rotate-12 opacity-25" />
+      <div className="container">
+        {/* Page Header */}
+        <div className="max-w-2xl">
+          <p className="label text-sage-dark">Design Archive</p>
+          <h1 className="mt-2 font-serif text-4xl text-brown sm:text-5xl lg:text-6xl">
+            Design Ideas & References
+          </h1>
+          <p className="mt-4 text-base leading-relaxed text-ink sm:text-lg">
+            A curated gallery of past custom commissions, bespoke framing designs and special gifts crafted in our Kerala studio. Choose an existing idea, customise details or ask us to adapt it for you.
+          </p>
+        </div>
+
+        {/* References Browser Component */}
+        <div className="mt-10">
+          <ReferencesBrowser initialReferences={references} />
+        </div>
+      </div>
+    </div>
   );
 }

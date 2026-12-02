@@ -4,56 +4,76 @@
 
 @layer base {
   :root {
-    /* shadcn tokens mapped to the Ivory palette */
-    --background: 31 69% 95%;       /* #FBF3EA */
-    --foreground: 22 56% 27%;       /* #6B3A1E */
-    --card: 33 56% 90%;             /* #F3E6D6 */
-    --card-foreground: 22 56% 27%;
-    --popover: 31 69% 97%;
-    --popover-foreground: 22 56% 27%;
-    --primary: 81 21% 41%;          /* #6E7F52 sage */
-    --primary-foreground: 31 69% 96%;
-    --secondary: 34 61% 77%;        /* #E8C9A1 beige */
-    --secondary-foreground: 22 56% 27%;
-    --muted: 33 45% 88%;
-    --muted-foreground: 22 36% 30%;  /* #6A4632 */
-    --accent: 33 56% 90%;
-    --accent-foreground: 22 56% 27%;
-    --destructive: 4 60% 45%;
+    /* 60-30-10 Design Tokens */
+    --surface: #FFFFFF;
+    --ivory: #F7F1E8;
+    --ivory-deep: #EFE5D6;
+    --border: #E8DCCB;
+    --sage: #4F5E3A;
+    --sage-hover: #3F4C2E;
+    --sage-soft: #E9EDE1;
+    --terracotta: #B5562F;
+    --text: #3B2416;
+    --text-muted: #6B5444;
+    --on-sage: #FFFFFF;
+
+    /* shadcn semantic tokens mapped to Ivory palette */
+    --background: 0 0% 100%;            /* #FFFFFF */
+    --foreground: 23 45% 16%;           /* #3B2416 */
+    --card: 0 0% 100%;                  /* #FFFFFF */
+    --card-foreground: 23 45% 16%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 23 45% 16%;
+    --primary: 86 24% 30%;               /* #4F5E3A sage */
+    --primary-foreground: 0 0% 100%;    /* #FFFFFF on-sage */
+    --secondary: 36 43% 94%;            /* #F7F1E8 ivory */
+    --secondary-foreground: 23 45% 16%;
+    --muted: 36 43% 94%;
+    --muted-foreground: 25 22% 34%;      /* #6B5444 text-muted */
+    --accent: 36 43% 94%;
+    --accent-foreground: 23 45% 16%;
+    --destructive: 18 59% 45%;          /* #B5562F terracotta */
     --destructive-foreground: 0 0% 100%;
-    --border: 32 40% 82%;
-    --input: 32 40% 80%;
-    --ring: 81 21% 41%;
+    --input: 35 38% 85%;                /* #E8DCCB border */
+    --ring: 86 24% 30%;                 /* #4F5E3A sage */
     --radius: 1.25rem;
   }
 
   * { @apply border-border; }
   html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
   body {
-    @apply bg-ivory font-sans text-[17px] leading-[1.7] text-ink antialiased;
-    background-image: var(--linen);
+    @apply bg-surface font-sans text-[16px] leading-[1.6] text-text antialiased;
   }
-  h1, h2, h3, h4 { @apply font-serif font-medium text-brown; }
-  ::selection { background: #e8c9a1; color: #6b3a1e; }
-  :focus-visible { outline: 2px solid #6e7f52; outline-offset: 3px; border-radius: 6px; }
+  h1, h2, h3, h4 { @apply font-serif font-medium text-text; }
+  ::selection { background: #EFE5D6; color: #3B2416; }
+  :focus-visible { outline: 2px solid #4F5E3A; outline-offset: 3px; border-radius: 6px; }
 }
 
 :root {
-  /* very soft paper/linen grain, generated with SVG turbulence (no network) */
-  --linen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.23 0 0 0 0 0.12 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Subtle paper/linen grain, low opacity so it never reduces readability */
+  --linen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.23 0 0 0 0 0.14 0 0 0 0 0.08 0 0 0 .025 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 @layer components {
   .label {
-    @apply font-sans text-[13px] font-medium uppercase leading-normal tracking-[0.18em] text-label;
+    @apply font-sans text-[13px] font-medium uppercase leading-normal tracking-[0.1em] text-text-muted;
   }
-  .heading-xl { @apply font-serif text-4xl leading-[1.1] sm:text-5xl lg:text-6xl; }
-  .heading-lg { @apply font-serif text-3xl leading-tight sm:text-4xl; }
+  .eyebrow {
+    @apply font-sans text-[13px] font-medium uppercase leading-normal tracking-[0.1em] text-text-muted;
+  }
+  .heading-xl { @apply font-serif text-4xl leading-[1.1] sm:text-5xl lg:text-6xl text-text font-semibold; }
+  .heading-lg { @apply font-serif text-3xl leading-tight sm:text-4xl text-text font-medium; }
   .card-soft {
-    @apply rounded-3xl bg-cream/70 shadow-soft ring-1 ring-brown/5 backdrop-blur-[1px];
+    @apply rounded-3xl bg-surface border border-border shadow-card;
   }
-  .hover-lift { @apply transition duration-500 ease-out hover:-translate-y-1 hover:shadow-lift; }
-  .paper { background-color: #f3e6d6; background-image: var(--linen); }
+  .hover-lift { @apply transition duration-300 ease-out hover:-translate-y-1 hover:shadow-lift; }
+  .paper { background-color: var(--ivory); }
+  .price {
+    @apply font-sans font-semibold text-text [font-variant-numeric:lining-nums_tabular-nums];
+  }
+  .num {
+    @apply font-sans font-semibold [font-variant-numeric:lining-nums_tabular-nums];
+  }
 }
 
 @layer utilities {
@@ -62,12 +82,7 @@
   .scrollbar-none::-webkit-scrollbar { display: none; }
 }
 
-/* ── Scroll reveal ───────────────────────────────────────────
-   Content is NEVER hidden: no opacity change, only a soft 16px rise over the
-   first ~220px of scrolling into view. Screenshot tools, in-app browsers and
-   anything that renders the page without scrolling always see every section.
-   Without scroll-driven animation support, or with reduced motion, there is no
-   motion at all. */
+/* ── Scroll reveal ─────────────────────────────────────────── */
 @keyframes reveal-up {
   from { translate: 0 16px; }
   to   { translate: none; }

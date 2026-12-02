@@ -5,7 +5,8 @@ import { Check, Loader2, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { CategoryIcon } from "@/components/brand/category-icon";
-import { isSupabaseConfigured, orderStatusFlow, orderStatusLabels } from "@/lib/config";
+import { orderStatusFlow, orderStatusLabels } from "@/lib/config";
+import { listOrders } from "@/lib/local-db";
 import { cn, formatDate, formatINR, normalisePhone } from "@/lib/utils";
 
 interface Tracked {
@@ -40,41 +41,58 @@ export function TrackForm() {
     setError(null);
     setOrder(null);
     try {
-      const cleanCode = code.trim().toUpperCase().replace(/^#/, "");
-      const cleanPhone = normalisePhone(phone);
-      if (!cleanCode || !cleanPhone) {
-        throw new Error("Please enter your order ID and 10-digit phone number");
-      }
-
-      if (isSupabaseConfigured) {
-        const res = await fetch("/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: cleanCode, phone: cleanPhone }) });
-        const data = await res.json();
-        if (res.ok) {
-          setOrder(data);
+      const res = await fetch("/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, phone }) });
+      const data = await res.json();
+      if (!res.ok) {
+        // Fallback to local DB if Supabase isn't configured or server didn't find it
+        const normPhone = normalisePhone(phone);
+        const cleanCode = code.trim().toUpperCase().replace(/^#/, "");
+        const local = listOrders().find(
+          (o) =>
+            o.order_code.toUpperCase().replace(/^#/, "") === cleanCode &&
+            normalisePhone(o.customer_phone) === normPhone
+        );
+        if (local) {
+          setOrder({
+            order_code: local.order_code,
+            first_name: String(local.customer_name).split(" ")[0],
+            delivery_date: local.delivery_date,
+            time_slot: local.time_slot,
+            items: local.items.map((i) => ({ name: i.name, quantity: i.quantity })),
+            total: Number(local.total),
+            payment_status: local.payment_status,
+            order_status: local.order_status,
+            created_at: local.created_at,
+          });
           return;
         }
-        if (res.status !== 503) throw new Error(data.error);
+        throw new Error(data.error);
       }
-
-      const { useLocalStore } = await import("@/store/local-store");
-      const localOrder = useLocalStore.getState().orders.find((o) => {
-        const storedPhone = normalisePhone(o.customer_phone) || o.customer_phone.replace(/\D/g, "");
-        return o.order_code.toUpperCase() === cleanCode && storedPhone === cleanPhone;
-      });
-      if (!localOrder) throw new Error("We couldn't find an order with those details");
-      setOrder({
-        order_code: localOrder.order_code,
-        first_name: localOrder.customer_name.split(" ")[0] || "there",
-        delivery_date: localOrder.delivery_date,
-        time_slot: localOrder.time_slot,
-        items: localOrder.items.map((i) => ({ name: i.name, quantity: i.quantity })),
-        total: Number(localOrder.total),
-        payment_status: localOrder.payment_status,
-        order_status: localOrder.order_status,
-        created_at: localOrder.created_at,
-      });
+      setOrder(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      // Also check local DB on network/fetch error
+      const normPhone = normalisePhone(phone);
+      const cleanCode = code.trim().toUpperCase().replace(/^#/, "");
+      const local = listOrders().find(
+        (o) =>
+          o.order_code.toUpperCase().replace(/^#/, "") === cleanCode &&
+          normalisePhone(o.customer_phone) === normPhone
+      );
+      if (local) {
+        setOrder({
+          order_code: local.order_code,
+          first_name: String(local.customer_name).split(" ")[0],
+          delivery_date: local.delivery_date,
+          time_slot: local.time_slot,
+          items: local.items.map((i) => ({ name: i.name, quantity: i.quantity })),
+          total: Number(local.total),
+          payment_status: local.payment_status,
+          order_status: local.order_status,
+          created_at: local.created_at,
+        });
+      } else {
+        setError(err instanceof Error ? err.message : "Something went wrong");
+      }
     } finally {
       setBusy(false);
     }
@@ -98,37 +116,37 @@ export function TrackForm() {
         </Button>
       </form>
       {error && (
-        <p role="alert" className="mt-6 text-center text-[16px] text-[#8A3B1E]">
+        <p role="alert" className="mt-6 rounded-xl border border-terracotta/30 bg-terracotta/10 px-4 py-3 text-center text-[15px] font-medium text-terracotta">
           {error}
         </p>
       )}
 
       {order && (
         <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="card-soft mt-8 p-6 sm:p-8" aria-live="polite">
-          <p className="font-script text-4xl">Hello {order.first_name} ♡</p>
-          <p className="mt-1 text-[16px] text-muted">
+          <p className="font-script text-4xl text-text">Hello {order.first_name} ♡</p>
+          <p className="mt-1 text-[15px] text-text-muted">
             Order #{order.order_code} · placed {formatDate(order.created_at)} · {formatINR(order.total)}
           </p>
           {order.order_status === "cancelled" ? (
-            <p className="mt-8 rounded-xl bg-[#F6E1D6] px-4 py-3 text-[#8A3B1E]">This order was cancelled. Message us on WhatsApp if you have questions.</p>
+            <p className="mt-8 rounded-xl border border-terracotta/30 bg-terracotta/10 px-4 py-3 text-center text-[14px] font-medium text-terracotta">This order was cancelled. Message us on WhatsApp if you have questions.</p>
           ) : (
             <ol className="mt-8 grid grid-cols-4 gap-2">
               {orderStatusFlow.map((s, i) => (
                 <li key={s} className="relative flex flex-col items-center text-center">
-                  {i > 0 && <span className={cn("absolute right-1/2 top-6 h-0.5 w-full -translate-y-1/2", i <= idx ? "bg-sage-dark" : "bg-brown/15")} aria-hidden />}
-                  <span className={cn("relative grid h-12 w-12 place-items-center rounded-full transition", i <= idx ? "bg-sage-dark text-ivory" : "bg-ivory text-muted ring-1 ring-brown/15")}>
+                  {i > 0 && <span className={cn("absolute right-1/2 top-6 h-0.5 w-full -translate-y-1/2", i <= idx ? "bg-sage" : "bg-border")} aria-hidden />}
+                  <span className={cn("relative grid h-12 w-12 place-items-center rounded-full transition", i <= idx ? "bg-sage text-on-sage shadow-sm" : "bg-ivory text-text-muted ring-1 ring-border")}>
                     {i < idx ? <Check className="h-5 w-5" /> : <CategoryIcon name={icons[i]} className="h-6 w-6" />}
                   </span>
-                  <span className={cn("mt-2 text-[13px] leading-tight sm:text-[13px]", i === idx ? "font-medium text-brown" : "text-muted")}>{orderStatusLabels[s]}</span>
+                  <span className={cn("mt-2 text-[13px] leading-tight sm:text-[13px]", i === idx ? "font-semibold text-text" : "text-text-muted")}>{orderStatusLabels[s]}</span>
                 </li>
               ))}
             </ol>
           )}
-          <div className="mt-8 rounded-2xl bg-ivory/70 p-4 text-[16px]">
+          <div className="mt-8 rounded-2xl border border-border bg-ivory p-4 text-[15px] text-text">
             <p>
-              <span className="label mr-2">Delivery</span> {formatDate(order.delivery_date)}, {order.time_slot}
+              <span className="label mr-2 text-text">Delivery</span> {formatDate(order.delivery_date)}, {order.time_slot}
             </p>
-            <ul className="mt-3 space-y-1 text-ink">
+            <ul className="mt-3 space-y-1 text-text">
               {order.items.map((i, n) => (
                 <li key={n}>
                   {i.name} × {i.quantity}

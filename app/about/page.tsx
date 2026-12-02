@@ -36,12 +36,12 @@ export default function AboutPage() {
           </div>
         </FadeUp>
         <FadeUp delay={0.1}>
-          <p className="label">Made in Kerala</p>
-          <h2 className="mt-3 font-serif text-4xl leading-tight sm:text-5xl">
-            Gifts that feel <span className="font-script text-5xl text-sage-dark sm:text-6xl">personal</span>
+          <p className="label text-sage">Made in Kerala</p>
+          <h2 className="mt-3 font-serif text-4xl leading-tight text-text sm:text-5xl">
+            Gifts that feel <span className="font-script text-5xl text-sage sm:text-6xl">personal</span>
           </h2>
           <HeartDivider className="my-6 justify-start" />
-          <div className="space-y-5 text-[17px] leading-[1.7] text-ink">
+          <div className="space-y-5 text-[16px] leading-[1.7] text-text">
             <p>
               Ivory began at a kitchen table with one photo frame for a friend&apos;s wedding. Today we&apos;re a small studio making frames, gift boxes, hampers and
               dried-flower bouquets for people all over Kerala.
@@ -50,7 +50,7 @@ export default function AboutPage() {
               We believe the best gifts carry a little bit of the giver. That&apos;s why you can build your own box piece by piece, frame the photo that means the most,
               and add a note we&apos;ll write out by hand.
             </p>
-            <p className="font-script text-3xl text-brown">Thank you for supporting our small business ♡</p>
+            <p className="font-script text-3xl text-text">Thank you for supporting our small business ♡</p>
           </div>
           <div className="mt-8 flex gap-3">
             <Button asChild>
@@ -62,16 +62,16 @@ export default function AboutPage() {
           </div>
         </FadeUp>
       </section>
-      <section className="paper relative overflow-hidden supports-[overflow:clip]:overflow-clip py-20">
-        <Sprig className="pointer-events-none absolute -right-4 top-6 h-56 w-32 rotate-12 opacity-40" />
+      <section className="bg-ivory relative overflow-hidden supports-[overflow:clip]:overflow-clip py-20 border-t border-border">
+        <Sprig className="pointer-events-none absolute -right-4 top-6 h-56 w-32 rotate-12 text-border opacity-40" />
         <div className="container grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {values.map((v, i) => (
-            <FadeUp key={v.title} delay={i * 0.08} className="rounded-[2rem] bg-ivory/80 p-8 text-center shadow-soft">
-              <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-cream text-sage-dark">
+            <FadeUp key={v.title} delay={i * 0.08} className="rounded-[2rem] bg-surface border border-border p-8 text-center shadow-card">
+              <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-ivory border border-border text-sage">
                 <CategoryIcon name={v.icon} className="h-8 w-8" />
               </span>
-              <h3 className="mt-5 font-script text-4xl">{v.title}</h3>
-              <p className="mt-3 text-[16px] leading-[1.7] text-ink">{v.body}</p>
+              <h3 className="mt-5 font-script text-4xl text-text">{v.title}</h3>
+              <p className="mt-3 text-[15px] leading-[1.7] text-text">{v.body}</p>
             </FadeUp>
           ))}
         </div>

@@ -11,11 +11,11 @@ import { cn, formatDate, formatINR } from "@/lib/utils";
 import type { CartItem, Order, OrderStatus } from "@/types";
 
 const statusColor: Record<string, string> = {
-  new: "bg-beige/60 text-brown",
-  making: "bg-sage-50 text-sage-dark",
-  out_for_delivery: "bg-[#E6EEF2] text-[#36586B]",
-  delivered: "bg-sage-dark text-ivory",
-  cancelled: "bg-[#F6E1D6] text-[#8A3B1E]",
+  new: "bg-amber-100 text-amber-900 border border-amber-300",
+  making: "bg-sage-soft text-sage border border-sage/30",
+  out_for_delivery: "bg-blue-50 text-blue-900 border border-blue-200",
+  delivered: "bg-emerald-50 text-emerald-900 border border-emerald-300",
+  cancelled: "bg-rose-50 text-terracotta border border-terracotta/30",
 };
 
 async function downloadOriginal(path: string, name: string) {
@@ -30,19 +30,19 @@ async function downloadOriginal(path: string, name: string) {
 function ItemDetail({ item, orderCode, n }: { item: CartItem; orderCode: string; n: number }) {
   const preview = item.kind === "product" || item.kind === "reference" ? item.image : item.previewUrl;
   return (
-    <div className="flex gap-4 rounded-2xl bg-ivory/80 p-4">
+    <div className="flex gap-4 rounded-2xl bg-ivory border border-border p-4">
       {preview && (
         <a href={preview} target="_blank" rel="noopener noreferrer" className="shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={preview} alt="" className="h-28 w-28 rounded-xl object-cover" />
+          <img src={preview} alt="" className="h-28 w-28 rounded-xl object-cover border border-border" />
         </a>
       )}
       <div className="min-w-0 flex-1 text-[13px]">
-        <p className="font-serif text-lg">
-          {item.name} <span className="text-muted">× {item.quantity}</span>
+        <p className="font-sans font-medium text-[16px] text-text">
+          {item.name} <span className="text-text-muted">× {item.quantity}</span>
         </p>
         {item.kind === "product" && (
-          <ul className="mt-1 space-y-0.5 text-ink">
+          <ul className="mt-1 space-y-0.5 text-text">
             {Object.entries(item.options).map(([k, v]) => (
               <li key={k}>
                 {k}: {v}
@@ -53,7 +53,7 @@ function ItemDetail({ item, orderCode, n }: { item: CartItem; orderCode: string;
           </ul>
         )}
         {item.kind === "frame" && (
-          <ul className="mt-1 space-y-0.5 text-ink">
+          <ul className="mt-1 space-y-0.5 text-text">
             <li>
               {item.sizeLabel} · {item.orientation} · {item.styleName}
               {item.mat ? " · white mat" : ""}
@@ -62,25 +62,25 @@ function ItemDetail({ item, orderCode, n }: { item: CartItem; orderCode: string;
             <li>
               Crop (px): x {Math.round(item.crop.x)}, y {Math.round(item.crop.y)}, {Math.round(item.crop.width)}×{Math.round(item.crop.height)}, rotate {item.crop.rotation}°
             </li>
-            <li className={item.effectiveDpi < 150 ? "text-[#8A3B1E]" : ""}>Effective DPI: {item.effectiveDpi}</li>
+            <li className={item.effectiveDpi < 150 ? "text-terracotta font-medium" : ""}>Effective DPI: {item.effectiveDpi}</li>
             <li className="pt-2">
               {item.originalUrl ? (
                 <Button size="sm" variant="outline" onClick={() => downloadOriginal(item.originalUrl!, `${orderCode}-${n}-${item.sizeLabel}.${item.originalUrl!.split(".").pop()}`)}>
                   <Download /> Original photo (full resolution)
                 </Button>
               ) : (
-                <span className="text-[#8A3B1E]">No upload: ask the customer to send the photo on WhatsApp.</span>
+                <span className="text-terracotta font-medium">No upload: ask the customer to send the photo on WhatsApp.</span>
               )}
             </li>
           </ul>
         )}
         {item.kind === "gift" && (
-          <ul className="mt-1 space-y-0.5 text-ink">
+          <ul className="mt-1 space-y-0.5 text-text">
             <li>
               {item.boxName} box · {item.boxColor} · ribbon {item.ribbonColor} · shred {item.fillerColor}
             </li>
             <li>Items: {item.items.map((i) => i.name).join(", ")}</li>
-            {item.note && <li className="font-script text-xl text-brown">“{item.note}”</li>}
+            {item.note && <li className="font-script text-xl text-text">“{item.note}”</li>}
           </ul>
         )}
         {item.kind === "reference" && (
@@ -96,7 +96,7 @@ function ItemDetail({ item, orderCode, n }: { item: CartItem; orderCode: string;
           </ul>
         )}
       </div>
-      <p className="shrink-0 text-[16px]">{formatINR(item.unitPrice * item.quantity)}</p>
+      <p className="shrink-0 text-[16px] font-semibold text-text tabular-nums">{formatINR(item.unitPrice * item.quantity)}</p>
     </div>
   );
 }
@@ -158,67 +158,67 @@ export function OrdersPanel() {
         </div>
       </div>
       {loading ? (
-        <Loader2 className="mx-auto h-6 w-6 animate-spin text-sage-dark" />
+        <Loader2 className="mx-auto h-6 w-6 animate-spin text-sage" />
       ) : orders.length === 0 ? (
-        <p className="rounded-2xl bg-ivory/70 py-16 text-center text-muted">No orders yet.</p>
+        <p className="rounded-2xl bg-surface border border-border py-16 text-center text-text-muted">No orders yet.</p>
       ) : (
         <ul className="space-y-3">
           {orders.map((o) => {
             const isOpen = open === o.id;
             const idx = orderStatusFlow.indexOf(o.order_status as (typeof orderStatusFlow)[number]);
             return (
-              <li key={o.id} className="overflow-hidden rounded-2xl bg-ivory/70 ring-1 ring-brown/10">
+              <li key={o.id} className="overflow-hidden rounded-2xl bg-surface border border-border shadow-card">
                 <button onClick={() => setOpen(isOpen ? null : o.id)} className="flex w-full flex-wrap items-center gap-x-6 gap-y-2 px-5 py-4 text-left" aria-expanded={isOpen}>
-                  <span className="font-serif text-xl">#{o.order_code}</span>
-                  <span className="text-[13px]">{o.customer_name}</span>
-                  <span className="text-[13px] text-muted">
+                  <span className="font-sans font-semibold text-lg text-text tabular-nums">#{o.order_code}</span>
+                  <span className="text-[14px] text-text font-medium">{o.customer_name}</span>
+                  <span className="text-[13px] text-text-muted">
                     For {formatDate(o.delivery_date)} · {o.time_slot}
                   </span>
                   <span className={cn("rounded-full px-3 py-1 text-[13px]", statusColor[o.order_status])}>{orderStatusLabels[o.order_status]}</span>
-                  <span className={cn("rounded-full px-3 py-1 text-[13px]", o.payment_status === "paid" ? "bg-sage-50 text-sage-dark" : "bg-cream text-muted")}>
+                  <span className={cn("rounded-full px-3 py-1 text-[13px] border", o.payment_status === "paid" ? "bg-sage-soft text-sage border-sage/30 font-medium" : "bg-ivory text-text-muted border-border")}>
                     {o.payment_status === "whatsapp" ? "WhatsApp, unpaid" : o.payment_status}
                   </span>
-                  <span className="ml-auto font-medium">{formatINR(Number(o.total))}</span>
-                  <ChevronDown className={cn("h-4 w-4 transition", isOpen && "rotate-180")} />
+                  <span className="ml-auto font-sans font-semibold text-text tabular-nums">{formatINR(Number(o.total))}</span>
+                  <ChevronDown className={cn("h-4 w-4 transition text-text-muted", isOpen && "rotate-180")} />
                 </button>
                 {isOpen && (
-                  <div className="border-t border-brown/10 px-5 py-5">
+                  <div className="border-t border-border bg-ivory px-5 py-5">
                     <div className="grid gap-6 lg:grid-cols-[1fr_1.6fr]">
-                      <div className="space-y-4 text-[13px]">
+                      <div className="space-y-4 text-[13px] text-text">
                         <div>
-                          <p className="label mb-1">Customer</p>
-                          <p>{o.customer_name}</p>
+                          <p className="label mb-1 text-text-muted">Customer</p>
+                          <p className="font-medium">{o.customer_name}</p>
                           <p>+91 {o.customer_phone}</p>
-                          {o.customer_email && <p>{o.customer_email}</p>}
+                          {o.customer_email && <p className="text-text-muted">{o.customer_email}</p>}
                         </div>
                         <div>
-                          <p className="label mb-1">Address</p>
-                          <p>{o.address_line}</p>
-                          {o.landmark && <p>Near {o.landmark}</p>}
-                          <p>
+                          <p className="label mb-1 text-text-muted">Address</p>
+                          <p className="font-medium">{o.address_line}</p>
+                          {o.landmark && <p className="text-text-muted">Near {o.landmark}</p>}
+                          <p className="text-text-muted">
                             {o.city} {o.pincode}
                           </p>
                         </div>
                         {o.gift_message && (
                           <div>
-                            <p className="label mb-1">Gift message</p>
-                            <p className="font-script text-2xl">“{o.gift_message}”</p>
+                            <p className="label mb-1 text-text-muted">Gift message</p>
+                            <p className="font-script text-2xl text-text">“{o.gift_message}”</p>
                           </div>
                         )}
                         <div>
-                          <p className="label mb-2">Status</p>
+                          <p className="label mb-2 text-text-muted">Status</p>
                           <div className="flex flex-wrap gap-2">
                             {orderStatusFlow.map((s, i) => (
                               <button
                                 key={s}
                                 onClick={() => setStatus(o, s)}
                                 disabled={saving === o.id}
-                                className={cn("rounded-full border px-3 py-1.5 text-[13px] transition", o.order_status === s ? "border-sage bg-sage-dark text-ivory" : i < idx ? "border-sage/40 text-sage-dark" : "border-brown/20 hover:border-brown/50")}
+                                className={cn("rounded-full border px-3 py-1.5 text-[13px] transition font-medium", o.order_status === s ? "border-sage bg-sage text-on-sage shadow-sm" : i < idx ? "border-sage/40 text-sage bg-surface" : "border-border bg-surface text-text hover:bg-ivory-deep")}
                               >
                                 {orderStatusLabels[s]}
                               </button>
                             ))}
-                            <button onClick={() => confirm("Cancel this order?") && setStatus(o, "cancelled")} className="rounded-full px-3 py-1.5 text-[13px] text-[#8A3B1E] hover:bg-[#F6E1D6]">
+                            <button onClick={() => confirm("Cancel this order?") && setStatus(o, "cancelled")} className="rounded-full border border-terracotta/30 px-3 py-1.5 text-[13px] text-terracotta bg-surface hover:bg-rose-50 font-medium">
                               Cancel
                             </button>
                           </div>
@@ -242,16 +242,16 @@ export function OrdersPanel() {
                             </Button>
                           )}
                         </div>
-                        <p className="text-[13px] text-muted">Placed {new Date(o.created_at).toLocaleString("en-IN")}</p>
+                        <p className="text-[13px] text-text-muted">Placed {new Date(o.created_at).toLocaleString("en-IN")}</p>
                       </div>
                       <div className="space-y-3">
                         {o.items.map((it, n) => (
                           <ItemDetail key={n} item={it} orderCode={o.order_code} n={n + 1} />
                         ))}
-                        <div className="flex justify-end gap-6 pt-2 text-[13px]">
-                          <span>Subtotal {formatINR(Number(o.subtotal))}</span>
-                          <span>Delivery {formatINR(Number(o.delivery_fee))}</span>
-                          <span className="font-medium">Total {formatINR(Number(o.total))}</span>
+                        <div className="flex justify-end gap-6 pt-2 text-[14px] text-text">
+                          <span className="text-text-muted">Subtotal <strong className="font-sans font-semibold text-text tabular-nums">{formatINR(Number(o.subtotal))}</strong></span>
+                          <span className="text-text-muted">Delivery <strong className="font-sans font-semibold text-text tabular-nums">{formatINR(Number(o.delivery_fee))}</strong></span>
+                          <span>Total <strong className="font-sans font-semibold text-text tabular-nums text-[16px]">{formatINR(Number(o.total))}</strong></span>
                         </div>
                       </div>
                     </div>

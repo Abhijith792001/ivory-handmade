@@ -137,22 +137,22 @@ export const seedBuilderBoxes: BuilderBox[] = [
 ];
 
 export const seedBuilderItems: BuilderItem[] = [
-  { id: "bi-choc-truffle", name: "Dark Truffle Box", category: "Chocolates", price: 220, slots_used: 1, stock: 40 },
-  { id: "bi-choc-bar", name: "Hazelnut Milk Bar", category: "Chocolates", price: 140, slots_used: 1, stock: 40 },
-  { id: "bi-earrings", name: "Pearl Drop Earrings", category: "Jewellery", price: 350, slots_used: 1, stock: 15 },
-  { id: "bi-bracelet", name: "Gold Charm Bracelet", category: "Jewellery", price: 420, slots_used: 1, stock: 12 },
-  { id: "bi-candle-bubble", name: "Bubble Candle", category: "Candles", price: 299, slots_used: 2, stock: 25 },
-  { id: "bi-candle-jar", name: "Vanilla Jar Candle", category: "Candles", price: 260, slots_used: 1, stock: 25 },
-  { id: "bi-dried-bunch", name: "Dried Flower Bunch", category: "Flowers", price: 180, slots_used: 2, stock: 30 },
-  { id: "bi-rose", name: "Preserved Rose", category: "Flowers", price: 240, slots_used: 1, stock: 20 },
-  { id: "bi-perfume", name: "Jasmine Mini Perfume", category: "Perfume", price: 380, slots_used: 1, stock: 18 },
-  { id: "bi-keychain-heart", name: "Resin Heart Keychain", category: "Keychains", price: 120, slots_used: 1, stock: 50 },
-  { id: "bi-keychain-name", name: "Initial Keychain", category: "Keychains", price: 150, slots_used: 1, stock: 50 },
-  { id: "bi-mini-frame", name: "Mini Photo Frame 3×3", category: "Mini frames", price: 160, slots_used: 1, stock: 30 },
-  { id: "bi-card", name: "Pressed Flower Card", category: "Cards", price: 90, slots_used: 1, stock: 80 },
-  { id: "bi-teddy", name: "Little Linen Teddy", category: "Teddy", price: 450, slots_used: 3, stock: 10 },
-  { id: "bi-lip-balm", name: "Rose Lip Balm", category: "Skincare", price: 140, slots_used: 1, stock: 40 },
-  { id: "bi-face-mist", name: "Rose Water Mist", category: "Skincare", price: 290, slots_used: 1, stock: 22 },
+  { id: "bi-choc-truffle", name: "Dark Truffle Box", category: "Chocolates", price: 220, slots_used: 1, stock: 40, image_url: "/images/gift-builder/item-choc-truffle.png" },
+  { id: "bi-choc-bar", name: "Hazelnut Milk Bar", category: "Chocolates", price: 140, slots_used: 1, stock: 40, image_url: "/images/gift-builder/item-choc-bar.png" },
+  { id: "bi-earrings", name: "Pearl Drop Earrings", category: "Jewellery", price: 350, slots_used: 1, stock: 15, image_url: "/images/gift-builder/item-earrings.png" },
+  { id: "bi-bracelet", name: "Gold Charm Bracelet", category: "Jewellery", price: 420, slots_used: 1, stock: 12, image_url: "/images/gift-builder/item-bracelet.png" },
+  { id: "bi-candle-bubble", name: "Bubble Candle", category: "Candles", price: 299, slots_used: 2, stock: 25, image_url: "/images/gift-builder/item-candle-bubble.png" },
+  { id: "bi-candle-jar", name: "Vanilla Jar Candle", category: "Candles", price: 260, slots_used: 1, stock: 25, image_url: "/images/gift-builder/item-candle-jar.png" },
+  { id: "bi-dried-bunch", name: "Dried Flower Bunch", category: "Flowers", price: 180, slots_used: 2, stock: 30, image_url: "/images/gift-builder/item-dried-bunch.png" },
+  { id: "bi-rose", name: "Preserved Rose", category: "Flowers", price: 240, slots_used: 1, stock: 20, image_url: "/images/gift-builder/item-rose.png" },
+  { id: "bi-perfume", name: "Jasmine Mini Perfume", category: "Perfume", price: 380, slots_used: 1, stock: 18, image_url: "/images/gift-builder/item-perfume.png" },
+  { id: "bi-keychain-heart", name: "Resin Heart Keychain", category: "Keychains", price: 120, slots_used: 1, stock: 50, image_url: "/images/gift-builder/item-keychain-heart.png" },
+  { id: "bi-keychain-name", name: "Initial Keychain", category: "Keychains", price: 150, slots_used: 1, stock: 50, image_url: "/images/gift-builder/item-keychain-name.png" },
+  { id: "bi-mini-frame", name: "Mini Photo Frame 3×3", category: "Mini frames", price: 160, slots_used: 1, stock: 30, image_url: "/images/gift-builder/item-mini-frame.png" },
+  { id: "bi-card", name: "Pressed Flower Card", category: "Cards", price: 90, slots_used: 1, stock: 80, image_url: "/images/gift-builder/item-card.png" },
+  { id: "bi-teddy", name: "Little Linen Teddy", category: "Teddy", price: 450, slots_used: 3, stock: 10, image_url: "/images/gift-builder/item-teddy.png" },
+  { id: "bi-lip-balm", name: "Rose Lip Balm", category: "Skincare", price: 140, slots_used: 1, stock: 40, image_url: "/images/gift-builder/item-lip-balm.png" },
+  { id: "bi-face-mist", name: "Rose Water Mist", category: "Skincare", price: 290, slots_used: 1, stock: 22, image_url: "/images/gift-builder/item-face-mist.png" },
 ];
 
 export const seedBuilderExtras = { note_card_price: 0 };

@@ -1,39 +1,49 @@
 import type { Metadata } from "next";
-import { getReference, getReferences } from "@/lib/data";
-import { ReferenceDetailView } from "@/components/references/reference-detail-view";
+import { notFound } from "next/navigation";
+import { ReferenceDetail } from "@/components/references/reference-detail";
+import { getPublicReferences, getPublicReferenceBySlug } from "@/lib/references";
 
-interface Props {
+interface ReferencePageProps {
   params: { slug: string };
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const ref = await getReference(params.slug);
-  if (!ref) return { title: "Design Reference Not Found" };
+export async function generateStaticParams() {
+  const references = await getPublicReferences();
+  return references.map((r) => ({ slug: r.slug }));
+}
+
+export async function generateMetadata({ params }: ReferencePageProps): Promise<Metadata> {
+  const ref = await getPublicReferenceBySlug(params.slug);
+  if (!ref) return { title: "Design Idea Not Found | Ivory Handmade" };
+
   return {
-    title: `${ref.title} · Design Ideas`,
+    title: `${ref.title} | Bespoke Design Ideas | Ivory Handmade`,
     description: ref.description,
     openGraph: {
-      title: ref.title,
+      title: `${ref.title} | Ivory Handmade`,
       description: ref.description,
-      images: ref.images.length > 0 ? [ref.images[0]] : undefined,
+      images: ref.images[0] ? [{ url: ref.images[0] }] : undefined,
     },
   };
 }
 
-export async function generateStaticParams() {
-  const all = await getReferences();
-  return all.map((r) => ({ slug: r.slug }));
-}
+export default async function ReferenceSlugPage({ params }: ReferencePageProps) {
+  const [reference, allReferences] = await Promise.all([
+    getPublicReferenceBySlug(params.slug),
+    getPublicReferences(),
+  ]);
 
-export const revalidate = 3600;
+  if (!reference) {
+    notFound();
+  }
 
-export default async function ReferenceDetailPage({ params }: Props) {
-  const initialRef = await getReference(params.slug);
-  const allRefs = await getReferences();
-  const activeOthers = allRefs.filter((r) => r.isActive && r.slug !== params.slug);
-  const sameCategory = activeOthers.filter((r) => r.category === initialRef?.category);
-  const otherActive = activeOthers.filter((r) => r.category !== initialRef?.category);
-  const similar = [...sameCategory, ...otherActive].slice(0, 4);
+  // Find similar references in same category or matching occasions
+  const similar = allReferences.filter(
+    (r) =>
+      r.id !== reference.id &&
+      (r.category === reference.category ||
+        r.occasionTags?.some((o) => reference.occasionTags?.includes(o)))
+  );
 
-  return <ReferenceDetailView initialRef={initialRef} slug={params.slug} initialSimilar={similar} />;
+  return <ReferenceDetail reference={reference} similar={similar} />;
 }

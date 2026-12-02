@@ -66,10 +66,10 @@ export function ShopBrowser({
   const filters = (
     <div className="space-y-9">
       <div>
-        <p className="label mb-4 text-brown">Category</p>
+        <p className="label mb-4 text-text">Category</p>
         <ul className="space-y-1">
           <li>
-            <Link href={`/shop${occasion ? `?occasion=${occasion}` : ""}`} className={cn("block rounded-xl px-3 py-2 text-[17px] transition hover:bg-cream", !activeCategory && "bg-cream font-medium")}>
+            <Link href={`/shop${occasion ? `?occasion=${occasion}` : ""}`} className={cn("block rounded-xl px-3 py-2 text-[16px] transition hover:bg-ivory", !activeCategory ? "bg-ivory-deep font-semibold text-text" : "text-text-muted hover:text-text")}>
               All
             </Link>
           </li>
@@ -77,7 +77,7 @@ export function ShopBrowser({
             <li key={c.id}>
               <Link
                 href={`/shop/${c.slug}${occasion ? `?occasion=${occasion}` : ""}`}
-                className={cn("block rounded-xl px-3 py-2 text-[17px] transition hover:bg-cream", activeCategory?.id === c.id && "bg-cream font-medium")}
+                className={cn("block rounded-xl px-3 py-2 text-[16px] transition hover:bg-ivory", activeCategory?.id === c.id ? "bg-ivory-deep font-semibold text-text" : "text-text-muted hover:text-text")}
               >
                 {c.name}
               </Link>
@@ -86,7 +86,7 @@ export function ShopBrowser({
         </ul>
       </div>
       <div>
-        <p className="label mb-4 text-brown">Occasion</p>
+        <p className="label mb-4 text-text">Occasion</p>
         <div className="flex flex-wrap gap-2">
           {occasions.map((o) => (
             <button
@@ -94,8 +94,8 @@ export function ShopBrowser({
               onClick={() => setOccasion(o.slug)}
               aria-pressed={occasion === o.slug}
               className={cn(
-                "rounded-full border px-4 py-1.5 text-[13px] transition",
-                occasion === o.slug ? "border-sage bg-sage-dark text-ivory" : "border-brown/15 bg-ivory/60 hover:border-brown/40"
+                "rounded-full border px-4 py-1.5 text-[13px] font-medium transition",
+                occasion === o.slug ? "border-sage bg-sage text-on-sage shadow-sm" : "border-border bg-surface text-text hover:bg-ivory"
               )}
             >
               {o.label}
@@ -104,9 +104,9 @@ export function ShopBrowser({
         </div>
       </div>
       <div>
-        <p className="label mb-4 text-brown">Price</p>
+        <p className="label mb-4 text-text">Price</p>
         <Slider min={0} max={maxPrice} step={50} value={price} onValueChange={(v) => setPrice([v[0], v[1]])} thumbLabels={["Minimum price", "Maximum price"]} />
-        <div className="mt-2 flex justify-between text-[13px] text-muted">
+        <div className="mt-2 flex justify-between font-mono text-[13px] font-semibold text-text-muted tabular-nums">
           <span>{formatINR(price[0])}</span>
           <span>{formatINR(price[1])}</span>
         </div>
@@ -120,24 +120,24 @@ export function ShopBrowser({
         <div className="sticky top-28">{filters}</div>
       </aside>
 
-      <div className="min-w-0">
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[16px] text-muted" aria-live="polite">
+      <div>
+        <div className="mb-8 flex items-center justify-between gap-4">
+          <p className="text-[15px] text-text-muted" aria-live="polite">
             {filtered.length} {filtered.length === 1 ? "piece" : "pieces"}
             {occasion && (
-              <button onClick={() => setOccasion("")} className="ml-3 inline-flex items-center gap-1 rounded-full bg-cream px-3 py-1 text-[13px] capitalize">
+              <button onClick={() => setOccasion("")} className="ml-3 inline-flex items-center gap-1 rounded-full bg-ivory border border-border px-3 py-1 text-[13px] text-text capitalize hover:bg-ivory-deep">
                 {occasion} <X className="h-3 w-3" aria-label="Clear occasion" />
               </button>
             )}
           </p>
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" className="lg:hidden" onClick={() => setMobileOpen(true)}>
-              <SlidersHorizontal /> Filter
+              <SlidersHorizontal className="h-4 w-4" /> Filter
             </Button>
             <label className="sr-only" htmlFor="sort">
               Sort by
             </label>
-            <Select id="sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-9 w-36 rounded-full text-[13px] sm:w-40">
+            <Select id="sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-9 w-40 rounded-full text-[13px] border-border bg-surface text-text">
               <option value="featured">Featured</option>
               <option value="price-asc">Price: low to high</option>
               <option value="price-desc">Price: high to low</option>
@@ -148,8 +148,8 @@ export function ShopBrowser({
 
         {filtered.length === 0 ? (
           <div className="card-soft py-20 text-center">
-            <p className="font-script text-4xl">Nothing here yet</p>
-            <p className="mt-2 text-[17px] text-muted">Try another filter, or ask us on WhatsApp. We love custom requests.</p>
+            <p className="font-script text-4xl text-sage">Nothing here yet</p>
+            <p className="mt-2 text-[16px] text-text-muted">Try another filter, or ask us on WhatsApp. We love custom requests.</p>
           </div>
         ) : (
           <motion.div layout className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 xl:grid-cols-3">
@@ -167,7 +167,7 @@ export function ShopBrowser({
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="left" title="Filter">
           <div className="flex-1 overflow-y-auto px-6 py-6">{filters}</div>
-          <div className="border-t border-brown/10 p-6">
+          <div className="border-t border-border p-6">
             <Button className="w-full" onClick={() => setMobileOpen(false)}>
               Show {filtered.length} pieces
             </Button>

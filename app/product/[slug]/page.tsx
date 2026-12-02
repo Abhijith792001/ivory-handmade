@@ -53,19 +53,19 @@ export default async function ProductPage({ params }: { params: { slug: string }
 
   return (
     <div className="container py-8 sm:py-12">
-      <nav aria-label="Breadcrumb" className="mb-8 text-[13px] text-muted">
+      <nav aria-label="Breadcrumb" className="mb-8 text-[13px] text-text-muted">
         <ol className="flex flex-wrap items-center gap-2">
-          <li><Link href="/" className="hover:text-brown">Home</Link></li>
+          <li><Link href="/" className="hover:text-text">Home</Link></li>
           <li aria-hidden>/</li>
-          <li><Link href="/shop" className="hover:text-brown">Shop</Link></li>
+          <li><Link href="/shop" className="hover:text-text">Shop</Link></li>
           {category && (
             <>
               <li aria-hidden>/</li>
-              <li><Link href={`/shop/${category.slug}`} className="hover:text-brown">{category.name}</Link></li>
+              <li><Link href={`/shop/${category.slug}`} className="hover:text-text">{category.name}</Link></li>
             </>
           )}
           <li aria-hidden>/</li>
-          <li aria-current="page" className="text-brown">{product.name}</li>
+          <li aria-current="page" className="text-text font-medium">{product.name}</li>
         </ol>
       </nav>
 
@@ -74,23 +74,23 @@ export default async function ProductPage({ params }: { params: { slug: string }
           <ProductGallery images={product.images} name={product.name} mainAlt={product.image_alt} />
         </FadeUp>
         <FadeUp delay={0.1} className="lg:pt-4">
-          {category && <p className="label">{category.name}</p>}
-          <h1 className="mt-2 font-serif text-4xl leading-tight sm:text-5xl">{product.name}</h1>
+          {category && <p className="label text-sage">{category.name}</p>}
+          <h1 className="mt-2 font-serif text-4xl leading-tight text-text sm:text-5xl">{product.name}</h1>
           <HeartDivider className="my-5 justify-start" />
-          <p className="mb-8 text-[17px] leading-[1.7] text-ink">{product.description}</p>
+          <p className="mb-8 text-[17px] leading-[1.7] text-text">{product.description}</p>
           <ProductPurchase product={product} />
-          <ul className="mt-10 grid gap-4 border-t border-brown/10 pt-8 text-[16px] text-ink sm:grid-cols-3">
-            <li className="flex items-center gap-3"><Leaf className="h-5 w-5 text-sage-dark" /> Handmade to order</li>
-            <li className="flex items-center gap-3"><Gift className="h-5 w-5 text-sage-dark" /> Gift wrapped free</li>
-            <li className="flex items-center gap-3"><Truck className="h-5 w-5 text-sage-dark" /> {siteConfig.freeDeliveryCity ? `Free delivery in ${siteConfig.freeDeliveryCity}` : "Delivered with care"}</li>
+          <ul className="mt-10 grid gap-4 border-t border-border pt-8 text-[15px] text-text sm:grid-cols-3">
+            <li className="flex items-center gap-3"><Leaf className="h-5 w-5 text-sage" /> Handmade to order</li>
+            <li className="flex items-center gap-3"><Gift className="h-5 w-5 text-sage" /> Gift wrapped free</li>
+            <li className="flex items-center gap-3"><Truck className="h-5 w-5 text-sage" /> {siteConfig.freeDeliveryCity ? `Free delivery in ${siteConfig.freeDeliveryCity}` : "Delivered with care"}</li>
           </ul>
         </FadeUp>
       </div>
 
       {related.length > 0 && (
         <section className="mt-24">
-          <h2 className="text-center font-serif text-3xl">
-            You may also <span className="font-script text-4xl text-sage-dark">love</span>
+          <h2 className="text-center font-serif text-3xl text-text">
+            You may also <span className="font-script text-4xl text-sage">love</span>
           </h2>
           <HeartDivider className="mb-10 mt-3" />
           <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">

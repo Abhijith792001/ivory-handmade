@@ -55,9 +55,105 @@ export const occasions = [
 
 export const orderStatusLabels: Record<string, string> = {
   new: "Order received",
-  making: "Being handmade",
+  making: "Making",
   out_for_delivery: "Out for delivery",
   delivered: "Delivered",
   cancelled: "Cancelled",
 };
 export const orderStatusFlow = ["new", "making", "out_for_delivery", "delivered"] as const;
+
+export const paymentStatusLabels: Record<string, string> = {
+  paid: "Paid",
+  pending: "Pending",
+  partly_paid: "Partly paid",
+  failed: "Failed",
+  whatsapp: "WhatsApp",
+};
+
+export interface TrustItem {
+  text: string;
+  iconName: "Sparkles" | "Truck" | "PenTool" | "Heart" | "PackageCheck";
+}
+
+export const heroTrustItems: TrustItem[] = [
+  { text: "Made to order", iconName: "Sparkles" },
+  { text: "Delivery across Kerala", iconName: "Truck" },
+  { text: "Personal handwritten notes", iconName: "PenTool" },
+];
+
+export interface HeroCollageImage {
+  src: string;
+  alt: string;
+  cellDesktop: string;
+  cellMobile?: string;
+  sizes: string;
+  priority?: boolean;
+}
+
+export const heroCollageImages: HeroCollageImage[] = [
+  {
+    src: "/images/hero-gift-box.jpg",
+    alt: "Ivory handmade gift box tied with jute twine",
+    cellDesktop: "col-start-1 col-span-3 row-start-1 row-span-4",
+    sizes: "(max-width: 1024px) 58vw, 30vw",
+    priority: true,
+  },
+  {
+    src: "/images/hero-photo-frame.jpg",
+    alt: "Handmade wooden photo frame by Ivory",
+    cellDesktop: "col-start-4 col-span-2 row-start-1 row-span-3",
+    sizes: "(max-width: 1024px) 38vw, 20vw",
+  },
+  {
+    src: "/images/hero-hamper.jpg",
+    alt: "Ivory gift hamper with candle, chocolates and earrings",
+    cellDesktop: "col-start-1 col-span-3 row-start-5 row-span-2",
+    sizes: "(max-width: 1024px) 58vw, 30vw",
+  },
+  {
+    src: "/images/hero-bouquet.jpg",
+    alt: "Ivory flower bouquet wrapped in ivory paper",
+    cellDesktop: "col-start-4 col-span-2 row-start-4 row-span-3",
+    sizes: "(max-width: 1024px) 38vw, 20vw",
+  },
+];
+
+export interface LoveNote {
+  id: string;
+  quote: string;
+  customerName: string;
+  city: string;
+  instagramUrl: string;
+  image?: string;
+  imageAlt?: string;
+  draft?: boolean;
+}
+
+export const loveNotes: LoveNote[] = [
+  {
+    id: "note-1",
+    quote: "The personalized oak frame arrived today and it's even more breathtaking in person. You made our first anniversary truly memorable!",
+    customerName: "Ananya",
+    city: "Kochi",
+    instagramUrl: "https://instagram.com/our_ivory",
+    image: "/images/products/our-story-couple-frame.jpg",
+    imageAlt: "Customer photo of personalized couple frame",
+    draft: false,
+  },
+  {
+    id: "note-2",
+    quote: "TODO: replace - add customer review quote here",
+    customerName: "TODO: Name",
+    city: "Kozhikode",
+    instagramUrl: "https://instagram.com/our_ivory",
+    draft: true,
+  },
+  {
+    id: "note-3",
+    quote: "TODO: replace - add customer review quote here",
+    customerName: "TODO: Name",
+    city: "Trivandrum",
+    instagramUrl: "https://instagram.com/our_ivory",
+    draft: true,
+  },
+];

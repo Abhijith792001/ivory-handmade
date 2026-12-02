@@ -1,648 +1,315 @@
 [
   {
     "id": "ref-1",
-    "title": "Vintage Pressed Botanical Frame",
-    "slug": "vintage-pressed-botanical-frame",
+    "title": "Botanical Pressed Wildflower Frame",
+    "slug": "botanical-pressed-wildflower-frame",
     "category": "Frames",
-    "images": [
-      "/images/products/botanical-pressed-leaf-frame.jpg",
-      "/images/hero-photo-frame.jpg"
-    ],
-    "imageAlt": "Natural wood frame with pressed botanical specimens and delicate dried foliage",
-    "description": "Hand-arranged pressed botanicals sealed with archival glass in a hand-finished wood moulding. Features custom calligraphy detailing.",
-    "price": 890,
-    "priceIsStarting": true,
-    "occasionTags": [
-      "anniversary",
-      "wedding",
-      "birthday"
-    ],
-    "customisableFields": [
-      {
-        "id": "f1",
-        "type": "text",
-        "label": "Names & Date for calligraphy",
-        "placeholder": "e.g. Maya & Arjun · 14.02.2024",
-        "required": false
-      },
-      {
-        "id": "f2",
-        "type": "select",
-        "label": "Wood finish",
-        "options": [
-          "Natural Pine",
-          "Warm Walnut",
-          "Antique White"
-        ],
-        "required": true
-      }
-    ],
+    "images": ["/images/products/botanical-pressed-leaf-frame.jpg"],
+    "imageAlt": "Natural oak frame with pressed wildflowers and double-glass mount",
+    "description": "Delicate pressed wild meadow flowers hand-arranged between two sheets of float glass in a solid natural oak frame. Perfect for nature lovers.",
+    "price": 1450,
+    "priceIsStarting": false,
+    "occasionTags": ["birthday", "anniversary", "wedding"],
     "leadDays": 3,
     "isActive": true,
     "isFeatured": true,
     "isPastOrder": false,
     "sortOrder": 1,
+    "customisableFields": [
+      { "id": "f-names", "name": "Names / Inscription", "type": "text", "required": false, "placeholder": "e.g. Sarah & David" },
+      { "id": "f-date", "name": "Special Date", "type": "text", "required": false, "placeholder": "e.g. 14.02.2024" }
+    ],
     "defaultCost": [
-      {
-        "id": "c1",
-        "categoryId": "cat-frame",
-        "description": "Wood moulding & glass",
-        "amount": 220,
-        "quantity": 1
-      },
-      {
-        "id": "c2",
-        "categoryId": "cat-flowers",
-        "description": "Pressed florals & foliage",
-        "amount": 110,
-        "quantity": 1
-      },
-      {
-        "id": "c3",
-        "categoryId": "cat-packaging",
-        "description": "Kraft box & jute wrapping",
-        "amount": 45,
-        "quantity": 1
-      }
+      { "id": "c-1", "category": "Flowers", "description": "Pressed wildflowers batch", "amount": 250, "quantity": 1 },
+      { "id": "c-2", "category": "Frame", "description": "Float glass oak frame 8x10", "amount": 350, "quantity": 1 },
+      { "id": "c-3", "category": "Packaging", "description": "Tissue and rigid kraft box", "amount": 80, "quantity": 1 }
     ]
   },
   {
     "id": "ref-2",
-    "title": "Golden Hour Couple Keepsake Frame",
-    "slug": "golden-hour-couple-keepsake-frame",
+    "title": "Personalised First Anniversary Oak Frame",
+    "slug": "personalised-first-anniversary-oak-frame",
     "category": "Frames",
-    "images": [
-      "/images/products/our-story-couple-frame.jpg"
-    ],
-    "imageAlt": "Minimalist photo frame with gold accents and custom mat",
-    "description": "A tailored keepsake frame highlighting your cherished memory with archival matting and warm gold leaf highlights.",
-    "price": 749,
-    "priceIsStarting": false,
-    "occasionTags": [
-      "anniversary",
-      "wedding"
-    ],
-    "customisableFields": [
-      {
-        "id": "f1",
-        "type": "photo",
-        "label": "Your photo to frame",
-        "required": false
-      },
-      {
-        "id": "f2",
-        "type": "text",
-        "label": "Subtitle lettered on mat",
-        "placeholder": "e.g. Where forever began",
-        "required": false
-      }
-    ],
-    "leadDays": 2,
+    "images": ["/images/products/our-story-couple-frame.jpg"],
+    "imageAlt": "Couple frame with printed photo and hand-lettered paper mount",
+    "description": "Commemorate your paper anniversary with your favourite wedding photo encased in a warm walnut moulding with elegant script typography.",
+    "price": 1850,
+    "priceIsStarting": true,
+    "occasionTags": ["anniversary", "wedding"],
+    "leadDays": 4,
     "isActive": true,
     "isFeatured": true,
     "isPastOrder": true,
     "sortOrder": 2,
+    "customisableFields": [
+      { "id": "f-couple-names", "name": "Couple's Names", "type": "text", "required": true, "placeholder": "e.g. Priya & Arjun" },
+      { "id": "f-photo", "name": "Couple Photo", "type": "photo", "required": true },
+      { "id": "f-mat", "name": "Mat Colour", "type": "select", "options": ["Warm Ivory", "Sage White", "Oatmeal Linen"], "required": true }
+    ],
     "defaultCost": [
-      {
-        "id": "c1",
-        "categoryId": "cat-frame",
-        "description": "A5 frame + custom mat",
-        "amount": 180,
-        "quantity": 1
-      },
-      {
-        "id": "c2",
-        "categoryId": "cat-printing",
-        "description": "Fine art photo print",
-        "amount": 60,
-        "quantity": 1
-      }
+      { "id": "c-4", "category": "Frame", "description": "Solid walnut frame A4", "amount": 450, "quantity": 1 },
+      { "id": "c-5", "category": "Printing", "description": "Fine art cotton rag print", "amount": 160, "quantity": 1 },
+      { "id": "c-6", "category": "Packaging", "description": "Luxury gift box with ribbon", "amount": 120, "quantity": 1 }
     ]
   },
   {
     "id": "ref-3",
-    "title": "Artisanal Velvet Meadow Hamper",
-    "slug": "artisanal-velvet-meadow-hamper",
-    "category": "Hampers",
-    "images": [
-      "/images/products/celebration-hamper.jpg",
-      "/images/hero-hamper.jpg"
-    ],
-    "imageAlt": "Handwoven wicker hamper filled with soy candles, dried blooms and sweet treats",
-    "description": "Curated celebration hamper filled with a vanilla bean soy candle, artisan dark chocolate batons, botanical tea, and a hand-tied dried bouquet.",
-    "price": 2499,
-    "priceIsStarting": true,
-    "occasionTags": [
-      "birthday",
-      "anniversary",
-      "festival",
-      "corporate"
-    ],
-    "customisableFields": [
-      {
-        "id": "f1",
-        "type": "text",
-        "label": "Personalised gift note",
-        "placeholder": "Words you'd like us to handwrite",
-        "required": false
-      },
-      {
-        "id": "f2",
-        "type": "select",
-        "label": "Ribbon hue",
-        "options": [
-          "Forest Sage",
-          "Ivory Cream",
-          "Burnt Terracotta"
-        ],
-        "required": true
-      }
-    ],
+    "title": "Little One Baby Milestone Frame",
+    "slug": "little-one-baby-milestone-frame",
+    "category": "Frames",
+    "images": ["/images/products/little-one-milestone-frame.jpg"],
+    "imageAlt": "White wooden frame with baby birth stats and soft pastel accents",
+    "description": "Welcome the arrival of a newborn with hand-stamped birth stats: date, birth time, weight and hospital tag keepsake pocket.",
+    "price": 1600,
+    "priceIsStarting": false,
+    "occasionTags": ["baby"],
     "leadDays": 3,
     "isActive": true,
-    "isFeatured": true,
-    "isPastOrder": false,
+    "isFeatured": false,
+    "isPastOrder": true,
     "sortOrder": 3,
+    "customisableFields": [
+      { "id": "f-baby-name", "name": "Baby's Full Name", "type": "text", "required": true },
+      { "id": "f-birth-stats", "name": "Birth Stats (Date, Time, Weight)", "type": "text", "required": true, "placeholder": "e.g. 12 May 2024 · 3.2 kg · 8:15 AM" },
+      { "id": "f-baby-photo", "name": "Baby Photo", "type": "photo", "required": false }
+    ],
     "defaultCost": [
-      {
-        "id": "c1",
-        "categoryId": "cat-packaging",
-        "description": "Wicker hamper basket & shred",
-        "amount": 350,
-        "quantity": 1
-      },
-      {
-        "id": "c2",
-        "categoryId": "cat-flowers",
-        "description": "Dried mini floral posy",
-        "amount": 140,
-        "quantity": 1
-      },
-      {
-        "id": "c3",
-        "categoryId": "cat-chocolates",
-        "description": "Belgian craft chocolates",
-        "amount": 280,
-        "quantity": 1
-      },
-      {
-        "id": "c4",
-        "categoryId": "cat-ribbon",
-        "description": "Pure silk velvet ribbon",
-        "amount": 40,
-        "quantity": 1
-      }
+      { "id": "c-7", "category": "Frame", "description": "White ash wood frame", "amount": 380, "quantity": 1 },
+      { "id": "c-8", "category": "Printing", "description": "Archival matte photo print", "amount": 120, "quantity": 1 },
+      { "id": "c-9", "category": "Packaging", "description": "Baby-themed ribbon and kraft box", "amount": 90, "quantity": 1 }
     ]
   },
   {
     "id": "ref-4",
-    "title": "Botanical Scroll Love Letter",
-    "slug": "botanical-scroll-love-letter",
-    "category": "Scroll letters",
-    "images": [
-      "/images/green-card.webp",
-      "/images/studio/studio-writing-note.jpg"
-    ],
-    "imageAlt": "Hand-deckled vintage scroll letter sealed with wax and pressed flora",
-    "description": "Handcrafted deckle-edge parchment scroll with calligraphy poem or letter, sealed with scented botanical wax and gold leaf sprig.",
-    "price": 590,
-    "priceIsStarting": false,
-    "occasionTags": [
-      "anniversary",
-      "wedding",
-      "birthday"
-    ],
-    "customisableFields": [
-      {
-        "id": "f1",
-        "type": "text",
-        "label": "Letter text / vows",
-        "placeholder": "Paste your heartfelt message (up to 400 words)",
-        "required": true
-      },
-      {
-        "id": "f2",
-        "type": "select",
-        "label": "Wax seal tone",
-        "options": [
-          "Antique Gold",
-          "Sage Leaf",
-          "Blush Pearl"
-        ],
-        "required": true
-      }
-    ],
-    "leadDays": 2,
+    "title": "Handcrafted Luxury Bridal Gift Hamper",
+    "slug": "handcrafted-luxury-bridal-gift-hamper",
+    "category": "Hampers",
+    "images": ["/images/products/celebration-hamper.jpg"],
+    "imageAlt": "Woven basket filled with luxury scented candles, dried blooms and keepsake journal",
+    "description": "A breathtaking bridal keepsake hamper featuring artisanal soy wax candles, preserved garden roses, Belgian truffles and personalized satin sleep mask.",
+    "price": 3499,
+    "priceIsStarting": true,
+    "occasionTags": ["wedding"],
+    "leadDays": 5,
     "isActive": true,
     "isFeatured": true,
     "isPastOrder": true,
     "sortOrder": 4,
+    "customisableFields": [
+      { "id": "f-bride-name", "name": "Bride's Name", "type": "text", "required": true },
+      { "id": "f-ribbon-shade", "name": "Silk Ribbon Shade", "type": "select", "options": ["Ivory Champagne", "Sage Green", "Dusty Rose"], "required": true },
+      { "id": "f-gift-card", "name": "Personalised Letter", "type": "text", "required": false, "placeholder": "Words of love from you..." }
+    ],
     "defaultCost": [
-      {
-        "id": "c1",
-        "categoryId": "cat-printing",
-        "description": "Handmade cotton paper & ink",
-        "amount": 75,
-        "quantity": 1
-      },
-      {
-        "id": "c2",
-        "categoryId": "cat-ribbon",
-        "description": "Chiffon silk tie + sealing wax",
-        "amount": 35,
-        "quantity": 1
-      }
+      { "id": "c-10", "category": "Flowers", "description": "Preserved rose and baby's breath", "amount": 450, "quantity": 1 },
+      { "id": "c-11", "category": "Packaging", "description": "Handwoven basket and shredded kraft", "amount": 380, "quantity": 1 },
+      { "id": "c-12", "category": "Chocolates", "description": "Artisan Belgian chocolates box", "amount": 320, "quantity": 1 },
+      { "id": "c-13", "category": "Ribbon", "description": "Pure silk raw edge ribbon 3m", "amount": 140, "quantity": 1 }
     ]
   },
   {
     "id": "ref-5",
-    "title": "Whispering Cloud Dried Floral Bouquet",
-    "slug": "whispering-cloud-dried-floral-bouquet",
-    "category": "Bouquets",
-    "images": [
-      "/images/products/dried-babys-breath-bouquet.jpg",
-      "/images/hero-bouquet.jpg"
-    ],
-    "imageAlt": "Voluminous dried baby's breath and bunny tails bouquet wrapped in textured kraft paper",
-    "description": "Everlasting bouquet composed of fluffy bleached gypsophila, bunny tails, and dried eucalyptus, finished with raw-edge chiffon ties.",
-    "price": 1199,
-    "priceIsStarting": true,
-    "occasionTags": [
-      "birthday",
-      "anniversary",
-      "wedding"
-    ],
-    "customisableFields": [
-      {
-        "id": "f1",
-        "type": "select",
-        "label": "Wrap palette",
-        "options": [
-          "Minimal Kraft & Linen",
-          "Blush Tissue & Cream",
-          "All-Ivory Botanical"
-        ],
-        "required": true
-      }
-    ],
-    "leadDays": 2,
+    "title": "Bespoke Wooden Memory Trunk",
+    "slug": "bespoke-wooden-memory-trunk",
+    "category": "Gifts",
+    "images": ["/images/products/ivory-signature-gift-box.jpg"],
+    "imageAlt": "Teak finish wooden trunk with engraved brass latch and velvet lining",
+    "description": "Vintage-inspired handmade wooden trunk crafted from reclaimed pinewood, ideal for preserving letters, Polaroids and sentimental souvenirs.",
+    "price": null,
+    "priceIsStarting": false,
+    "occasionTags": ["wedding", "anniversary", "corporate"],
+    "leadDays": 7,
     "isActive": true,
-    "isFeatured": false,
+    "isFeatured": true,
     "isPastOrder": false,
     "sortOrder": 5,
+    "customisableFields": [
+      { "id": "f-trunk-size", "name": "Desired Dimensions", "type": "select", "options": ["Medium (10x8x5 in)", "Large (14x10x6 in)", "Grand (18x12x8 in)"], "required": true },
+      { "id": "f-engraving", "name": "Brass Plate Engraving", "type": "text", "required": true, "placeholder": "Family name or initials" }
+    ],
     "defaultCost": [
-      {
-        "id": "c1",
-        "categoryId": "cat-flowers",
-        "description": "Imported dried florals",
-        "amount": 420,
-        "quantity": 1
-      },
-      {
-        "id": "c2",
-        "categoryId": "cat-packaging",
-        "description": "Korean florist wrap & inner tissue",
-        "amount": 60,
-        "quantity": 1
-      }
+      { "id": "c-14", "category": "Frame", "description": "Carpentry pine box construction", "amount": 800, "quantity": 1 },
+      { "id": "c-15", "category": "Packaging", "description": "Velvet interior lining and brass hinges", "amount": 350, "quantity": 1 }
     ]
   },
   {
     "id": "ref-6",
-    "title": "Signature Monochrome Memory Box",
-    "slug": "signature-monochrome-memory-box",
-    "category": "Boxes",
-    "images": [
-      "/images/giftbox.webp",
-      "/images/products/ivory-signature-gift-box.jpg"
-    ],
-    "imageAlt": "Ivory matte magnetic gift box with pressed botanicals inside",
-    "description": "Rigid keepsake gift box filled with bespoke treats tailored for milestone birthdays and intimate congratulations.",
-    "price": 1450,
-    "priceIsStarting": false,
-    "occasionTags": [
-      "birthday",
-      "corporate",
-      "festival"
-    ],
-    "customisableFields": [
-      {
-        "id": "f1",
-        "type": "text",
-        "label": "Name on box lid",
-        "placeholder": "e.g. Diya",
-        "required": false
-      },
-      {
-        "id": "f2",
-        "type": "select",
-        "label": "Box interior tone",
-        "options": [
-          "Crisp Ivory",
-          "Earthy Kraft"
-        ],
-        "required": true
-      }
-    ],
-    "leadDays": 3,
-    "isActive": true,
-    "isFeatured": false,
-    "isPastOrder": true,
-    "sortOrder": 6,
-    "defaultCost": [
-      {
-        "id": "c1",
-        "categoryId": "cat-packaging",
-        "description": "Rigid magnetic box",
-        "amount": 260,
-        "quantity": 1
-      },
-      {
-        "id": "c2",
-        "categoryId": "cat-ribbon",
-        "description": "Ribbon & wax seal emblem",
-        "amount": 40,
-        "quantity": 1
-      }
-    ]
-  },
-  {
-    "id": "ref-7",
-    "title": "Bespoke Pressed Flower Wedding Vow Frame",
-    "slug": "bespoke-pressed-flower-wedding-vow-frame",
-    "category": "Past work",
-    "images": [
-      "/images/hero-photo-frame.jpg",
-      "/images/studio/studio-framing-photo.jpg"
-    ],
-    "imageAlt": "Dual aperture wedding frame featuring vows alongside pressed bridal bouquet petals",
-    "description": "Custom commissioned wedding set featuring couple vows preserved in calligraphy alongside petals from the bridal garland.",
-    "price": null,
-    "priceIsStarting": false,
-    "occasionTags": [
-      "wedding",
-      "anniversary"
-    ],
-    "customisableFields": [
-      {
-        "id": "f1",
-        "type": "text",
-        "label": "Wedding date & city",
-        "placeholder": "e.g. Kochi, 28th Dec",
-        "required": false
-      },
-      {
-        "id": "f2",
-        "type": "text",
-        "label": "Special notes or petals you'd like to provide",
-        "required": false
-      }
-    ],
-    "leadDays": 7,
-    "isActive": true,
-    "isFeatured": true,
-    "isPastOrder": true,
-    "sortOrder": 7,
-    "defaultCost": []
-  },
-  {
-    "id": "ref-8",
-    "title": "Heirloom Welcome Baby Keepsake Frame",
-    "slug": "heirloom-welcome-baby-keepsake-frame",
+    "title": "Eucalyptus & Baby's Breath Glass Frame",
+    "slug": "eucalyptus-babys-breath-glass-frame",
     "category": "Frames",
-    "images": [
-      "/images/products/little-one-milestone-frame.jpg"
-    ],
-    "imageAlt": "Delicate baby birth stat frame with knitted booties and hand-drawn floral motifs",
-    "description": "Commemorate baby's arrival with their birth weight, time, hospital tag aperture and newborn portrait.",
-    "price": 890,
+    "images": ["/images/studio/studio-framing-photo.jpg"],
+    "imageAlt": "Brass metal-edged floating glass frame with dried eucalyptus foliage",
+    "description": "Airy, modern and timeless. Preserved silver dollar eucalyptus leaves suspended in clear glass with subtle matte black hardware.",
+    "price": 1250,
     "priceIsStarting": false,
-    "occasionTags": [
-      "baby"
-    ],
-    "customisableFields": [
-      {
-        "id": "f1",
-        "type": "text",
-        "label": "Baby name & birth date",
-        "placeholder": "e.g. Advait · 12 October 2024",
-        "required": true
-      },
-      {
-        "id": "f2",
-        "type": "text",
-        "label": "Time, weight & height (optional)",
-        "placeholder": "e.g. 3:15 AM · 3.2 kg · 50 cm",
-        "required": false
-      },
-      {
-        "id": "f3",
-        "type": "photo",
-        "label": "Newborn photograph",
-        "required": false
-      }
-    ],
-    "leadDays": 3,
-    "isActive": true,
-    "isFeatured": false,
-    "isPastOrder": true,
-    "sortOrder": 8,
-    "defaultCost": [
-      {
-        "id": "c1",
-        "categoryId": "cat-frame",
-        "description": "White wooden frame",
-        "amount": 210,
-        "quantity": 1
-      },
-      {
-        "id": "c2",
-        "categoryId": "cat-printing",
-        "description": "Birth stat mat print",
-        "amount": 70,
-        "quantity": 1
-      }
-    ]
-  },
-  {
-    "id": "ref-9",
-    "title": "Sweet Sanctuary Tea & Soy Candle Hamper",
-    "slug": "sweet-sanctuary-tea-candle-hamper",
-    "category": "Hampers",
-    "images": [
-      "/images/candle.webp",
-      "/images/products/bubble-soy-candle.jpg"
-    ],
-    "imageAlt": "Calming hamper with hand-poured vanilla candle, ceramic mug and floral tea vial",
-    "description": "A calming self-care gift box designed for quiet evenings, featuring hand-poured soy wax and relaxing loose-leaf botanical tea.",
-    "price": 1350,
-    "priceIsStarting": true,
-    "occasionTags": [
-      "birthday",
-      "corporate"
-    ],
-    "customisableFields": [
-      {
-        "id": "f1",
-        "type": "select",
-        "label": "Candle fragrance",
-        "options": [
-          "French Vanilla & Sandalwood",
-          "Wild Jasmine & Neroli",
-          "Spiced Amber"
-        ],
-        "required": true
-      }
-    ],
+    "occasionTags": ["birthday", "corporate"],
     "leadDays": 2,
     "isActive": true,
     "isFeatured": false,
     "isPastOrder": false,
-    "sortOrder": 9,
+    "sortOrder": 6,
+    "customisableFields": [
+      { "id": "f-quote", "name": "Custom Calligraphy Quote", "type": "text", "required": false, "placeholder": "e.g. In wildness is preservation" }
+    ],
     "defaultCost": [
-      {
-        "id": "c1",
-        "categoryId": "cat-packaging",
-        "description": "Ivory gift box + crinkle",
-        "amount": 120,
-        "quantity": 1
-      },
-      {
-        "id": "c2",
-        "categoryId": "cat-other",
-        "description": "Soy candle & tea jar",
-        "amount": 320,
-        "quantity": 1
-      }
+      { "id": "c-16", "category": "Flowers", "description": "Eucalyptus stems", "amount": 150, "quantity": 1 },
+      { "id": "c-17", "category": "Frame", "description": "Double glass brass frame", "amount": 400, "quantity": 1 },
+      { "id": "c-18", "category": "Packaging", "description": "Protective foam and paper wrap", "amount": 60, "quantity": 1 }
+    ]
+  },
+  {
+    "id": "ref-7",
+    "title": "Artisan Chocolate & Coffee Hamper",
+    "slug": "artisan-chocolate-coffee-hamper",
+    "category": "Hampers",
+    "images": ["/images/products/bubble-soy-candle.jpg"],
+    "imageAlt": "Earthy kraft hamper with single-origin coffee beans and dark chocolate bars",
+    "description": "Wayanad single-estate roasted coffee beans paired with single-origin bean-to-bar dark chocolates and handmade stoneware mug.",
+    "price": 2199,
+    "priceIsStarting": false,
+    "occasionTags": ["birthday", "corporate", "festival"],
+    "leadDays": 2,
+    "isActive": true,
+    "isFeatured": false,
+    "isPastOrder": true,
+    "sortOrder": 7,
+    "customisableFields": [
+      { "id": "f-roast", "name": "Coffee Roast", "type": "select", "options": ["Medium Roast (Floral & Nutty)", "Dark Roast (Chocolatey)", "Whole Beans"], "required": true },
+      { "id": "f-card-msg", "name": "Greeting Card Message", "type": "text", "required": false }
+    ],
+    "defaultCost": [
+      { "id": "c-19", "category": "Chocolates", "description": "Craft chocolate bars x2", "amount": 350, "quantity": 1 },
+      { "id": "c-20", "category": "Other", "description": "Wayanad estate coffee 250g", "amount": 280, "quantity": 1 },
+      { "id": "c-21", "category": "Packaging", "description": "Kraft box and jute twine", "amount": 110, "quantity": 1 }
+    ]
+  },
+  {
+    "id": "ref-8",
+    "title": "Preserved Crimson Rose Keepsake Dome",
+    "slug": "preserved-crimson-rose-keepsake-dome",
+    "category": "Gifts",
+    "images": ["/images/products/dried-babys-breath-bouquet.jpg"],
+    "imageAlt": "Glass cloche dome housing a deep crimson everlasting rose with fairy lights",
+    "description": "Inspired by fairytale romance. A 100% natural rose treated to last for over 3 years without water, enclosed in hand-blown glass atop a pine base.",
+    "price": 1950,
+    "priceIsStarting": false,
+    "occasionTags": ["anniversary", "birthday"],
+    "leadDays": 3,
+    "isActive": true,
+    "isFeatured": true,
+    "isPastOrder": false,
+    "sortOrder": 8,
+    "customisableFields": [
+      { "id": "f-rose-color", "name": "Rose Colour", "type": "select", "options": ["Crimson Red", "Champagne Cream", "Midnight Blue"], "required": true },
+      { "id": "f-dome-engrave", "name": "Wooden Base Inscription", "type": "text", "required": false, "placeholder": "e.g. Always & Forever" }
+    ],
+    "defaultCost": [
+      { "id": "c-22", "category": "Flowers", "description": "Grade-A preserved Ecuadorian rose", "amount": 480, "quantity": 1 },
+      { "id": "c-23", "category": "Frame", "description": "Glass cloche dome with wooden base", "amount": 390, "quantity": 1 },
+      { "id": "c-24", "category": "Packaging", "description": "Satin lined protective carry gift box", "amount": 150, "quantity": 1 }
+    ]
+  },
+  {
+    "id": "ref-9",
+    "title": "Custom Polaroid Collage Wall Grid",
+    "slug": "custom-polaroid-collage-wall-grid",
+    "category": "Frames",
+    "images": ["/images/products/linen-keepsake-pouch.jpg"],
+    "imageAlt": "Large black frame featuring a grid of 12 square customer memories",
+    "description": "Your best travels, family memories or year-in-review turned into retro bordered prints, precisely mounted in an expansive 16x20 inch frame.",
+    "price": 2400,
+    "priceIsStarting": true,
+    "occasionTags": ["anniversary", "birthday", "wedding"],
+    "leadDays": 4,
+    "isActive": true,
+    "isFeatured": false,
+    "isPastOrder": true,
+    "sortOrder": 9,
+    "customisableFields": [
+      { "id": "f-grid-size", "name": "Grid Arrangement", "type": "select", "options": ["9 Photos (3x3)", "12 Photos (4x3)", "16 Photos (4x4)"], "required": true },
+      { "id": "f-heading", "name": "Bottom Mat Heading", "type": "text", "required": false, "placeholder": "e.g. Our Favourite Days 2024" }
+    ],
+    "defaultCost": [
+      { "id": "c-25", "category": "Frame", "description": "Large 16x20 wood frame with multi-cut mat", "amount": 650, "quantity": 1 },
+      { "id": "c-26", "category": "Printing", "description": "12x high-gloss square prints", "amount": 240, "quantity": 1 },
+      { "id": "c-27", "category": "Packaging", "description": "Bubble corners and corrugated mailer", "amount": 140, "quantity": 1 }
     ]
   },
   {
     "id": "ref-10",
-    "title": "Linen Drawstring Botanical Keepsake Pouch",
-    "slug": "linen-drawstring-botanical-keepsake-pouch",
-    "category": "Boxes",
-    "images": [
-      "/images/pouch.webp",
-      "/images/products/linen-keepsake-pouch.jpg"
-    ],
-    "imageAlt": "Organic linen pouch with botanical logo and wooden beads",
-    "description": "Handcrafted natural linen pouch with hand-embroidered monogram or botanical illustration. Ideal for delicate jewellery and small keepsakes.",
-    "price": 399,
+    "title": "Hand-poured Botanical Candle & Match Set",
+    "slug": "hand-poured-botanical-candle-match-set",
+    "category": "Gifts",
+    "images": ["/images/studio/studio-packing-hamper.jpg"],
+    "imageAlt": "Amber glass jar candle with pressed florals inside wax and apothecary matches",
+    "description": "Pure soy wax infused with French lavender, bergamot and cedarwood, adorned with dried botanical petals and paired with luxury glass apothecary matches.",
+    "price": 890,
     "priceIsStarting": false,
-    "occasionTags": [
-      "birthday",
-      "wedding",
-      "corporate"
-    ],
-    "customisableFields": [
-      {
-        "id": "f1",
-        "type": "text",
-        "label": "Custom embroidered initial",
-        "placeholder": "Single letter e.g. 'M'",
-        "required": false
-      }
-    ],
+    "occasionTags": ["birthday", "corporate", "festival"],
     "leadDays": 2,
     "isActive": true,
     "isFeatured": false,
     "isPastOrder": false,
     "sortOrder": 10,
+    "customisableFields": [
+      { "id": "f-fragrance", "name": "Scent Blend", "type": "select", "options": ["Lavender & Bergamot", "Warm Vanilla & Cardamom", "White Tea & Jasmine"], "required": true },
+      { "id": "f-label", "name": "Custom Jar Label Text", "type": "text", "required": false, "placeholder": "e.g. Happy 30th Birthday Maya" }
+    ],
     "defaultCost": [
-      {
-        "id": "c1",
-        "categoryId": "cat-packaging",
-        "description": "Linen fabric & drawstring cord",
-        "amount": 80,
-        "quantity": 1
-      }
+      { "id": "c-28", "category": "Other", "description": "Soy wax, essential oils & amber jar", "amount": 210, "quantity": 1 },
+      { "id": "c-29", "category": "Packaging", "description": "Cotton pouch and kraft mailer", "amount": 70, "quantity": 1 }
     ]
   },
   {
     "id": "ref-11",
-    "title": "Terracotta Autumn Bloom Posy",
-    "slug": "terracotta-autumn-bloom-posy",
-    "category": "Bouquets",
-    "images": [
-      "/images/hero-bouquet.jpg",
-      "/images/studio/studio-wrapping-bouquet.jpg"
-    ],
-    "imageAlt": "Warm toned dried bouquet with wheat stalks, terracotta bunny tails and preserved roses",
-    "description": "A warm, sun-kissed palette of dried seed heads, preserved rose stems, and earthy rust hydrangeas wrapped in ribbed craft paper.",
-    "price": 1390,
+    "title": "Heirloom Family Name Brass Plaque Frame",
+    "slug": "heirloom-family-name-brass-plaque-frame",
+    "category": "Frames",
+    "images": ["/images/studio/studio-tying-ribbon.jpg"],
+    "imageAlt": "Classic dark walnut frame with an engraved brass dedication plaque",
+    "description": "A generational statement piece. Solid aged teak frame with deep bevel mount and custom engraved brushed brass plaque celebrating your home or family.",
+    "price": 2800,
     "priceIsStarting": true,
-    "occasionTags": [
-      "anniversary",
-      "birthday",
-      "festival"
-    ],
-    "customisableFields": [
-      {
-        "id": "f1",
-        "type": "text",
-        "label": "Card note",
-        "placeholder": "Your handwritten message",
-        "required": false
-      }
-    ],
-    "leadDays": 2,
+    "occasionTags": ["anniversary", "wedding"],
+    "leadDays": 5,
     "isActive": true,
-    "isFeatured": false,
+    "isFeatured": true,
     "isPastOrder": true,
     "sortOrder": 11,
+    "customisableFields": [
+      { "id": "f-family-name", "name": "Family Surname / House Name", "type": "text", "required": true, "placeholder": "e.g. The Kurian Residence" },
+      { "id": "f-established-year", "name": "Established Year", "type": "text", "required": true, "placeholder": "e.g. Est. 1998" },
+      { "id": "f-main-photo", "name": "Family Portrait Photo", "type": "photo", "required": true }
+    ],
     "defaultCost": [
-      {
-        "id": "c1",
-        "categoryId": "cat-flowers",
-        "description": "Preserved roses & rust stems",
-        "amount": 480,
-        "quantity": 1
-      },
-      {
-        "id": "c2",
-        "categoryId": "cat-packaging",
-        "description": "Textured paper & ribbon",
-        "amount": 70,
-        "quantity": 1
-      }
+      { "id": "c-30", "category": "Frame", "description": "Solid teak custom moulding", "amount": 750, "quantity": 1 },
+      { "id": "c-31", "category": "Printing", "description": "Archival pigment portrait print", "amount": 220, "quantity": 1 },
+      { "id": "c-32", "category": "Other", "description": "Laser-engraved brass plate", "amount": 260, "quantity": 1 }
     ]
   },
   {
     "id": "ref-12",
-    "title": "Grand Bridal Memory Preservation Hamper",
-    "slug": "grand-bridal-memory-preservation-hamper",
-    "category": "Past work",
-    "images": [
-      "/images/brand-collage.webp",
-      "/images/studio/studio-packing-hamper.jpg"
-    ],
-    "imageAlt": "Full custom bridal hamper with framed vows, preserved bouquet dome, and etched keepsake box",
-    "description": "Our signature past commission: a handcrafted wooden trunk containing a pressed bouquet frame, handwritten vow scroll, and brass-trimmed jewellery box.",
+    "title": "Festive Kerala Celebration Sweets Hamper",
+    "slug": "festive-kerala-celebration-sweets-hamper",
+    "category": "Hampers",
+    "images": ["/images/studio/studio-worktable-flatlay.jpg"],
+    "imageAlt": "Brass uri pot with traditional and contemporary handmade sweets and clay lamp",
+    "description": "Curated festive elegance featuring handmade cashew halwa, Kerala banana chips coated in organic jaggery, brass diya and fragrant jasmine sachet.",
     "price": null,
     "priceIsStarting": false,
-    "occasionTags": [
-      "wedding"
-    ],
-    "customisableFields": [
-      {
-        "id": "f1",
-        "type": "text",
-        "label": "Couple names & wedding date",
-        "placeholder": "e.g. Neha & Kabir · 18 Jan",
-        "required": false
-      },
-      {
-        "id": "f2",
-        "type": "text",
-        "label": "Consultation notes / custom request",
-        "required": false
-      }
-    ],
-    "leadDays": 10,
+    "occasionTags": ["festival", "corporate"],
+    "leadDays": 4,
     "isActive": true,
-    "isFeatured": true,
-    "isPastOrder": true,
+    "isFeatured": false,
+    "isPastOrder": false,
     "sortOrder": 12,
-    "defaultCost": []
+    "customisableFields": [
+      { "id": "f-hamper-tier", "name": "Hamper Size", "type": "select", "options": ["Standard (4 treats + Brass Diya)", "Grand (7 treats + Bell Metal Urli)"], "required": true },
+      { "id": "f-corporate-card", "name": "Custom Card / Logo Print", "type": "text", "required": false, "placeholder": "Enter brand or greeting text" }
+    ],
+    "defaultCost": [
+      { "id": "c-33", "category": "Chocolates", "description": "Traditional halwa and gourmet treats", "amount": 550, "quantity": 1 },
+      { "id": "c-34", "category": "Packaging", "description": "Brass uri / cane basket and festive wrapping", "amount": 450, "quantity": 1 }
+    ]
   }
 ]
