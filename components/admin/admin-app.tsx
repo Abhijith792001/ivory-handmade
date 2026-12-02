@@ -14,6 +14,7 @@ import { OrdersPanel } from "./orders-panel";
 import { TableEditor, type Field } from "./table-editor";
 import { SettingsPanel } from "./settings-panel";
 import { adminFetch } from "./api";
+import { LocalAdminDashboard } from "./local/local-admin-dashboard";
 
 const builderCategories = ["Chocolates", "Jewellery", "Candles", "Flowers", "Perfume", "Keychains", "Mini frames", "Cards", "Teddy", "Skincare"];
 
@@ -87,7 +88,7 @@ function Dashboard({ session }: { session: Session }) {
           </button>
         </div>
       </aside>
-      <main className="p-4 sm:p-8">
+      <main className="min-w-0 p-4 sm:p-8">
         {tab === "orders" && <OrdersPanel />}
         {tab === "products" && <ProductsTab />}
         {tab === "categories" && (
@@ -223,17 +224,7 @@ export function AdminApp() {
   }, []);
 
   if (!isSupabaseConfigured) {
-    return (
-      <div className="grid min-h-screen place-items-center p-4">
-        <div className="card-soft max-w-lg p-8 text-center">
-          <BrandLogo className="mx-auto h-auto w-40" sizes="160px" />
-          <h1 className="mt-6 font-serif text-2xl">Connect Supabase to use the dashboard</h1>
-          <p className="mt-3 text-[16px] leading-[1.7] text-ink">
-            Add your Supabase URL, anon key, service-role key and ADMIN_EMAILS to <code>.env.local</code>, run <code>supabase/schema.sql</code>, then <code>npm run seed</code>. See the README for details.
-          </p>
-        </div>
-      </div>
-    );
+    return <LocalAdminDashboard />;
   }
   if (session === undefined) return <Loader2 className="mx-auto mt-40 h-8 w-8 animate-spin text-sage-dark" />;
   return session ? <Dashboard session={session} /> : <Login />;

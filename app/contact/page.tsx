@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Clock, Instagram, Mail, MapPin } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { FadeUp } from "@/components/brand/motion";
@@ -40,15 +41,15 @@ export default function ContactPage() {
             </span>
           </a>
           <a href={`mailto:${siteConfig.email}`} className="card-soft hover-lift flex items-center gap-5 p-6">
-            <span className="grid h-14 w-14 place-items-center rounded-full bg-cream text-brown">
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-cream text-brown">
               <Mail className="h-6 w-6" />
             </span>
-            <span>
+            <span className="min-w-0">
               <span className="label block">Email</span>
-              <span className="font-serif text-2xl">{siteConfig.email}</span>
+              <span className="break-all font-serif text-xl sm:break-normal sm:text-2xl">{siteConfig.email}</span>
             </span>
           </a>
-          <div className="flex gap-6 px-2 pt-4 text-[16px] text-ink">
+          <div className="flex flex-wrap gap-x-6 gap-y-2 px-2 pt-4 text-[16px] text-ink">
             <p className="flex items-center gap-2">
               <MapPin className="h-4 w-4 text-sage-dark" /> {siteConfig.location}
             </p>
@@ -62,7 +63,7 @@ export default function ContactPage() {
           <p className="mt-2 text-[16px] text-muted">This opens WhatsApp with your message ready to send.</p>
           <ContactForm />
           <Button asChild variant="link" className="mt-4 px-0">
-            <a href="/faq">Read our FAQ first →</a>
+            <Link href="/faq">Read our FAQ first →</Link>
           </Button>
         </FadeUp>
       </div>

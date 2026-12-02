@@ -120,8 +120,8 @@ export function ShopBrowser({
         <div className="sticky top-28">{filters}</div>
       </aside>
 
-      <div>
-        <div className="mb-8 flex items-center justify-between gap-4">
+      <div className="min-w-0">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
           <p className="text-[16px] text-muted" aria-live="polite">
             {filtered.length} {filtered.length === 1 ? "piece" : "pieces"}
             {occasion && (
@@ -137,7 +137,7 @@ export function ShopBrowser({
             <label className="sr-only" htmlFor="sort">
               Sort by
             </label>
-            <Select id="sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-9 w-40 rounded-full text-[13px]">
+            <Select id="sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-9 w-36 rounded-full text-[13px] sm:w-40">
               <option value="featured">Featured</option>
               <option value="price-asc">Price: low to high</option>
               <option value="price-desc">Price: high to low</option>
