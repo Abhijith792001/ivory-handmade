@@ -37,11 +37,18 @@ export function SplashScreen() {
     let seen = false;
     try {
       seen = sessionStorage.getItem("ivory-splash") === "1";
-      sessionStorage.setItem("ivory-splash", "1");
     } catch {}
-    if (seen || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (seen || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShow(false);
+      return;
+    }
     setShow(true);
-    const t = setTimeout(() => setShow(false), 2000);
+    const t = setTimeout(() => {
+      setShow(false);
+      try {
+        sessionStorage.setItem("ivory-splash", "1");
+      } catch {}
+    }, 2000);
     return () => clearTimeout(t);
   }, []);
   return (
@@ -49,9 +56,15 @@ export function SplashScreen() {
       {show && (
         <motion.div
           key="splash"
+          onClick={() => {
+            setShow(false);
+            try {
+              sessionStorage.setItem("ivory-splash", "1");
+            } catch {}
+          }}
           className="paper fixed inset-0 z-[100] flex items-center justify-center"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          exit={{ opacity: 0, pointerEvents: "none" }}
           transition={{ duration: 0.8, ease: "easeInOut" }}
         >
           <IvoryLoader label="Welcome to Ivory" />
