@@ -20,7 +20,51 @@ npm run dev                     # http://localhost:3000
 Without Supabase keys the site runs on the bundled sample catalogue (`lib/seed-data.ts`):
 
 - Browsing, both builders, the cart and **WhatsApp checkout** all work.
-- Pay online, order tracking and `/admin` need Supabase. They show a friendly notice until it's connected.
+- **Local Admin mode:** `/admin` works out of the box without any database. It is protected by a 4-digit PIN (`NEXT_PUBLIC_ADMIN_PIN`, default `1234`).
+- **Design Ideas & References (`/references`):** Browse, filter, customise and order bespoke reference designs directly or via WhatsApp.
+
+---
+
+## Local Admin Mode (No Database Needed)
+
+Ivory includes a full offline/local admin mode running in the browser using `localStorage` and a clean storage layer (`lib/local-db.ts`).
+
+### 1. PIN Lock
+- Visit `/admin`. Enter the PIN from `NEXT_PUBLIC_ADMIN_PIN` in your `.env.local` (default is `1234`).
+- Unlock state is remembered in `sessionStorage` for the duration of your browser session.
+
+### 2. Admin Tabs
+- **Dashboard:** Monthly revenue, orders count, order material expenses, general expenses, net profit, and average profit per order. Visual 6-month SVG bar chart (revenue vs expense vs profit), category breakdown, top 5 designs by profit, delivered orders expense warnings, and one-click monthly CSV report download.
+- **Orders:** Filter by status, source (Website, Instagram, WhatsApp, Walk-in, Other), and month.
+  - **"New order" button:** Add orders manually from WhatsApp or Instagram DMs with customer name, phone, address, items, source, and payment details. Auto-seeds default expenses.
+  - **Order details:** View custom fields, delivery notes, update order/payment status, and message customer on WhatsApp.
+  - **"Add to references" button:** On delivered orders, convert a commissioned order into an inactive draft reference (customer photos are never published automatically).
+- **Expenses:**
+  - Order-level expenses (materials, frames, printing, packaging) with live profit calculations.
+  - "Copy from a previous order" to reuse expense lines.
+  - General expenses (Instagram Meta ads, bulk ribbons, tools, craft supplies).
+  - Receipt photo attachment (automatically compressed to <200 KB).
+- **References:** Full CRUD for public reference designs with custom fields builder and default material cost templates.
+  - **Bulk photo upload:** Select multiple photos to instantly create inactive draft references.
+- **Settings:**
+  - **Export all data (JSON):** Full backup of orders, expenses, categories, and references.
+  - **Import data (JSON):** Restore or migrate data to a new device/phone.
+  - **Export references for the website (.zip):** Downloads a bundle with `references.json` and images. Unzip into `public/` and redeploy to publish new designs to all visitors.
+  - **Reset to sample data / Clear all data.**
+
+### 3. Publishing Design References to the Website
+1. Add or edit designs in the admin under **References**.
+2. Go to **Settings** → **"Export references for the website (.zip)"**.
+3. Unzip the downloaded archive into your project root / `public/` folder:
+   - `public/data/references.json`
+   - `public/images/references/`
+4. Commit and push (`git add public/ && git commit && git push`). Your public `/references` page will now show the new designs to all customers.
+
+### 4. Switching to Supabase Later
+All data operations are encapsulated behind `lib/local-db.ts` (`listOrders()`, `saveOrder()`, `listExpenses()`, `listReferences()`...).
+To connect Supabase in the future, simply update the functions in `lib/local-db.ts` to query Supabase tables instead of `useLocalStore`. The existing Supabase code and schema in `supabase/schema.sql` remain intact.
+
+---
 
 ## Full setup
 

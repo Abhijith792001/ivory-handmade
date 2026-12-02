@@ -152,10 +152,87 @@ export interface GiftCartItem {
   previewUrl?: string;
 }
 
-export type CartItem = ProductCartItem | FrameCartItem | GiftCartItem;
+export interface ReferenceCartItem {
+  kind: "reference";
+  key: string;
+  referenceId: string;
+  slug: string;
+  name: string;
+  image?: string;
+  previewUrl?: string;
+  unitPrice: number;
+  quantity: number;
+  fields?: Record<string, string>;
+  photos?: Record<string, string>;
+  note?: string;
+  deliveryDate?: string;
+}
+
+export type CartItem = ProductCartItem | FrameCartItem | GiftCartItem | ReferenceCartItem;
+
+// ── Design References ───────────────────────────────────
+
+export interface CustomisableField {
+  id: string;
+  type: "text" | "photo" | "select";
+  label: string;
+  placeholder?: string;
+  options?: string[];
+  required: boolean;
+}
+
+export interface DefaultCostLine {
+  id: string;
+  categoryId: string;
+  description: string;
+  amount: number;
+  quantity: number;
+}
+
+export interface DesignReference {
+  id: string;
+  title: string;
+  slug: string;
+  category: string;
+  images: string[];
+  imageAlt?: string | null;
+  description: string;
+  price: number | null; // null = "Price on request"
+  priceIsStarting: boolean; // show "From ₹X"
+  occasionTags: Occasion[];
+  customisableFields: CustomisableField[];
+  leadDays: number;
+  isActive: boolean;
+  isFeatured: boolean;
+  isPastOrder: boolean; // "Made for a customer" badge
+  sortOrder: number;
+  defaultCost?: DefaultCostLine[];
+  createdAt?: string;
+}
+
+// ── Expenses ────────────────────────────────────────────
+
+export interface ExpenseCategory {
+  id: string;
+  name: string;
+}
+
+export interface Expense {
+  id: string;
+  orderId: string | null; // null for general expense
+  categoryId: string;
+  description: string;
+  amount: number;
+  quantity: number;
+  spentOn: string; // ISO date YYYY-MM-DD
+  receiptImage?: string | null; // small JPEG data URL (<200KB)
+  createdAt: string;
+}
 
 // ── Orders ──────────────────────────────────────────────
 
+export type OrderSource = "Website" | "Instagram" | "WhatsApp" | "Walk-in" | "Other";
+export type AdminPaymentMethod = "Cash" | "UPI" | "Razorpay" | "WhatsApp";
 export type OrderStatus = "new" | "making" | "out_for_delivery" | "delivered" | "cancelled";
 export type PaymentStatus = "pending" | "paid" | "failed" | "whatsapp";
 
@@ -175,9 +252,11 @@ export interface Order {
   subtotal: number;
   delivery_fee: number;
   total: number;
-  payment_method: "razorpay" | "whatsapp";
+  payment_method: "razorpay" | "whatsapp" | AdminPaymentMethod;
   payment_status: PaymentStatus;
   order_status: OrderStatus;
+  source?: OrderSource;
+  is_sample?: boolean;
   gift_message?: string | null;
   razorpay_order_id?: string | null;
   razorpay_payment_id?: string | null;

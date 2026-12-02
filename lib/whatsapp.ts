@@ -21,10 +21,18 @@ export function describeItem(i: CartItem) {
       `${isRemote(i.previewUrl) ? `\n   Preview: ${i.previewUrl}` : "\n   (I'll send the photo here)"}`
     );
   }
-  return (
-    `Build-your-own gift (${i.boxName} box): ${i.items.map((x) => x.name).join(", ")}; box ${i.boxColor}, ribbon ${i.ribbonColor}, filler ${i.fillerColor}` +
-    `${i.note ? `\n   Card: "${i.note}"` : ""}${isRemote(i.previewUrl) ? `\n   Preview: ${i.previewUrl}` : ""}`
-  );
+  if (i.kind === "gift") {
+    return (
+      `Build-your-own gift (${i.boxName} box): ${i.items.map((x) => x.name).join(", ")}; box ${i.boxColor}, ribbon ${i.ribbonColor}, filler ${i.fillerColor}` +
+      `${i.note ? `\n   Card: "${i.note}"` : ""}${isRemote(i.previewUrl) ? `\n   Preview: ${i.previewUrl}` : ""}`
+    );
+  }
+  if (i.kind === "reference") {
+    const fields = i.fields ? Object.entries(i.fields).map(([k, v]) => `${k}: ${v}`).join(", ") : "";
+    const extra = [fields ? `Customisation: ${fields}` : "", i.note ? `Note: "${i.note}"` : "", i.deliveryDate ? `Needed by ${formatDate(i.deliveryDate)}` : ""].filter(Boolean);
+    return `Design Reference · ${i.name}${extra.length ? `\n   ${extra.join(" · ")}` : ""}`;
+  }
+  return "";
 }
 
 export function orderWhatsAppMessage(o: {

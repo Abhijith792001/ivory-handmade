@@ -8,7 +8,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, categories] = await Promise.all([getProducts(), getCategories()]);
   const base = siteConfig.url.replace(/\/$/, "");
   const now = new Date();
-  const fixed = ["", "/shop", "/build-a-gift", "/custom-frame", "/about", "/contact", "/faq", "/track"].map((p) => ({
+  const fixed = ["", "/shop", "/references", "/build-a-gift", "/custom-frame", "/about", "/contact", "/faq", "/track"].map((p) => ({
     url: `${base}${p}`,
     lastModified: now,
     changeFrequency: "weekly" as const,
