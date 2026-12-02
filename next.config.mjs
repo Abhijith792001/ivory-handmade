@@ -1,6 +1,11 @@
-const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
-  ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
-  : undefined;
+let supabaseHost;
+try {
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL && !process.env.NEXT_PUBLIC_SUPABASE_URL.includes("your-project")) {
+    supabaseHost = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname;
+  }
+} catch {
+  supabaseHost = undefined;
+}
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {

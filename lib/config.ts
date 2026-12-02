@@ -1,6 +1,12 @@
 // Central, env-driven site configuration. Everything a shop owner may want to
 // change without touching components lives here.
 
+const numEnv = (val: string | undefined, fallback: number) => {
+  if (val == null || val.trim() === "") return fallback;
+  const n = Number(val);
+  return Number.isFinite(n) ? n : fallback;
+};
+
 export const siteConfig = {
   name: "Ivory",
   tagline: "Handmade with love",
@@ -9,8 +15,8 @@ export const siteConfig = {
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919999999999",
   freeDeliveryCity: process.env.NEXT_PUBLIC_FREE_DELIVERY_CITY ?? "Kochi",
-  freeDeliveryMin: Number(process.env.NEXT_PUBLIC_FREE_DELIVERY_MIN || 999),
-  deliveryFee: Number(process.env.NEXT_PUBLIC_DELIVERY_FEE || 80),
+  freeDeliveryMin: numEnv(process.env.NEXT_PUBLIC_FREE_DELIVERY_MIN, 999),
+  deliveryFee: numEnv(process.env.NEXT_PUBLIC_DELIVERY_FEE, 80),
   instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || "https://instagram.com",
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@ivoryhandmade.in",
   location: "Kerala, India",
@@ -31,6 +37,7 @@ export const isRazorpayConfigured = Boolean(
 
 export const navLinks = [
   { href: "/shop", label: "Shop" },
+  { href: "/references", label: "Design Ideas" },
   { href: "/build-a-gift", label: "Build a Gift" },
   { href: "/custom-frame", label: "Custom Frame" },
   { href: "/about", label: "Our Story" },

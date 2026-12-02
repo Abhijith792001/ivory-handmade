@@ -1,7 +1,10 @@
 import "server-only";
 import { getAnonClient } from "@/lib/supabase/server";
 import * as seed from "@/lib/seed-data";
-import type { BuilderBox, BuilderItem, Category, FrameExtras, FrameSize, FrameStyle, Product } from "@/types";
+import { seedReferences } from "@/lib/local-seed";
+import type { BuilderBox, BuilderItem, Category, DesignReference, FrameExtras, FrameSize, FrameStyle, Product } from "@/types";
+import fs from "fs";
+import path from "path";
 
 // Every getter reads from Supabase when configured and falls back to the
 // bundled sample catalogue otherwise, so the site always renders.
@@ -15,14 +18,19 @@ function toNum<T>(row: T, keys: string[]): T {
 async function query<T>(table: string, fallback: T[], order = "sort_order", activeOnly = false): Promise<T[]> {
   const sb = getAnonClient();
   if (!sb) return fallback;
-  let q = sb.from(table).select("*").order(order, { ascending: true });
-  if (activeOnly) q = q.eq("is_active", true);
-  const { data, error } = await q;
-  if (error) {
-    console.error(`[data] ${table}:`, error.message);
+  try {
+    let q = sb.from(table).select("*").order(order, { ascending: true });
+    if (activeOnly) q = q.eq("is_active", true);
+    const { data, error } = await q;
+    if (error || !data) {
+      if (error) console.error(`[data] ${table}:`, error.message);
+      return fallback;
+    }
+    return data as T[];
+  } catch (err) {
+    console.error(`[data] ${table}:`, err);
     return fallback;
   }
-  return data as T[];
 }
 
 export async function getCategories(): Promise<Category[]> {
@@ -32,7 +40,14 @@ export async function getCategories(): Promise<Category[]> {
 export async function getProducts(): Promise<Product[]> {
   const rows = await query<Product>("products", seed.seedProducts, "created_at", true);
   // Products only appear in the shop once they have a photo (no placeholder cards).
-  return rows.filter((p) => p.is_active && p.images?.length > 0).map((p) => toNum(p, ["price", "compare_at_price", "stock"]));
+  return rows
+    .filter((p) => p.is_active && (p.images?.length ?? 0) > 0)
+    .map((p) => ({
+      ...toNum(p, ["price", "compare_at_price", "stock"]),
+      images: p.images ?? [],
+      occasion_tags: p.occasion_tags ?? [],
+      options: p.options ?? [],
+    }));
 }
 
 export async function getProduct(slug: string): Promise<Product | null> {
@@ -43,8 +58,13 @@ export async function getProduct(slug: string): Promise<Product | null> {
 export async function getSettings<T>(key: string, fallback: T): Promise<T> {
   const sb = getAnonClient();
   if (!sb) return fallback;
-  const { data } = await sb.from("settings").select("value").eq("key", key).maybeSingle();
-  return (data?.value as T) ?? fallback;
+  try {
+    const { data } = await sb.from("settings").select("value").eq("key", key).maybeSingle();
+    return (data?.value as T) ?? fallback;
+  } catch (err) {
+    console.error(`[data] settings/${key}:`, err);
+    return fallback;
+  }
 }
 
 export async function getFrameConfig(): Promise<{ sizes: FrameSize[]; styles: FrameStyle[]; extras: FrameExtras }> {
@@ -71,4 +91,23 @@ export async function getBuilderConfig(): Promise<{ boxes: BuilderBox[]; items: 
     items: items.map((i) => toNum(i, ["price", "slots_used", "stock"])),
     extras: { note_card_price: Number(extras.note_card_price) },
   };
+}
+
+export async function getReferences(): Promise<DesignReference[]> {
+  try {
+    const filePath = path.join(process.cwd(), "public", "data", "references.json");
+    if (fs.existsSync(filePath)) {
+      const content = fs.readFileSync(filePath, "utf-8");
+      const list = JSON.parse(content) as DesignReference[];
+      return list;
+    }
+  } catch (err) {
+    console.error("[getReferences] could not read references.json:", err);
+  }
+  return seedReferences;
+}
+
+export async function getReference(slug: string): Promise<DesignReference | null> {
+  const all = await getReferences();
+  return all.find((r) => r.slug === slug || r.id === slug) ?? null;
 }
