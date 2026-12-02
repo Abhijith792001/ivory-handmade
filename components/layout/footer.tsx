@@ -21,6 +21,7 @@ const cols = [
   {
     title: "Create",
     links: [
+      ["/references", "Design Ideas"],
       ["/build-a-gift", "Build your own gift"],
       ["/custom-frame", "Custom photo frame"],
       ["/track", "Track your order"],
@@ -81,7 +82,7 @@ export function Footer() {
             <MapPin className="h-3.5 w-3.5" /> Made by hand in {siteConfig.location}
           </p>
           <HeartDivider className="hidden sm:flex" />
-          <p>© {new Date().getFullYear()} Ivory Handmade</p>
+          <p suppressHydrationWarning>© {new Date().getFullYear()} Ivory Handmade</p>
         </div>
       </div>
     </footer>

@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Check, Minus, Plus, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
@@ -20,9 +20,12 @@ export function ProductPurchase({ product }: { product: Product }) {
   const [note, setNote] = useState("");
   const [date, setDate] = useState("");
   const [added, setAdded] = useState(false);
+  const [minDate, setMinDate] = useState("");
+  useEffect(() => {
+    setMinDate(isoDateFromToday(siteConfig.leadDays));
+  }, []);
   const unit = useMemo(() => productUnitPrice(product, selected), [product, selected]);
   const soldOut = product.stock <= 0;
-  const minDate = isoDateFromToday(siteConfig.leadDays);
 
   const handleAdd = () => {
     const key = `${product.id}|${JSON.stringify(selected)}|${note}|${date}`;
