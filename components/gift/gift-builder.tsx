@@ -72,6 +72,7 @@ export function GiftBuilder({ boxes, items, noteCardPrice }: { boxes: BuilderBox
   const [shake, setShake] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(false);
+  const [addError, setAddError] = useState<string | null>(null);
 
   useEffect(() => {
     if (b.step !== 3) setReady(false);
@@ -97,6 +98,7 @@ export function GiftBuilder({ boxes, items, noteCardPrice }: { boxes: BuilderBox
   const handleAddToCart = async () => {
     if (!b.box || !captureRef.current) return;
     setAdding(true);
+    setAddError(null);
     try {
       const shot = captureRef.current();
       let previewUrl = await thumbnailDataUrl(shot, 420);
@@ -122,6 +124,8 @@ export function GiftBuilder({ boxes, items, noteCardPrice }: { boxes: BuilderBox
         previewUrl,
       });
       setAdded(true);
+    } catch (e) {
+      setAddError(e instanceof Error ? e.message : "Could not save your gift box. Please try again.");
     } finally {
       setAdding(false);
     }
@@ -130,6 +134,7 @@ export function GiftBuilder({ boxes, items, noteCardPrice }: { boxes: BuilderBox
   const startOver = () => {
     b.reset();
     setAdded(false);
+    setAddError(null);
     setReady(false);
   };
 
@@ -149,9 +154,9 @@ export function GiftBuilder({ boxes, items, noteCardPrice }: { boxes: BuilderBox
                 >
                   {i < b.step ? <Check className="h-4 w-4" /> : i + 1}
                 </span>
-                <span className="label whitespace-nowrap text-[13px] sm:text-[13px]">{label}</span>
+                <span className="label whitespace-nowrap text-[11px] tracking-[0.06em] sm:text-[13px] sm:tracking-[0.18em]">{label}</span>
               </button>
-              {i < STEPS.length - 1 && <span className={cn("mx-2 mb-5 h-px flex-1 transition-colors duration-500", i < b.step ? "bg-sage-dark" : "bg-brown/15")} />}
+              {i < STEPS.length - 1 && <span className={cn("mx-1 mb-5 h-px flex-1 transition-colors duration-500 sm:mx-2", i < b.step ? "bg-sage-dark" : "bg-brown/15")} />}
             </li>
           ))}
         </ol>
@@ -331,6 +336,7 @@ export function GiftBuilder({ boxes, items, noteCardPrice }: { boxes: BuilderBox
                       {adding || !ready ? <Loader2 className="animate-spin" /> : <ShoppingBag />} {ready ? `Add to bag · ${formatINR(total)}` : "Tying the ribbon…"}
                     </Button>
                   )}
+                  {addError && <p role="alert" className="mt-3 text-[15px] text-destructive">{addError}</p>}
                 </div>
               )}
             </motion.div>

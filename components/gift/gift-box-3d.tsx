@@ -139,6 +139,7 @@ function NoteCard({ text, fontFamily, dims, top }: { text: string; fontFamily: s
     t.anisotropy = 8;
     return t;
   }, [canvas]);
+  useEffect(() => () => texture.dispose(), [texture]);
   useEffect(() => {
     let cancelled = false;
     const draw = () => {

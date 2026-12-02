@@ -72,12 +72,30 @@ export function FrameBuilder({ sizes, styles, extras }: { sizes: FrameSize[]; st
   // Re-render the cropped photo (debounced) for live previews
   useEffect(() => {
     if (!photo || !area) return;
+    let cancelled = false;
     const t = setTimeout(async () => {
-      const c = await cropToCanvas(photo.url, area, rotation, 1000);
-      setCroppedSrc(c.toDataURL("image/jpeg", 0.85));
+      try {
+        const c = await cropToCanvas(photo.url, area, rotation, 1000);
+        if (!cancelled) setCroppedSrc(c.toDataURL("image/jpeg", 0.85));
+      } catch {
+        // Ignore transient crop preview errors while changing photo/area
+      }
     }, 220);
-    return () => clearTimeout(t);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
   }, [photo, area, rotation]);
+
+  const photoUrlRef = useRef<string | null>(null);
+  useEffect(() => {
+    photoUrlRef.current = photo?.url ?? null;
+  }, [photo]);
+  useEffect(() => {
+    return () => {
+      if (photoUrlRef.current) URL.revokeObjectURL(photoUrlRef.current);
+    };
+  }, []);
 
   const handleFile = useCallback(async (file: File | undefined) => {
     if (!file) return;
@@ -217,9 +235,9 @@ export function FrameBuilder({ sizes, styles, extras }: { sizes: FrameSize[]; st
                 >
                   {i < step ? <Check className="h-4 w-4" /> : i + 1}
                 </span>
-                <span className="label text-[13px]">{label}</span>
+                <span className="label text-[11px] tracking-[0.06em] sm:text-[13px] sm:tracking-[0.18em]">{label}</span>
               </button>
-              {i < STEPS.length - 1 && <span className={cn("mx-2 mb-5 h-px flex-1 transition-colors duration-500", i < step ? "bg-sage-dark" : "bg-brown/15")} />}
+              {i < STEPS.length - 1 && <span className={cn("mx-1 mb-5 h-px flex-1 transition-colors duration-500 sm:mx-2", i < step ? "bg-sage-dark" : "bg-brown/15")} />}
             </li>
           ))}
         </ol>
@@ -538,7 +556,19 @@ export function FrameBuilder({ sizes, styles, extras }: { sizes: FrameSize[]; st
                         <Button asChild>
                           <Link href="/checkout">Checkout</Link>
                         </Button>
-                        <Button variant="outline" onClick={() => { setAdded(false); setStep(0); setPhoto(null); setArea(null); setCroppedSrc(null); }}>
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            setAdded(false);
+                            setStep(0);
+                            setPhoto((old) => {
+                              if (old) URL.revokeObjectURL(old.url);
+                              return null;
+                            });
+                            setArea(null);
+                            setCroppedSrc(null);
+                          }}
+                        >
                           Frame another photo
                         </Button>
                       </div>
