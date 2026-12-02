@@ -5,8 +5,8 @@ import { Check, Loader2, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { CategoryIcon } from "@/components/brand/category-icon";
-import { orderStatusFlow, orderStatusLabels } from "@/lib/config";
-import { cn, formatDate, formatINR } from "@/lib/utils";
+import { isSupabaseConfigured, orderStatusFlow, orderStatusLabels } from "@/lib/config";
+import { cn, formatDate, formatINR, normalisePhone } from "@/lib/utils";
 
 interface Tracked {
   order_code: string;
@@ -40,10 +40,39 @@ export function TrackForm() {
     setError(null);
     setOrder(null);
     try {
-      const res = await fetch("/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, phone }) });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      setOrder(data);
+      const cleanCode = code.trim().toUpperCase().replace(/^#/, "");
+      const cleanPhone = normalisePhone(phone);
+      if (!cleanCode || !cleanPhone) {
+        throw new Error("Please enter your order ID and 10-digit phone number");
+      }
+
+      if (isSupabaseConfigured) {
+        const res = await fetch("/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: cleanCode, phone: cleanPhone }) });
+        const data = await res.json();
+        if (res.ok) {
+          setOrder(data);
+          return;
+        }
+        if (res.status !== 503) throw new Error(data.error);
+      }
+
+      const { useLocalStore } = await import("@/store/local-store");
+      const localOrder = useLocalStore.getState().orders.find((o) => {
+        const storedPhone = normalisePhone(o.customer_phone) || o.customer_phone.replace(/\D/g, "");
+        return o.order_code.toUpperCase() === cleanCode && storedPhone === cleanPhone;
+      });
+      if (!localOrder) throw new Error("We couldn't find an order with those details");
+      setOrder({
+        order_code: localOrder.order_code,
+        first_name: localOrder.customer_name.split(" ")[0] || "there",
+        delivery_date: localOrder.delivery_date,
+        time_slot: localOrder.time_slot,
+        items: localOrder.items.map((i) => ({ name: i.name, quantity: i.quantity })),
+        total: Number(localOrder.total),
+        payment_status: localOrder.payment_status,
+        order_status: localOrder.order_status,
+        created_at: localOrder.created_at,
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {

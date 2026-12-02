@@ -13,7 +13,7 @@ import { useHydrated } from "@/lib/hooks";
 import { deliveryFee } from "@/lib/pricing";
 import { isRazorpayConfigured, siteConfig } from "@/lib/config";
 import { orderWhatsAppMessage } from "@/lib/whatsapp";
-import { cn, formatINR, isoDateFromToday } from "@/lib/utils";
+import { cn, formatINR, isoDateFromToday, normalisePhone } from "@/lib/utils";
 import type { CartItem, CheckoutPayload } from "@/types";
 
 declare global {
@@ -98,7 +98,39 @@ export function CheckoutForm() {
       const payload: CheckoutPayload = { ...form, payment_method: method, items };
       const res = await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Something went wrong");
+      if (!res.ok) throw new Error(data.error || "Could not place order");
+
+      // Save order to localStorage in local preview mode (when Supabase is not configured)
+      if (!data.stored) {
+        try {
+          const { useLocalStore } = await import("@/store/local-store");
+          useLocalStore.getState().saveOrder({
+            id: `ord-${data.orderCode || Date.now()}`,
+            order_code: data.orderCode,
+            customer_name: form.customer_name.trim(),
+            customer_phone: normalisePhone(form.customer_phone) || form.customer_phone.trim(),
+            customer_email: form.customer_email.trim() || null,
+            address_line: form.address_line.trim(),
+            city: form.city.trim(),
+            pincode: form.pincode.trim(),
+            landmark: form.landmark.trim() || null,
+            delivery_date: form.delivery_date,
+            time_slot: form.time_slot,
+            items: data.items || items,
+            subtotal: data.subtotal || subtotal,
+            delivery_fee: data.deliveryFee ?? fee,
+            total: data.total || total,
+            payment_method: "WhatsApp",
+            payment_status: "whatsapp",
+            order_status: "new",
+            source: "Website",
+            gift_message: form.gift_message.trim() || null,
+            created_at: new Date().toISOString(),
+          });
+        } catch (err) {
+          console.warn("[checkout-form] Could not save order to local store:", err);
+        }
+      }
 
       const address = [form.address_line, form.landmark, `${form.city} ${form.pincode}`].filter(Boolean).join(", ");
       const waMessage = orderWhatsAppMessage({
