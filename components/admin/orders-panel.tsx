@@ -28,7 +28,7 @@ async function downloadOriginal(path: string, name: string) {
 }
 
 function ItemDetail({ item, orderCode, n }: { item: CartItem; orderCode: string; n: number }) {
-  const preview = item.kind === "product" ? item.image : item.previewUrl;
+  const preview = item.kind === "product" || item.kind === "reference" ? item.image : item.previewUrl;
   return (
     <div className="flex gap-4 rounded-2xl bg-ivory/80 p-4">
       {preview && (
@@ -81,6 +81,18 @@ function ItemDetail({ item, orderCode, n }: { item: CartItem; orderCode: string;
             </li>
             <li>Items: {item.items.map((i) => i.name).join(", ")}</li>
             {item.note && <li className="font-script text-xl text-brown">“{item.note}”</li>}
+          </ul>
+        )}
+        {item.kind === "reference" && (
+          <ul className="mt-1 space-y-0.5 text-ink">
+            {item.fields &&
+              Object.entries(item.fields).map(([k, v]) => (
+                <li key={k}>
+                  {k}: {v}
+                </li>
+              ))}
+            {item.note && <li>Note: “{item.note}”</li>}
+            {item.deliveryDate && <li>Wanted by {formatDate(item.deliveryDate)}</li>}
           </ul>
         )}
       </div>

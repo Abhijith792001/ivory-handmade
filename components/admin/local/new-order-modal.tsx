@@ -3,8 +3,8 @@ import { useState } from "react";
 import { X, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
-import { formatINR, isoDateFromToday, orderCode } from "@/lib/utils";
-import type { CartItem, DefaultCostLine, Order, OrderSource, AdminPaymentMethod, OrderStatus, PaymentStatus } from "@/types";
+import { formatINR, isoDateFromToday, normalisePhone, orderCode, uid } from "@/lib/utils";
+import type { CartItem, Order, OrderSource, AdminPaymentMethod, OrderStatus, PaymentStatus } from "@/types";
 import { useLocalStore } from "@/store/local-store";
 
 interface Props {
@@ -38,6 +38,7 @@ export function NewOrderModal({ isOpen, onClose, onCreated }: Props) {
   // Quick item builder inputs
   const [itemType, setItemType] = useState<"reference" | "custom">("reference");
   const [selectedRefId, setSelectedRefId] = useState(references[0]?.id || "");
+  const activeRefId = references.some((r) => r.id === selectedRefId) ? selectedRefId : (references[0]?.id || "");
   const [customTitle, setCustomTitle] = useState("");
   const [customPrice, setCustomPrice] = useState<number>(500);
   const [itemQty, setItemQty] = useState<number>(1);
@@ -47,12 +48,12 @@ export function NewOrderModal({ isOpen, onClose, onCreated }: Props) {
 
   const handleAddItem = () => {
     if (itemType === "reference") {
-      const ref = references.find((r) => r.id === selectedRefId);
+      const ref = references.find((r) => r.id === activeRefId);
       if (!ref) return;
       const unitPrice = ref.price || 0;
       const newItem: CartItem = {
         kind: "reference",
-        key: `ref-item-${Date.now()}`,
+        key: uid("ref-item-"),
         referenceId: ref.id,
         slug: ref.slug,
         name: ref.title,
@@ -66,8 +67,8 @@ export function NewOrderModal({ isOpen, onClose, onCreated }: Props) {
       if (!customTitle.trim()) return;
       const newItem: CartItem = {
         kind: "product",
-        key: `custom-item-${Date.now()}`,
-        productId: `cust-${Date.now()}`,
+        key: uid("custom-item-"),
+        productId: uid("cust-"),
         slug: "custom-order",
         name: customTitle.trim(),
         unitPrice: Math.max(0, customPrice),
@@ -102,12 +103,12 @@ export function NewOrderModal({ isOpen, onClose, onCreated }: Props) {
     }
 
     const code = orderCode();
-    const orderId = `ord-${Date.now()}`;
+    const orderId = uid("ord-");
     const newOrder: Order = {
       id: orderId,
       order_code: code,
       customer_name: customerName.trim(),
-      customer_phone: customerPhone.trim(),
+      customer_phone: normalisePhone(customerPhone) || customerPhone.trim(),
       customer_email: customerEmail.trim() || null,
       address_line: addressLine.trim() || "Local Studio Pickup",
       city: city.trim() || "Kochi",
@@ -134,7 +135,7 @@ export function NewOrderModal({ isOpen, onClose, onCreated }: Props) {
         if (refObj?.defaultCost && refObj.defaultCost.length > 0) {
           refObj.defaultCost.forEach((cost) => {
             saveExpense({
-              id: `exp-auto-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              id: uid("exp-auto-"),
               orderId,
               categoryId: cost.categoryId,
               description: `${cost.description} (${it.name})`,
@@ -149,6 +150,17 @@ export function NewOrderModal({ isOpen, onClose, onCreated }: Props) {
     });
 
     onCreated(newOrder);
+    setCustomerName("");
+    setCustomerPhone("");
+    setCustomerEmail("");
+    setAddressLine("");
+    setLandmark("");
+    setDeliveryFee(0);
+    setGiftMessage("");
+    setItems([]);
+    setCustomTitle("");
+    setItemNote("");
+    setItemQty(1);
     onClose();
   };
 
@@ -362,7 +374,7 @@ export function NewOrderModal({ isOpen, onClose, onCreated }: Props) {
                 <div>
                   <Label className="text-[12px]">Choose Design</Label>
                   <Select
-                    value={selectedRefId}
+                    value={activeRefId}
                     onChange={(e) => setSelectedRefId(e.target.value)}
                     className="bg-cream border-brown/15 text-[13px]"
                   >
